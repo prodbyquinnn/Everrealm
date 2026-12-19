@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {freshGame,act,advanceTime,validateState,exportSave,importSave,migrateSave} from "./engine.js";
+import {freshGame,act,advanceTime,validateState,exportSave,importSave,migrateSave,courses,jobs} from "./engine.js";
 
 test("fresh game has valid v2 character, world, and wallet",()=>{const s=freshGame();assert.equal(s.version,2);assert.equal(s.player.age,16);assert.equal(s.player.money,50);assert.ok(s.world.npcs.length>=4);assert.equal(validateState(s),true)});
 test("actions improve skills and create chronicle entries",()=>{const s=freshGame();const r=act(s,{type:"study"});assert.equal(r.ok,true);assert.equal(r.state.player.skills.knowledge,2);assert.ok(r.state.world.chronicle.length);assert.equal(validateState(r.state),true)});
@@ -15,3 +15,9 @@ test("one year of time advances player and NPC age by one year",()=>{const s=fre
 test("save export/import round trips state and rejects tampering",()=>{const s=freshGame({name:"Test Adventurer"});const imported=importSave(exportSave(s));assert.equal(imported.player.name,"Test Adventurer");assert.equal(imported.version,2);imported.player.money=-10;assert.throws(()=>importSave(exportSave(imported)))});
 test("legacy v1 save migration upgrades fields and schema",()=>{const old=freshGame();old.version=1;delete old.player.courseProgress;delete old.player.jobPerformance;const migrated=migrateSave(old);assert.equal(migrated.version,2);assert.deepEqual(migrated.player.courseProgress,{});assert.equal(migrated.player.jobPerformance,0);assert.equal(validateState(migrated),true)});
 test("business earns a bounded daily prototype income and records operation",()=>{let s=freshGame();s=act(s,{type:"business",energy:0}).state;const r=advanceTime(s,1);assert.equal(r.ok,true);assert.equal(r.state.player.money,16);assert.equal(r.state.player.business.daysOpen,1);assert.equal(r.state.player.business.profit,1)});
+
+test("duplicate course enrollment is rejected without a second tuition charge",()=>{let s=freshGame();s=act(s,{type:"course",id:"foundations",energy:0}).state;const money=s.player.money;const r=act(s,{type:"course",id:"foundations",energy:0});assert.equal(r.ok,false);assert.equal(r.state,s);assert.equal(s.player.money,money)});
+test("travel unlock charges once and updates current location",()=>{let s=freshGame();let r=act(s,{type:"travel",id:"greenhollow",energy:0});assert.equal(r.ok,true);s=r.state;assert.equal(s.player.money,38);assert.equal(s.player.location,"Greenhollow");r=act(s,{type:"travel",id:"greenhollow",energy:0});assert.equal(r.ok,true);assert.equal(r.state.player.money,38)});
+test("organization membership is recorded and cannot be duplicated",()=>{let s=freshGame();let r=act(s,{type:"join",id:"academy",energy:0});assert.equal(r.ok,true);assert.equal(r.state.world.organizations[0].members,19);assert.equal(r.state.player.influence,2);r=act(r.state,{type:"join",id:"academy",energy:0});assert.equal(r.ok,false)});
+test("new event catalog entries are all resolvable",()=>{const s=freshGame();s.world.pendingEvent="garden-volunteer";const r=act(s,{type:"event",choice:"Help protect the seedlings",energy:0});assert.equal(r.ok,true);assert.equal(r.state.world.pendingEvent,null);assert.equal(r.state.player.skills.craft,1)});
+test("course catalog and career catalog expose additional paths",()=>{const s=freshGame();assert.ok(s.world.locations.length>=8);assert.ok(s.world.npcs.length>=8);assert.ok(jobs.length>=8);assert.ok(courses.length>=8)});
