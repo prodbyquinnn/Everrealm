@@ -7,12 +7,12 @@
 - `App.jsx`: responsive player UI and action dispatch. UI renders state and requests transitions; the engine owns core rules.
 
 ## State and progression
-- Save schema v15. Legacy v1-v14 saves are migrated into the current player/world structure, including a default morning clock value, practice-progression fields, preserved business ledgers, seeded world randomness, individualized NPC routines, and weapon-class inventory.
+- Save schema v16. Legacy v1-v15 saves are migrated into the current player/world structure, including a default morning clock value, practice-progression fields, preserved business ledgers, seeded world randomness, individualized NPC routines, and weapon-class inventory.
 - Calendar: 30 days/month, 3 months/season, 4 seasons/year, 360 days/year.
 - Player and NPC ages advance at year rollover. NPC wealth/skills and locations update on weekly/monthly intervals.
 - Courses charge tuition on enrollment and require three dedicated study sessions before credentials and course skill awards.
 - Jobs require a four-hour shift at the assigned workplace, beginning between 8:00 and 10:00 AM on scheduled workdays. A shift consumes time and energy; wages and experience are paid only when completed. Missed scheduled shifts are recorded and affect performance. Advancing days alone never pays wages.
-- Starter business earns a modest daily prototype amount and reconciles books monthly. It is not yet a full market/staff simulation.
+- Starter business models price-sensitive demand, stock, cash flow, payroll, supplier terms, loans, taxes, and owner draws. Workers add measurable daily service capacity and can fulfill demand that the owner alone cannot serve; staffing remains a prototype rather than a full labor market.
 - Events are choice-based and recorded in the chronicle. Relationship effects name their NPC target, unaffordable costs are rejected, resolved one-time events are recorded, and event searching is limited to once per in-game day. Time cannot start advancing while an event is already waiting for a player choice.
 - Meaningful actions consume scheduled in-game minutes; the player starts at 8:00 AM, can act until 10:00 PM, and sleeps to advance the world to the next day. Sleep is available after 7:00 PM or when exhausted. Action transitions validate time, energy, wallet rules, and state invariants.
 - Magic and weapon training accumulate practice XP rather than granting an automatic skill level per click. Daily practice returns diminish, instructors improve XP yield, and skill thresholds rise with current skill. Controlled sparring also contributes to weapon-specific proficiency.
