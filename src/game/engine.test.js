@@ -273,9 +273,10 @@ test("new characters begin with a single practice sword and an expandable weapon
 
 test("players can purchase and equip a weapon class without losing prior equipment",()=>{
  let state=freshGame();
+ state.player.money=100;
  const bought=act(state,{type:"weapon-buy",id:"training-spear",energy:0});
  assert.equal(bought.ok,true);
- assert.equal(bought.state.player.money,50-85);
+ assert.equal(bought.state.player.money,100-85);
  assert.deepEqual(bought.state.player.combat.inventory,["practice-sword","training-spear"]);
  const equipped=act(bought.state,{type:"weapon-equip",id:"training-spear",energy:0});
  assert.equal(equipped.ok,true);
@@ -299,6 +300,7 @@ test("weapon purchases reject unknown, duplicate, and unaffordable items",()=>{
 
 test("weapon training increases class-specific proficiency and wears the equipped item",()=>{
  let state=freshGame();
+ state.player.money=100;
  state=act(state,{type:"weapon-buy",id:"training-spear",energy:0}).state;
  state=act(state,{type:"weapon-equip",id:"training-spear",energy:0}).state;
  const trained=act(state,{type:"training",track:"swordsmanship",focus:"technique",energy:12});
@@ -312,6 +314,7 @@ test("weapon training increases class-specific proficiency and wears the equippe
 
 test("sparring uses the equipped weapon class proficiency and abstract weapon attributes",()=>{
  let state=freshGame();
+ state.player.money=100;
  state=act(state,{type:"weapon-buy",id:"training-spear",energy:0}).state;
  state=act(state,{type:"weapon-equip",id:"training-spear",energy:0}).state;
  state.player.skills.swordsmanship=4;
@@ -335,7 +338,7 @@ test("repair restores the equipped weapon using its own repair rate",()=>{
  const result=act(state,{type:"repair-weapon",energy:0});
  assert.equal(result.ok,true);
  assert.equal(result.state.player.combat.weapon.condition,95);
- assert.equal(result.state.player.money,50-85-4);
+ assert.equal(result.state.player.money,100-85-4);
  assert.equal(result.state.player.combat.weaponConditions["training-spear"],95);
  assert.equal(validateState(result.state),true);
 });
