@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {freshGame,act,advanceTime,validateState,exportSave,importSave,migrateSave,resetGame,courses,jobs,getEventsForLocation,trainingInstructors,swordStyles,sparringOpponents,weaponCatalog} from "./engine.js";
+import {freshGame,act,advanceTime,validateState,exportSave,importSave,migrateSave,resetGame,courses,jobs,getEventsForLocation,trainingInstructors,swordStyles,sparringOpponents,weaponCatalog,calculateWeaponSparContribution,calculateSparScore} from "./engine.js";
 import {createBusiness,operateBusinessDay,restockBusiness,drawBusiness,repayBusinessDebt,formatCurrency} from "./economy.js";
 
 
@@ -325,6 +325,28 @@ test("weapon training increases class-specific proficiency and wears the equippe
  assert.equal(trained.state.player.combat.weapon.condition,94);
  assert.equal(trained.state.player.combat.weaponConditions["training-spear"],94);
  assert.equal(validateState(trained.state),true);
+});
+
+test("weapon classes have balanced weighted spar contributions",()=>{
+ const expected={sword:2,spear:3,dagger:2.5,staff:1.5,greatsword:4};
+ for(const weapon of weaponCatalog){
+  assert.equal(calculateWeaponSparContribution(weapon),expected[weapon.weaponClass]);
+ }
+});
+
+test("spar score is pure, includes shared skill and class proficiency, and limits sword styles to swords",()=>{
+ const state=freshGame();
+ state.player.skills.swordsmanship=4;
+ state.player.training.swordsmanship.technique=3;
+ state.player.training.swordsmanship.footwork=2;
+ state.player.combat.proficiency.practiceSword=5;
+ state.player.combat.swordStyle="duelist-line";
+ const sword=state.player.combat.weapon;
+ assert.equal(calculateSparScore(state.player,sword),4*3+3*2+2+5+2+2);
+ const spear=weaponCatalog.find(item=>item.weaponClass==="spear");
+ state.player.combat.proficiency.spear=5;
+ assert.equal(calculateSparScore(state.player,spear),4*3+3*2+2+5+3);
+ assert.equal(state.player.combat.weapon.condition,100);
 });
 
 test("sparring uses the equipped weapon class proficiency and abstract weapon attributes",()=>{
