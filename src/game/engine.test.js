@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {freshGame,act,advanceTime,validateState} from "./engine.js";
+test("fresh save has valid player, world, and starter wallet",()=>{const s=freshGame();assert.equal(s.player.age,16);assert.equal(s.player.money,50);assert.ok(s.world.npcs.length>=4);assert.equal(validateState(s),true)});
+test("study advances skill and chronicle without invalid stats",()=>{const s=freshGame();const r=act(s,{type:"study"});assert.equal(r.ok,true);assert.equal(r.state.player.skills.knowledge,2);assert.ok(r.state.world.chronicle.length);assert.equal(validateState(r.state),true)});
+test("energy guard blocks an activity and preserves state",()=>{const s=freshGame();s.player.energy=0;const r=act(s,{type:"study"});assert.equal(r.ok,false);assert.equal(r.state,s);assert.equal(s.player.skills.knowledge,1)});
+test("course charges tuition and awards a credential",()=>{const s=freshGame();const r=act(s,{type:"course",id:"foundations"});assert.equal(r.ok,true);assert.equal(r.state.player.money,42);assert.ok(r.state.player.credentials.includes("Foundation Certificate"))});
+test("job wage is paid when a day advances",()=>{let s=freshGame();s=act(s,{type:"apply",id:"market-helper"}).state;const r=advanceTime(s,1);assert.equal(r.ok,true);assert.equal(r.state.player.money,57);assert.equal(r.state.player.experience,1)});
+test("time cannot advance while event awaits choice",()=>{const s=freshGame();s.world.pendingEvent="lost-purse";const r=advanceTime(s,1);assert.equal(r.ok,false);assert.equal(s.player.day,1)});
+test("invalid negative wallet is rejected",()=>{const s=freshGame();s.player.money=-1;assert.throws(()=>validateState(s))});
