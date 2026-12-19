@@ -112,3 +112,16 @@
 - Added v16 migration regression coverage.
 - The first v17 CI run exposed stale schema-version assertions, outdated business revenue/tax expectations after the new owner service-capacity limit, and a stale v16 save-backup test key. Updated those tests and added explicit mana migration coverage. Fresh CI is required before marking v17 tested.
 - Practical casting actions, mana spending, spell effects, and the corresponding UI remain incomplete.
+
+
+## 2026-12-19 — P1 integration completion pass
+
+- Completed the productive worker slice: worker productivity increases service capacity and fulfilled sales, with payroll cost and legacy save normalization. Added engine-level next-day output coverage.
+- Completed practical spellcasting: mana scales with magic skill, regenerates through rest/day/sleep, and casting validates learning, skill, mana, energy, time, and nearby targets. All eight starter spells now apply concrete game effects. Save schema v17 migrates v16 saves.
+- Completed flexible business price control across the supported 1–1,000 bronze range and synchronized the form with the saved price.
+- Verified the candidate code head with GitHub Actions run 50472712044: 129/129 tests passed, zero failures, and Vite production build passed.
+- Added optional synthesized SFX for successful actions, spells, travel, and rejected actions, plus a persisted mute toggle.
+- Implemented the guest-first account client: passwordless email sign-in, optional Google/Apple OAuth, guest-save copy into a new cloud slot, cloud slot list/load/update/delete, optimistic stale-update conflict detection, and RLS schema. Corrected the Supabase SQL schema to match the client’s `cloud_saves` table contract.
+- Added account setup/security documentation. Real account activation remains blocked only on the external Supabase project, provider/redirect setup, and public build environment values. Guest play remains available without this configuration.
+- Updated implementation ledger and roadmap. Documentation-only commits followed the verified code head; final-head CI and manual mobile/desktop testing remain outstanding.
+- PR #12 remains draft/unmerged. Main and deployed GitHub Pages remain unchanged.
