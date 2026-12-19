@@ -1,0 +1,11 @@
+{
+  "name": "Everrealm: A Living World",
+  "short_name": "Everrealm",
+  "description": "A fantasy life-simulation RPG where your choices shape a living world.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101018",
+  "theme_color": "#101018",
+  "orientation": "any"
+}
