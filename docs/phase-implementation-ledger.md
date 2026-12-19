@@ -250,3 +250,21 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 - [ ] Balance XP thresholds, instructor bonuses, and sparring awards through manual playtesting.
 
 **Scope note:** Practice XP is an early mastery layer. It does not assign F–SS magic ranks, guarantee combat superiority, or replace future practical assessments.
+
+
+## Foundation overhaul — Phase 3: economy integrity and currency (2026-12-19)
+
+- [x] Replace the price-insensitive demand formula with price elasticity relative to the business reference price.
+- [x] Make very high prices reduce customer demand, including zero sales at extreme prices.
+- [x] Separate cash flow from accounting profit: revenue less operating costs changes cash, while cost of goods sold affects profit because inventory was paid for when restocked.
+- [x] Track inventory purchases separately from cost of goods sold to prevent double-counting restock costs.
+- [x] Add owner draws with a working-capital reserve and block draws while business debt remains outstanding.
+- [x] Add manual business debt repayment from available business cash.
+- [x] Track cumulative owner draws and debt repayments without counting either as revenue or profit.
+- [x] Apply the established bronze/silver/gold denominations to player-facing financial values (5 bronze = 1 silver; 500 bronze = 1 gold).
+- [x] Upgrade save schema to v9 and preserve existing v7/v8 business ledgers during migration, including legacy backup recovery.
+- [x] Add tests for price elasticity, cash flow, restock accounting, owner draws, debt repayment, negative operating profit, currency formatting, and business migration.
+- [ ] Expand into suppliers, purchase contracts, multiple ventures, property operating costs, tax/accounting cycles, loans with terms, and market competition.
+- [ ] Balance demand elasticity, working-capital reserve, and operating costs through manual playtests.
+
+**Scope note:** Currency amounts are stored as integer bronze units. This is still a single-venture prototype. There is no interest schedule, tax system, supplier network, or multi-company ownership yet.
