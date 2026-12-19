@@ -268,3 +268,17 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 - [ ] Balance demand elasticity, working-capital reserve, and operating costs through manual playtests.
 
 **Scope note:** Currency amounts are stored as integer bronze units. This is still a single-venture prototype. There is no interest schedule, tax system, supplier network, or multi-company ownership yet.
+
+
+## Foundation overhaul — Phase 4: deterministic world simulation (2026-12-19)
+
+- [x] Replace world-event randomness with a persisted seeded random stream.
+- [x] Use the same deterministic stream for player-requested local event rolls and daily ambient event checks.
+- [x] Preserve the random stream across save/export/import and v9-to-v10 migration.
+- [x] Seed new characters from a cryptographically generated seed when available, with a safe fallback.
+- [x] Validate random-stream state and add deterministic replay/migration regression tests.
+- [x] Keep action time costs explicit: activities consume in-world minutes, late-day actions are rejected, and sleep advances the calendar.
+- [ ] Extend seeded randomness to future combat rolls, loot, generation, and NPC decisions as those systems are introduced.
+- [ ] Add a visible event log/replay inspection tool and verify long-run deterministic simulation behavior.
+
+**Scope note:** The seeded generator makes simulation outcomes reproducible for a saved state; it is not cryptographic security or anti-cheat. Log entry IDs may still use browser UUIDs and do not affect gameplay outcomes.
