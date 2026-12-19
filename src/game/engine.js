@@ -93,7 +93,7 @@ export function calculateSparScore(player,weapon=player?.combat?.weapon) {
  const proficiency=player.combat?.proficiency?.[weapon.proficiencyKey]||0;
  const mastery=getWeaponMastery(proficiency);
  const diminishingProficiency=Math.sqrt(proficiency)+mastery.scoreBonus;
- const staffAffinity=weapon.weaponClass==="staff"?Math.floor((player.skills?.magic||0)/3):0;
+ const staffAffinity=weapon.weaponClass==="staff"?Math.min(3,Math.floor((player.skills?.magic||0)/3)):0;
  return (player.skills?.swordsmanship||0)*3+
   (player.training?.swordsmanship?.technique||0)*2+
   (player.training?.swordsmanship?.footwork||0)+diminishingProficiency+
