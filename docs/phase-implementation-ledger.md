@@ -231,3 +231,22 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 **Verification:** Draft PR #2, commit `f4896a08cb624630d1df35defa815fe6571b48b8`, GitHub Actions run `50461489962`: 55/55 Node tests passed and the Vite production build passed. This branch has not been merged or deployed. Manual browser playtesting remains outstanding.
 
 **Scope note:** This is the first schedule foundation, not a complete needs/fatigue simulation. `advanceTime` remains available as an engine simulation/test helper; the player-facing UI no longer exposes free day/month skipping. The static browser save remains editable and is not anti-cheat secure.
+
+
+## Foundation overhaul — Phase 2: practice XP and diminishing mastery returns (2026-12-19)
+
+- [x] Replace instant +1 magic/swordsmanship skill awards from ordinary training with accumulated practice XP.
+- [x] Apply daily diminishing returns per discipline: 100%, 75%, 50%, 25%, then 10% for later sessions that day.
+- [x] Apply instructor quality bonuses to practice XP without granting instant skill levels.
+- [x] Set the next skill-level threshold to 100 + (current skill level × 25) practice XP.
+- [x] Count controlled sparring as swordsmanship practice: successful exchanges award more practice XP than losses.
+- [x] Preserve separate magic control/theory and sword technique/footwork records.
+- [x] Keep magic labels as ordinary progression labels; official F–SS rank assessments remain separate and unimplemented.
+- [x] Upgrade save schema to v8 and migrate v1-v7 training records without losing prior progress or the v7 clock.
+- [x] Add bounded validation for practice XP, daily session counts, and last training day.
+- [x] Display mastery XP and today's practice count in the Combat & Magic UI.
+- [ ] Add formal mastery assessments and technique prerequisites.
+- [ ] Add practical spell development, broader magic disciplines, and additional weapon classes.
+- [ ] Balance XP thresholds, instructor bonuses, and sparring awards through manual playtesting.
+
+**Scope note:** Practice XP is an early mastery layer. It does not assign F–SS magic ranks, guarantee combat superiority, or replace future practical assessments.
