@@ -12,7 +12,7 @@ test("event choice resolves pending event and applies outcome",()=>{const s=fres
 test("invalid negative wallet and calendar are rejected",()=>{const s=freshGame();s.player.money=-1;assert.throws(()=>validateState(s));const t=freshGame();t.player.month=99;assert.throws(()=>validateState(t))});
 test("advance is capped and invalid durations do not change save",()=>{const s=freshGame();const r=advanceTime(s,361);assert.equal(r.ok,false);assert.equal(r.state,s)});
 test("one year of time advances player and NPC age by one year",()=>{const s=freshGame();s.world.pendingEvent=null;const r=advanceTime(s,360);assert.equal(r.ok,true);assert.equal(r.state.player.age,17);assert.equal(r.state.player.year,1043);assert.equal(r.state.world.npcs[0].age,20)});
-test("save export/import round trips state and rejects tampering",()=>{const s=freshGame({name:"Test Adventurer"});const imported=importSave(exportSave(s));assert.equal(imported.player.name,"Test Adventurer");assert.equal(imported.version,3);imported.player.money=-10;assert.throws(()=>importSave(exportSave(imported)))});
+test("save export/import round trips state and rejects tampering",()=>{const s=freshGame({name:"Test Adventurer"});const imported=importSave(exportSave(s));assert.equal(imported.player.name,"Test Adventurer");assert.equal(imported.version,4);imported.player.money=-10;assert.throws(()=>importSave(exportSave(imported)))});
 test("legacy v1 save migration upgrades fields and schema",()=>{const old=freshGame();old.version=1;delete old.player.courseProgress;delete old.player.jobPerformance;const migrated=migrateSave(old);assert.equal(migrated.version,4);assert.deepEqual(migrated.player.courseProgress,{});assert.equal(migrated.player.jobPerformance,0);assert.equal(validateState(migrated),true)});
 test("business earns a bounded daily prototype income and records operation",()=>{let s=freshGame();s=act(s,{type:"business",energy:0}).state;const r=advanceTime(s,1);assert.equal(r.ok,true);assert.equal(r.state.player.money,16);assert.equal(r.state.player.business.daysOpen,1);assert.equal(r.state.player.business.profit,1)});
 
@@ -41,7 +41,7 @@ test("v2 save migration preserves player progress and safely replaces placeholde
  old.player.skills.magic=7;
  old.world.chronicle=[{id:"old-entry",date:"Spring 1, Year 1042",text:"A remembered day",kind:"personal"}];
  const migrated=migrateSave(old);
- assert.equal(migrated.version,3);
+ assert.equal(migrated.version,4);
  assert.equal(migrated.player.name,"Returning Player");
  assert.equal(migrated.player.money,321);
  assert.equal(migrated.player.skills.magic,7);
