@@ -3,7 +3,8 @@ import { canon } from "./canon.js";
 
 export const SAVE_KEY = "everrealm-save-v3";
 export const LEGACY_SAVE_KEY = "everrealm-save-v1";
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
+const freshTraining = () => ({magic:{control:0,theory:0,sessions:0},swordsmanship:{technique:0,footwork:0,sessions:0}});
 const clone = value => JSON.parse(JSON.stringify(value));
 const clamp = (value,min=0,max=100) => Math.max(min,Math.min(max,value));
 const makeId = () => globalThis.crypto?.randomUUID?.() || Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -31,7 +32,7 @@ export function getEventsForLocation(locationName) {
 export function freshGame(character={}) {
  return {
   version:SAVE_VERSION,
-  player:{name:character.name?.trim()||"Arielle Veyne",pronouns:character.pronouns||"they/them",age:16,year:1042,season:0,month:1,day:1,location:"Vaeldorn",occupation:"Unemployed",education:"No qualifications yet",magic:"Unawakened",money:50,health:100,energy:85,mood:75,focus:70,reputation:5,influence:0,needs:{rest:70,social:50,learning:50},skills:{knowledge:1,magic:0,business:1,craft:0,exploration:0,social:1,fitness:1},traits:["Curious","Determined"],courses:[],courseProgress:{},credentials:[],job:null,experience:0,jobPerformance:0,spellbook:[],properties:[],business:null,relationships:{}},
+  player:{name:character.name?.trim()||"Arielle Veyne",pronouns:character.pronouns||"they/them",age:16,year:1042,season:0,month:1,day:1,location:"Vaeldorn",occupation:"Unemployed",education:"No qualifications yet",magic:"Unawakened",money:50,health:100,energy:85,mood:75,focus:70,reputation:5,influence:0,needs:{rest:70,social:50,learning:50},skills:{knowledge:1,magic:0,swordsmanship:0,business:1,craft:0,exploration:0,social:1,fitness:1},training:freshTraining(),traits:["Curious","Determined"],courses:[],courseProgress:{},credentials:[],job:null,experience:0,jobPerformance:0,spellbook:[],properties:[],business:null,relationships:{}},
   world:{setting:{title:canon.title,canonAuthority:"approved-story-bible",timelineMode:"canon-respectful"},locations:locations.map(item=>({...item})),npcs:npcSeed.map(item=>({...item,traits:[...item.traits],ageDays:0,memories:[]})),organizations:organizations.map(item=>({...item})),market:{food:4,books:8,herbs:5,materials:10},events:[],pendingEvent:null,chronicle:[],stats:{actions:0,days:0,years:0,events:0}},
   settings:{autosave:true,compact:false}
  };
@@ -45,6 +46,7 @@ export function validateState(state){
  if(!Number.isInteger(p.age)||p.age<0||!Number.isInteger(p.year)||p.year<1)throw new Error("Invalid age or year");
  if(!Number.isInteger(p.day)||p.day<1||p.day>30||!Number.isInteger(p.month)||p.month<1||p.month>3||!Number.isInteger(p.season)||p.season<0||p.season>3)throw new Error("Invalid game calendar");
  if(!p.skills||Object.values(p.skills).some(value=>!Number.isFinite(value)||value<0||value>100000))throw new Error("Invalid skill values");
+ if(!p.training||!["magic","swordsmanship"].every(track=>p.training[track]&&["sessions",...(track==="magic"?["control","theory"]:["technique","footwork"])].every(key=>Number.isInteger(p.training[track][key])&&p.training[track][key]>=0)))throw new Error("Invalid combat training record");
  if(!p.needs||Object.values(p.needs).some(value=>!Number.isFinite(value)||value<0||value>100))throw new Error("Invalid needs values");
  if(!Array.isArray(p.courses)||!Array.isArray(p.credentials)||!Array.isArray(p.spellbook)||!Array.isArray(p.properties))throw new Error("Invalid player progression data");
  if(new Set(p.courses).size!==p.courses.length||p.courses.some(id=>!courses.some(course=>course.id===id)))throw new Error("Invalid enrolled courses");
@@ -84,6 +86,18 @@ export function act(state,action){
  case "craft":skillUp(p,"craft");log(s,"Practiced a craft and refined your technique.");break;
  case "social":{skillUp(p,"social");p.needs.social=clamp(p.needs.social+18);const n=s.world.npcs.find(item=>item.id===action.npc);if(n){n.relationship=clamp(n.relationship+5);p.relationships[n.id]=n.relationship;n.memories=(n.memories||[]).concat([{day:s.world.stats.days,playerAction:"Talked",bond:n.relationship}]).slice(-12)}log(s,n?`Spent time with ${n.name}. Your bond grew.`:"Spent time connecting with the community.");break}
  case "explore":skillUp(p,"exploration");p.reputation=clamp(p.reputation+1);log(s,`Explored ${p.location} and discovered a little more of the area.`,"discovery");break;
+ case "training":{
+  const track=action.track,focus=action.focus;
+  const allowed=track==="magic"?["control","theory"]:track==="swordsmanship"?["technique","footwork"]:[];
+  if(!allowed.includes(focus))return fail(state,"Choose a valid training focus.");
+  const record=p.training[track];record[focus]++;record.sessions++;
+  skillUp(p,track,1);
+  if(track==="magic"){
+   p.magic=p.skills.magic>=5?"Adept":p.skills.magic>=3?"Apprentice":"Novice";p.focus=clamp(p.focus-4);
+   log(s,focus==="control"?"Practiced controlled mana shaping under careful repetition.":"Studied mana principles and refined magical understanding.","magic");
+  }else log(s,focus==="technique"?"Practiced sword forms, guard transitions, and measured technique.":"Worked on balance, distance, and deliberate footwork.","training");
+  break;
+ }
  case "magic":skillUp(p,"magic");p.magic=p.skills.magic>=5?"Adept":p.skills.magic>=3?"Apprentice":"Novice";p.focus=clamp(p.focus-4);log(s,"Practiced magic. Your control improved.","magic");break;
  case "rest":p.energy=clamp(p.energy+35);p.health=clamp(p.health+5);p.mood=clamp(p.mood+6);p.needs.rest=clamp(p.needs.rest+20);log(s,"Rested and recovered.");break;
  case "course":{const c=getCourse(action.id);if(!c)return fail(state,"Course not found.");if(p.money<c.cost)return fail(state,"Not enough money for tuition.");if(p.courses.includes(c.id))return fail(state,"Already enrolled in this course.");p.money-=c.cost;p.courses.push(c.id);p.courseProgress[c.id]=0;log(s,`Enrolled in ${c.name}. Complete three focused study sessions to earn the credential.`,"education");break}
@@ -114,7 +128,7 @@ function dailyUpdate(state){
 export function advanceTime(state,days=1){if(!Number.isInteger(days)||days<1||days>360)return fail(state,"Advance between 1 and 360 days at a time.");if(state.world.pendingEvent)return fail(state,"Resolve the active event before advancing time.");const s=clone(state);for(let day=0;day<days;day++){dailyUpdate(s);}log(s,`Time advanced by ${days} day(s).`,"time");validateState(s);return {state:s,ok:true,message:`Advanced ${days} day(s).`}}
 export function saveGame(state){try{validateState(state);const payload=JSON.stringify(state);localStorage.setItem(SAVE_KEY,payload);localStorage.setItem(SAVE_KEY+"-backup",payload);return true}catch{return false}}
 export function loadGame(){try{const raw=localStorage.getItem(SAVE_KEY)||localStorage.getItem(SAVE_KEY+"-backup")||localStorage.getItem("everrealm-save-v2")||localStorage.getItem("everrealm-save-v1");if(!raw)return null;const parsed=JSON.parse(raw);if(parsed.version< SAVE_VERSION)return migrateSave(parsed);validateState(parsed);return parsed}catch{try{const backup=JSON.parse(localStorage.getItem(SAVE_KEY+"-backup"));if(backup.version<SAVE_VERSION)return migrateSave(backup);validateState(backup);return backup}catch{return null}}}
-export function migrateSave(old){if(!old||![1,2].includes(old.version))throw new Error("Unsupported legacy save");const s=freshGame(old.player||{});s.player={...s.player,...old.player,location:"Vaeldorn",courseProgress:old.player?.courseProgress||{},jobPerformance:old.player?.jobPerformance||0};const previousWorld=old.world||{};s.world={...s.world,chronicle:Array.isArray(previousWorld.chronicle)?previousWorld.chronicle:[],stats:previousWorld.stats||s.world.stats,market:previousWorld.market||s.world.market,events:Array.isArray(previousWorld.events)?previousWorld.events:[],pendingEvent:previousWorld.pendingEvent||null};s.version=SAVE_VERSION;validateState(s);return s}
+export function migrateSave(old){if(!old||![1,2,3].includes(old.version))throw new Error("Unsupported legacy save");const s=freshGame(old.player||{});s.player={...s.player,...old.player,skills:{...s.player.skills,...old.player?.skills,swordsmanship:old.player?.skills?.swordsmanship||0},training:old.player?.training||freshTraining(),location:"Vaeldorn",courseProgress:old.player?.courseProgress||{},jobPerformance:old.player?.jobPerformance||0};const previousWorld=old.world||{};s.world={...s.world,chronicle:Array.isArray(previousWorld.chronicle)?previousWorld.chronicle:[],stats:previousWorld.stats||s.world.stats,market:previousWorld.market||s.world.market,events:Array.isArray(previousWorld.events)?previousWorld.events:[],pendingEvent:previousWorld.pendingEvent||null};s.version=SAVE_VERSION;validateState(s);return s}
 export function exportSave(state){return JSON.stringify(state,null,2)}
 export function importSave(json){const parsed=JSON.parse(json);const migrated=parsed.version<SAVE_VERSION?migrateSave(parsed):parsed;validateState(migrated);return migrated}
 export function resetGame(){localStorage.removeItem(SAVE_KEY);localStorage.removeItem(SAVE_KEY+"-backup");localStorage.removeItem("everrealm-save-v2");localStorage.removeItem(LEGACY_SAVE_KEY);return freshGame()}
