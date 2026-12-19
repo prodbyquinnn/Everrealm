@@ -52,7 +52,7 @@
 - [x] Core action transitions validate health, energy, mood, focus, reputation, age, and wallet.
 - [x] Time advance is blocked while a choice event is unresolved.
 - [x] Local save/load is wired to state changes.
-- [x] 18 Node test cases cover fresh state, actions, energy guard, staged courses, wage, event lock/choice, state validation, time cap/year, save export/import/migration, and starter business.
+- [x] 19 Node test cases cover fresh state, actions, energy guard, staged courses, wage, event lock/choice, state validation, time cap/year, save export/import/migration, and starter business.
 - [x] GitHub Actions workflow added to run tests and production build.
 - [x] GitHub Actions run #28 passed npm install, all 18 regression tests, and Vite production build on Node 22, including PWA, expanded catalogs, and stricter state validation.
 - [ ] Latest CI run #32 confirms final accessibility/readability CSS changes.
