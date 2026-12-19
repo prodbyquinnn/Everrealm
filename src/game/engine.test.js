@@ -84,10 +84,7 @@ test("daily practice returns diminish and skill levels require accumulated maste
 });
 
 test("a new day restores full training efficiency",()=>{
- const original=Math.random;
- Math.random=()=>0.99;
- try{
-  let s=freshGame();
+  let s=freshGame({seed:24680});
   s.player.training.magic.practiceXP=40;
   s.player.training.magic.dailySessions=4;
   s.player.training.magic.lastTrainingDay=0;
@@ -98,7 +95,6 @@ test("a new day restores full training efficiency",()=>{
   assert.equal(next.state.player.training.magic.practiceXP,80);
   assert.equal(next.state.player.training.magic.dailySessions,1);
   assert.equal(next.state.player.training.magic.lastTrainingDay,1);
- }finally{Math.random=original}
 });
 
 test("instructor quality increases practice XP without granting an instant skill level",()=>{
