@@ -59,16 +59,34 @@ export function calculateWeaponSparContribution(weapon) {
  return (Number(weapon?.power)||0)*weights.powerWeight+(Number(weapon?.speed)||0)*weights.speedWeight;
 }
 
-/** Pure sparring score. General swordsmanship remains shared across weapon classes. */
+/** Weapon mastery is separate from general swordsmanship and uses diminishing returns. */
+export function getWeaponMastery(proficiency=0) {
+ const value=Math.max(0,Number.isFinite(proficiency)?proficiency:0);
+ const tiers=[
+  {name:"Untrained",threshold:0,scoreBonus:0},
+  {name:"Novice",threshold:5,scoreBonus:0.5},
+  {name:"Adept",threshold:15,scoreBonus:1},
+  {name:"Expert",threshold:35,scoreBonus:1.5},
+  {name:"Master",threshold:70,scoreBonus:2}
+ ];
+ let current=tiers[0],next=null;
+ for(let i=0;i<tiers.length;i++){if(value>=tiers[i].threshold)current=tiers[i];else{next=tiers[i];break}}
+ return {tier:current.name,scoreBonus:current.scoreBonus,nextThreshold:next?.threshold??null,progress:value-current.threshold,needed:next?next.threshold-current.threshold:0};
+}
+
+/** Pure sparring score. General skill is shared; mastery and staff affinity stay class-specific. */
 export function calculateSparScore(player,weapon=player?.combat?.weapon) {
  if(!player||!weapon)return 0;
  const style=swordStyles.find(item=>item.id===player.combat?.swordStyle);
  const styleBonus=weapon.weaponClass==="sword"?(style?.bonus||0):0;
  const proficiency=player.combat?.proficiency?.[weapon.proficiencyKey]||0;
+ const mastery=getWeaponMastery(proficiency);
+ const diminishingProficiency=Math.sqrt(proficiency)+mastery.scoreBonus;
+ const staffAffinity=weapon.weaponClass==="staff"?Math.floor((player.skills?.magic||0)/3):0;
  return (player.skills?.swordsmanship||0)*3+
   (player.training?.swordsmanship?.technique||0)*2+
-  (player.training?.swordsmanship?.footwork||0)+proficiency+styleBonus+
-  calculateWeaponSparContribution(weapon);
+  (player.training?.swordsmanship?.footwork||0)+diminishingProficiency+
+  styleBonus+staffAffinity+calculateWeaponSparContribution(weapon);
 }
 
 const eventLocations = {
