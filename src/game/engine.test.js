@@ -413,7 +413,7 @@ test("v13 migration adds P0 event-integrity defaults without losing world progre
  const old=freshGame();old.version=13;
  delete old.world.completedEvents;delete old.world.eventCooldowns;delete old.world.eventRollDay;delete old.world.eventRollsToday;
  old.world.pendingEvent="lost-purse";
- old.world.discoveries=[{id:"vaeldorn-bell-tower",locationId:"vaeldorn",name:"Old Bell Tower Overlook"}];
+ old.world.discoveries=[{id:"vaeldorn-bell-tower",locationId:"vaeldorn",name:"Old Bell Tower Overlook",description:"A quiet overlook above the old civic bells.",day:0}];
  old.player.properties=["room"];
  const migrated=migrateSave(old);
  assert.equal(migrated.version,14);
