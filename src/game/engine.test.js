@@ -434,6 +434,8 @@ test("spar score is pure, includes shared skill and class proficiency, and limit
  state.player.combat.proficiency.staff=5;
  assert.ok(Math.abs(calculateSparScore(state.player,staff)-(4*3+3*2+2+Math.sqrt(5)+0.5+2+1.5))<1e-9);
  assert.equal(state.player.combat.weapon.condition,100);
+ state.player.skills.magic=100000;
+ assert.ok(calculateSparScore(state.player,staff)<100);
  assert.deepEqual(getWeaponMastery(0).tier,"Untrained");
  assert.deepEqual(getWeaponMastery(5).tier,"Novice");
  assert.deepEqual(getWeaponMastery(15).tier,"Adept");
