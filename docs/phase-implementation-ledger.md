@@ -211,3 +211,23 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 - Gameplay code has been committed to the development branch; the latest validation run is pending at the time of this ledger entry.
 - The first CI pass exposed incorrect expectations in legacy migration and business arithmetic tests. Those expectations were corrected against the actual ledger model; the corrected run must pass before merge.
 - Phase 8 remains in progress: magic/sword progression, instructors, styles, practice-sword repair, and controlled sparring exist. Weapon inventory/classes, practical magic disciplines, mastery assessments, and fuller encounter behavior remain incomplete.
+
+
+## Foundation overhaul — Phase 1: scheduled action time (2026-12-19)
+
+- [x] Add a persisted in-game clock, starting at 8:00 AM and resetting to 7:00 AM after sleep/day rollover.
+- [x] Assign time costs to meaningful player actions, including study, training, exploration, social activity, travel, business management, purchases, and events.
+- [x] Enforce a 10:00 PM daily activity cutoff; actions that would exceed it are rejected without mutating the original save.
+- [x] Add a sleep action, available from 7:00 PM onward or when the player is exhausted (energy 10 or lower).
+- [x] Make sleep advance the calendar/world by one day and restore player energy, health, mood, and rest need.
+- [x] Replace the player-facing free Advance Day / Advance Month controls with a schedule-aware Sleep / Next Day control.
+- [x] Upgrade save schema from v6 to v7 and add v6 migration coverage.
+- [x] Add regression tests for action duration, cutoff enforcement, sleep gating, day rollover, and v6 migration.
+- [ ] Show estimated time costs directly on individual action buttons and add more detailed daily schedule feedback.
+- [ ] Balance action durations and recovery through manual mobile and desktop playtests.
+- [ ] Connect employment to actual work shifts rather than treating wages as passive daily income.
+- [ ] Replace remaining non-seeded random event rolls as part of the later deterministic world-simulation slice.
+
+**Verification:** Draft PR #2, commit `f4896a08cb624630d1df35defa815fe6571b48b8`, GitHub Actions run `50461489962`: 55/55 Node tests passed and the Vite production build passed. This branch has not been merged or deployed. Manual browser playtesting remains outstanding.
+
+**Scope note:** This is the first schedule foundation, not a complete needs/fatigue simulation. `advanceTime` remains available as an engine simulation/test helper; the player-facing UI no longer exposes free day/month skipping. The static browser save remains editable and is not anti-cheat secure.
