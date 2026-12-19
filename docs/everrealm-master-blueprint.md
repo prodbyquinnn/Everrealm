@@ -64,8 +64,11 @@ Primary gameplay pillars. Deep disciplines, aptitude, training methods, techniqu
 ### Social life and organizations
 Relationships evolve through actions and history. Organizations may include businesses, guilds, magical associations, academic societies, trade groups, political bodies, and community institutions, each with members, goals, resources, reputation, and leadership.
 
-### Bloodlines, legacy, and reincarnation
-Fictional inherited traits, generational variation, family lineage, succession, inheritance of assets and obligations, and optional reincarnation. Training improves learned abilities; it does not automatically rewrite inherited genetics.
+### Races, ancestry, bloodlines, and generational legacy
+Playable fantasy peoples have distinct but balanced qualities, regional presence, and fictional inheritance rules. Children may inherit race identity and varied ancestral traits; the player can continue as a child in a later generation. Keep race distinct from culture, nationality, class, and individual traits. Training improves learned abilities; it does not automatically rewrite inherited traits. See `docs/creative-direction.md` for detailed rules.
+
+### Nobility and earned social mobility
+Birth into nobility is rare and randomized. Exceptional achievements may earn a bestowed title, while an extraordinary accomplishment and meaningful royal relationship may lead to a voluntary marriage offer. Titles, inherited rank, royal marriage, wealth, obligations, and political consequences remain distinct and chronicle-recorded.
 
 ### Optional personal storyline
 A player-driven story emerges from background, decisions, relationships, skills, location, and consequences. It can be disabled or ignored and must not overwrite protected canon events.
