@@ -421,7 +421,7 @@ test("v12 migration adds visited-location and discovery defaults without losing 
 });
 
 test("relationship approaches develop separate familiarity, trust, and respect",()=>{
- const state=freshGame(),npc=state.world.npcs.find(item=>item.id==="mira-thorne");
+ const state=freshGame(),npc=state.world.npcs.find(item=>item.id==="mira-thorne");state.player.location=npc.location;
  const talk=act(state,{type:"social",npc:npc.id,approach:"talk"});
  assert.equal(talk.ok,true);
  const afterTalk=getRelationshipDetails(talk.state.player,npc);
@@ -436,7 +436,7 @@ test("relationship approaches develop separate familiarity, trust, and respect",
 });
 
 test("relationship milestones create influence once and regional reputation is separate from money",()=>{
- const state=freshGame(),npc=state.world.npcs.find(item=>item.id==="mira-thorne");
+ const state=freshGame(),npc=state.world.npcs.find(item=>item.id==="mira-thorne");state.player.location=npc.location;
  state.player.relationshipDetails[npc.id].bond=24;
  state.player.relationshipDetails[npc.id].milestones=[];
  const beforeMoney=state.player.money,beforeInfluence=state.player.influence;
@@ -478,7 +478,7 @@ test("v11 save migration preserves existing bonds and adds social defaults",()=>
 });
 
 test("social interactions adapt bond gains to familiarity and NPC traits",()=>{
- const state=freshGame(),npc=state.world.npcs.find(item=>item.id==="mira-thorne"),before=npc.relationship;
+ const state=freshGame(),npc=state.world.npcs.find(item=>item.id==="mira-thorne"),before=npc.relationship;state.player.location=npc.location;
  const result=act(state,{type:"social",npc:npc.id});assert.equal(result.ok,true);
  const after=result.state.world.npcs.find(item=>item.id===npc.id);
  assert.ok(after.relationship>before);assert.ok(after.needs.social>npc.needs.social);
@@ -697,7 +697,7 @@ test("repair rejects insufficient funds without changing either condition record
  assert.equal(result.state.player.money,0);
 });
 
-test("fresh game has valid v2 character, world, and wallet",()=>{const s=freshGame();assert.equal(s.version,13);assert.equal(s.player.age,16);assert.equal(s.player.money,50);assert.equal(s.player.location,"Vaeldorn");assert.equal(s.world.locations[0].id,"vaeldorn");assert.ok(s.world.npcs.length>=4);assert.equal(validateState(s),true)});
+test("fresh game has valid v2 character, world, and wallet",()=>{const s=freshGame();assert.equal(s.version,14);assert.equal(s.player.age,16);assert.equal(s.player.money,50);assert.equal(s.player.location,"Vaeldorn");assert.equal(s.world.locations[0].id,"vaeldorn");assert.ok(s.world.npcs.length>=4);assert.equal(validateState(s),true)});
 test("actions improve skills and create chronicle entries",()=>{const s=freshGame();const r=act(s,{type:"study"});assert.equal(r.ok,true);assert.equal(r.state.player.skills.knowledge,2);assert.ok(r.state.world.chronicle.length);assert.equal(validateState(r.state),true)});
 test("energy guard blocks actions without mutating original state",()=>{const s=freshGame();s.player.energy=0;const r=act(s,{type:"study"});assert.equal(r.ok,false);assert.equal(r.state,s);assert.equal(s.player.skills.knowledge,1)});
 test("course enrollment charges tuition but credential requires three study sessions",()=>{let s=freshGame();let r=act(s,{type:"course",id:"foundations"});assert.equal(r.ok,true);s=r.state;assert.equal(s.player.money,42);assert.equal(s.player.credentials.length,0);for(let i=0;i<3;i++){r=act(s,{type:"study-course",id:"foundations",energy:0});assert.equal(r.ok,true);s=r.state}assert.ok(s.player.credentials.includes("Foundation Certificate"));assert.equal(s.player.skills.knowledge,6)});
