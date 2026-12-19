@@ -44,3 +44,23 @@ Every phase must deliver a tangible artifact, check/test, honest report, and upd
 - Phase 1–14: first connected prototype implementation is committed. See `docs/phase-implementation-ledger.md` for exact deliverables and boundaries.
 - Phase 15: local persistence, regression tests, and GitHub Actions validation are committed. Guest-first account/cloud-save design is confirmed but backend authentication, cloud sync, guest-to-account save linking, and provider configuration remain unimplemented. Release certification also requires CI and browser playtests.
 - Systems are functional pre-alpha prototypes, not fully balanced/deep simulation implementations. The ledger documents remaining limitations honestly.
+
+
+## Confirmed account and guest-entry milestone
+
+- Guest play is the default: no forced account creation and local-first saves.
+- Approved account direction: passwordless email verification, optional Google/Apple OAuth, explicit guest-save copy into a separate account slot, and cloud save-slot list/load/update/delete.
+- Cloud save rows use Supabase Auth identity and row-level security. Updates use optimistic concurrency to prevent stale overwrites.
+- The client, schema, and account UI are implemented in the integration candidate. Actual activation requires Quinn's Supabase project, SQL schema application, provider/redirect configuration, and public URL/anon build variables.
+- Do not represent browser localStorage as secure authentication, cloud sync, or anti-cheat.
+
+## P1 completion checklist
+
+- [x] Shift-based employment with attendance and wages only after completed shifts.
+- [x] Productive business workers with measurable service capacity and payroll.
+- [x] Practical mana-cost spellcasting and spell-specific effects.
+- [x] Flexible 1–1,000 bronze business pricing UI.
+- [x] Guest-first account and cloud-save client implementation, with provider activation pending external setup.
+- [x] Small optional synthesized action SFX with mute preference.
+- [ ] Manual mobile/desktop browser playtests and real-backend account verification.
+- [ ] Independent DeepSeek review and valid bug-fix pass after all milestone playtests.
