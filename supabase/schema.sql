@@ -1,17 +1,13 @@
--- Everrealm guest-first cloud save schema.
--- Apply this in the Supabase SQL editor after creating a project and enabling
--- email OTP plus any optional OAuth providers.
--- Never put a service_role key in browser code or VITE_ environment variables.
-
+-- Everrealm guest-first cloud saves.
+-- Apply this migration in the Supabase SQL editor after creating the project.
 create table if not exists public.cloud_saves (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
-  slot_name text not null check (char_length(slot_name) between 1 and 100),
-  save_version integer not null check (save_version >= 1),
-  save_data jsonb not null,
+  slot_name text not null check (char_length(slot_name) between 1 and 120),
+  save_version integer not null check (save_version > 0),
+  save_data jsonb not null check (jsonb_typeof(save_data) = 'object'),
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now(),
-  constraint cloud_saves_payload_object check (jsonb_typeof(save_data) = 'object')
+  updated_at timestamptz not null default now()
 );
 
 create index if not exists cloud_saves_user_updated_idx
@@ -20,28 +16,88 @@ create index if not exists cloud_saves_user_updated_idx
 alter table public.cloud_saves enable row level security;
 
 drop policy if exists "Players can read their own cloud saves" on public.cloud_saves;
-create policy "Players can read their own cloud saves"
-  on public.cloud_saves for select to authenticated
+drop policy if exists "Players can create their own cloud saves" on public.cloud_saves;
+drop policy if exists "Players can update their own cloud saves" on public.cloud_saves;
+drop policy if exists "Players can delete their own cloud saves" on public.cloud_saves;
+drop policy if exists "Players read their own saves" on public.cloud_saves;
+create policy "Players read their own saves"
+  on public.cloud_saves for select
   using (auth.uid() = user_id);
 
-drop policy if exists "Players can create their own cloud saves" on public.cloud_saves;
-create policy "Players can create their own cloud saves"
-  on public.cloud_saves for insert to authenticated
+drop policy if exists "Players create their own saves" on public.cloud_saves;
+create policy "Players create their own saves"
+  on public.cloud_saves for insert
   with check (auth.uid() = user_id);
 
-drop policy if exists "Players can update their own cloud saves" on public.cloud_saves;
-create policy "Players can update their own cloud saves"
-  on public.cloud_saves for update to authenticated
+drop policy if exists "Players update their own saves" on public.cloud_saves;
+create policy "Players update their own saves"
+  on public.cloud_saves for update
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
 
-drop policy if exists "Players can delete their own cloud saves" on public.cloud_saves;
-create policy "Players can delete their own cloud saves"
-  on public.cloud_saves for delete to authenticated
+drop policy if exists "Players delete their own saves" on public.cloud_saves;
+create policy "Players delete their own saves"
+  on public.cloud_saves for delete
   using (auth.uid() = user_id);
 
--- The client uses updated_at as an optimistic concurrency token. Every update
--- changes it, so a stale client cannot silently overwrite a newer save.
+-- The client cannot assign user_id for another player because of the insert policy.
+-- Account deletion is handled by the authentication provider and cascades cloud saves.
+
+-- Keep the five most recent prior versions for each cloud slot.
+create table if not exists public.cloud_save_backups (
+  id uuid primary key default gen_random_uuid(),
+  cloud_save_id uuid not null references public.cloud_saves(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  save_version integer not null check (save_version > 0),
+  save_data jsonb not null check (jsonb_typeof(save_data) = 'object'),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists cloud_save_backups_slot_created_idx
+  on public.cloud_save_backups (cloud_save_id, created_at desc);
+
+alter table public.cloud_save_backups enable row level security;
+
+drop policy if exists "Players read their own save backups" on public.cloud_save_backups;
+create policy "Players read their own save backups"
+  on public.cloud_save_backups for select
+  using (auth.uid() = user_id);
+
+drop policy if exists "Players delete their own save backups" on public.cloud_save_backups;
+create policy "Players delete their own save backups"
+  on public.cloud_save_backups for delete
+  using (auth.uid() = user_id);
+
+create or replace function public.backup_cloud_save_before_update()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.cloud_save_backups (cloud_save_id, user_id, save_version, save_data)
+  values (old.id, old.user_id, old.save_version, old.save_data);
+
+  delete from public.cloud_save_backups
+  where id in (
+    select id from public.cloud_save_backups
+    where cloud_save_id = old.id
+    order by created_at desc, id desc
+    offset 5
+  );
+
+  return new;
+end;
+$$;
+
+revoke all on function public.backup_cloud_save_before_update() from public, anon, authenticated;
+
+drop trigger if exists cloud_save_backup_before_update on public.cloud_saves;
+create trigger cloud_save_backup_before_update
+before update on public.cloud_saves
+for each row execute function public.backup_cloud_save_before_update();
+
+-- Keep updated_at reliable even for future clients that omit the timestamp.
 create or replace function public.touch_cloud_save_updated_at()
 returns trigger
 language plpgsql
