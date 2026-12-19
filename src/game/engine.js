@@ -1,4 +1,5 @@
 import { seasons, locations, courses, jobs, spells, npcSeed, events } from "./content.js";
+import { canon } from "./canon.js";
 
 export const SAVE_KEY = "everrealm-save-v2";
 export const LEGACY_SAVE_KEY = "everrealm-save-v1";
@@ -19,7 +20,7 @@ export function freshGame(character={}) {
  return {
   version:SAVE_VERSION,
   player:{name:character.name?.trim()||"Arielle Veyne",pronouns:character.pronouns||"they/them",age:16,year:1042,season:0,month:1,day:1,location:"Asterfall",occupation:"Unemployed",education:"No qualifications yet",magic:"Unawakened",money:50,health:100,energy:85,mood:75,focus:70,reputation:5,influence:0,needs:{rest:70,social:50,learning:50},skills:{knowledge:1,magic:0,business:1,craft:0,exploration:0,social:1,fitness:1},traits:["Curious","Determined"],courses:[],courseProgress:{},credentials:[],job:null,experience:0,jobPerformance:0,spellbook:[],properties:[],business:null,relationships:{}},
-  world:{locations:locations.map(item=>({...item})),npcs:npcSeed.map(item=>({...item,traits:[...item.traits],ageDays:0,memories:[]})),organizations:[{id:"academy",name:"Asterfall Academy",type:"Education",members:18,treasury:420,reputation:60},{id:"guild",name:"Merchants' Guild",type:"Trade",members:32,treasury:950,reputation:72},{id:"circle",name:"Lantern Circle",type:"Magic",members:9,treasury:180,reputation:35}],market:{food:4,books:8,herbs:5,materials:10},events:[],pendingEvent:null,chronicle:[],stats:{actions:0,days:0,years:0,events:0}},
+  world:{setting:{title:canon.title,canonAuthority:"approved-story-bible",timelineMode:"canon-respectful"},locations:locations.map(item=>({...item})),npcs:npcSeed.map(item=>({...item,traits:[...item.traits],ageDays:0,memories:[]})),organizations:[{id:"academy",name:"Asterfall Academy",type:"Education",members:18,treasury:420,reputation:60},{id:"guild",name:"Merchants' Guild",type:"Trade",members:32,treasury:950,reputation:72},{id:"circle",name:"Lantern Circle",type:"Magic",members:9,treasury:180,reputation:35}],market:{food:4,books:8,herbs:5,materials:10},events:[],pendingEvent:null,chronicle:[],stats:{actions:0,days:0,years:0,events:0}},
   settings:{autosave:true,compact:false}
  };
 }
