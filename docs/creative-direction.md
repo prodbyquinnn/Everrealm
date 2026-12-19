@@ -79,3 +79,24 @@ Good planning and sound investments can eventually create millionaires and, exce
 
 ## Acceptance standards
 Every system needs a defined state model, meaningful choices and consequences, validation, automated tests, documented balance assumptions and limitations, integration with time/chronicle/persistence where applicable, and an honest status: New, Implemented, Tested, Incomplete, or Later.
+
+
+## 7. Playable races, peoples, and ancestry
+- The player's first character receives a randomly generated race/people identity at birth/creation. Initial race selection is a world-generation outcome, not a reroll shop or guaranteed rare option.
+- Race identities must be grounded in confirmed manhwa canon. Additional peoples created for Everrealm must be labeled compatible expansion or pending approval; never silently contradict canon or invent the remaining kingdom identities.
+- Different peoples may have distinct, balanced fantastical attributes, affinities, senses, environmental adaptations, cultural backgrounds, and social experiences. Each advantage has context, limits, and meaningful trade-offs; no race is universally superior.
+- Race is distinct from individual heritage traits, learned skills, culture, nationality, class, and social status. Characters within one race still have individual variation.
+- Regions and kingdoms may have different population distributions and communities. Exploration, travel, local relationships, and family formation allow players to encounter peoples beyond their starting region.
+- Children may inherit a race identity and a blend/variation of fictional ancestral traits from their parents. Outcomes use transparent, testable inheritance rules with variation and uncertainty; no single parent combination guarantees a chosen result unless canon establishes it.
+- The player may continue as a child in the next generation, taking over that child's life when the generational transition is available. The prior character's story, assets, relationships, reputation, and obligations persist as family legacy rather than being erased.
+- Race/ancestry remains fictional worldbuilding. Do not map fantasy peoples to real-world ethnic groups or use real-world racial hierarchy/eugenics concepts.
+
+## 8. Nobility, titles, and social mobility
+- Initial birth into nobility is rare and randomly generated according to the world, family, region, and social structure. Most starts should not be noble.
+- Nobility is a persistent social/legal status with duties, privileges, obligations, reputation, political exposure, and possible financial responsibilities, not a free stat bonus.
+- A player may rise through exceptional merit. Major accomplishments can earn recognition from a ruler or other legitimate authority, potentially resulting in a bestowed title. The accomplishment, authority, title, jurisdiction, duties, and consequences must be recorded in the chronicle.
+- A ruler may exceptionally offer marriage into a royal or noble family after a major accomplishment and meaningful relationship/political context. This is a rare, earned story possibility, never an automatic reward or purchasable shortcut.
+- Marriage offers are player choices. Acceptance may create family, alliance, succession, public-reputation, and political consequences; declining remains valid without arbitrary punishment.
+- Inherited nobility, bestowed titles, royal marriage, and wealth are separate systems. Wealth alone does not automatically confer noble rank, and a title does not automatically make the character wealthy or politically secure.
+- Noble houses, succession rules, title names, and kingdom-specific legal customs must respect confirmed manhwa canon. Unconfirmed details stay pending or are introduced only as clearly labeled compatible expansion.
+- Family and marriage mechanics are non-explicit and follow the world's established adulthood rules.
