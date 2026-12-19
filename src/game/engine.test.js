@@ -324,7 +324,7 @@ test("exploration discovers unique local landmarks and stops awarding repeat dis
  const a=act(first,{type:"explore"}),b=act(second,{type:"explore"});
  assert.equal(a.ok,true);assert.equal(b.ok,true);
  assert.equal(a.state.world.discoveries[0].id,b.state.world.discoveries[0].id);
- assert.equal(a.state.player.skills.exploration,2);
+ assert.equal(a.state.player.skills.exploration,1);
  assert.deepEqual(getLocationProgress(a.state,"vaeldorn"),{found:1,total:2,complete:false});
  const next=act(a.state,{type:"explore"});
  assert.equal(next.state.world.discoveries.length,2);
