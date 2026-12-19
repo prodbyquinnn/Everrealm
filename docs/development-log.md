@@ -185,3 +185,11 @@
 - Push validation run `50474407546` and PR validation run `50474412099` both completed successfully: **134/134 tests passed, 0 failures; Vite production build passed**.
 - The non-fatal Node `punycode` deprecation warning still appears in the external Actions runtime; it is not a project dependency (`npm ls punycode --all` was empty on the prior diagnostic run).
 - Main and deployed Pages remain untouched. PR #12 remains open draft and unmerged. Manual browser and live Supabase tests remain outstanding.
+
+
+## 2026-12-19 — Exact documentation-head verification
+
+- Documentation-updated candidate head `c13071ea21fb88abcbd9e679dee2bcb7042955fe` passed push run `50474466657` and PR run `50474468835`.
+- Both runs completed successfully: **134/134 tests passed, zero failures, and Vite production build passed**.
+- The DeepSeek remediation is verified at code head `ad276ef7c375329d5c87957dddf10b3a03bbab1b`; this documentation-only head also passed the same checks.
+- Manual desktop/iPhone browser testing and live Supabase integration remain outstanding. PR #12 remains draft/unmerged; main and deployed Pages remain untouched.
