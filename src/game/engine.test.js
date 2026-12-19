@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {freshGame,act,advanceTime,validateState,exportSave,importSave,migrateSave,courses,jobs,getEventsForLocation,trainingInstructors} from "./engine.js";
+import {freshGame,act,advanceTime,validateState,exportSave,importSave,migrateSave,courses,jobs,getEventsForLocation,trainingInstructors,swordStyles,sparringOpponents} from "./engine.js";
 
 test("fresh game has valid v2 character, world, and wallet",()=>{const s=freshGame();assert.equal(s.version,5);assert.equal(s.player.age,16);assert.equal(s.player.money,50);assert.equal(s.player.location,"Vaeldorn");assert.equal(s.world.locations[0].id,"vaeldorn");assert.ok(s.world.npcs.length>=4);assert.equal(validateState(s),true)});
 test("actions improve skills and create chronicle entries",()=>{const s=freshGame();const r=act(s,{type:"study"});assert.equal(r.ok,true);assert.equal(r.state.player.skills.knowledge,2);assert.ok(r.state.world.chronicle.length);assert.equal(validateState(r.state),true)});
@@ -41,7 +41,7 @@ test("v2 save migration preserves player progress and safely replaces placeholde
  old.player.skills.magic=7;
  old.world.chronicle=[{id:"old-entry",date:"Spring 1, Year 1042",text:"A remembered day",kind:"personal"}];
  const migrated=migrateSave(old);
- assert.equal(migrated.version,4);
+ assert.equal(migrated.version,5);
  assert.equal(migrated.player.name,"Returning Player");
  assert.equal(migrated.player.money,321);
  assert.equal(migrated.player.skills.magic,7);
