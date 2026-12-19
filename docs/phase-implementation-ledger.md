@@ -54,9 +54,8 @@
 - [x] Local save/load is wired to state changes.
 - [x] 18 Node test cases cover fresh state, actions, energy guard, staged courses, wage, event lock/choice, state validation, time cap/year, save export/import/migration, and starter business.
 - [x] GitHub Actions workflow added to run tests and production build.
-- [x] GitHub Actions run #16 passed npm install, all 13 regression tests, and Vite production build on Node 22. A previous run failed 2 tests and a JSX build issue; fixes are included before the green run.
-- [x] CI run #21 passed after PWA manifest and service-worker integration.
-- [ ] Latest CI rerun confirms expanded catalogs and stricter state validation.
+- [x] GitHub Actions run #28 passed npm install, all 18 regression tests, and Vite production build on Node 22, including PWA, expanded catalogs, and stricter state validation.
+- [ ] Latest CI run #32 confirms final accessibility/readability CSS changes.
 - [ ] Browser playtest completed on mobile and desktop.
 - [ ] Release-candidate balancing, accessibility, persistence recovery, and full integration review completed.
 
