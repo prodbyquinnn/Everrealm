@@ -381,11 +381,12 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 - [x] Pay wages and award career experience only after a completed shift.
 - [x] Track completed shifts, missed shifts, and the last completed shift day.
 - [x] Record missed scheduled shifts without paying wages; apply a performance penalty.
-- [x] Upgrade save schema to v15 and add v14 migration defaults plus legacy v14 save loading/reset handling.
+- [x] Upgrade save schema to v16; migrate v1-v15 saves, including v14 job shifts and v15 business worker records; preserve v15 local-save loading/reset compatibility.
 - [x] Add regression coverage for completed shifts, passive wage prevention, location/time/workday/energy restrictions, duplicate shifts, and v14 migration.
-- [ ] Verify the latest candidate through GitHub Actions and complete manual mobile/desktop testing.
+- [x] Verify candidate head `b696bb7b82489be8a5fe0162903d09b016d70e23`: 113/113 tests, 0 failures, production build passed (Actions run `50472118370`).
+- [ ] Re-verify the combined v16 + productive-worker candidate and complete manual mobile/desktop testing.
 
-**Status:** Implemented and CI-tested on candidate head `33328e72a8f9663c444479821c251bc92e6d58c3`: 113/113 tests passed, 0 failures, and Vite production build passed (Actions run `50471989294`). Manual mobile/desktop testing remains outstanding.
+**Status:** Shift-based employment is implemented and CI-tested on the earlier v15 checkpoint. The combined v16/worker candidate requires fresh CI before it can be marked tested. Manual mobile/desktop testing remains outstanding.
 
 ## Confirmed requirement — Guest-first account system
 
@@ -398,3 +399,16 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 - [ ] Data minimization, export, and deletion controls.
 
 **Constraint:** Secure authentication and cloud persistence require a configured trusted backend/provider. Do not fake account identity with localStorage or claim the feature is implemented until a real backend is configured and tested.
+
+
+## P1 — Productive business staffing (2026-12-19)
+
+- [x] Give hired workers measurable service productivity rather than payroll-only cost.
+- [x] Increase daily service capacity based on worker productivity, allowing the business to fulfill more customer demand.
+- [x] Record demand, service capacity, units sold, unserved demand, worker productivity, operating costs, and cash flow in the daily business ledger.
+- [x] Display worker roles, productivity, wages, service capacity, and fulfilled demand in the business UI.
+- [x] Normalize legacy worker records during save migration, including productivity defaults and payroll reconciliation.
+- [x] Upgrade schema to v16 so existing v15 saves with workers migrate safely.
+- [ ] Verify the combined v16 candidate with GitHub Actions and manual business-economy playtesting.
+
+**Status:** Implemented in the candidate; verification pending. The migration was deliberately upgraded to v16 because the new worker validation would otherwise reject existing v15 saves that lack productivity fields.
