@@ -125,3 +125,17 @@
 - Added account setup/security documentation. Real account activation remains blocked only on the external Supabase project, provider/redirect setup, and public build environment values. Guest play remains available without this configuration.
 - Updated implementation ledger and roadmap. Documentation-only commits followed the verified code head; final-head CI and manual mobile/desktop testing remain outstanding.
 - PR #12 remains draft/unmerged. Main and deployed GitHub Pages remain unchanged.
+
+
+## 2026-12-19 — Account backend hardening
+
+- Added an owner-scoped cloud backup table with a database trigger that retains the five most recent previous versions for each save slot.
+- Added non-destructive restore: the latest backup is copied into a new cloud slot; the existing slot and local guest save remain untouched.
+- Added optimistic concurrency enforcement to cloud updates using the exact last-seen updated_at value.
+- Added an authenticated Supabase Edge Function for account deletion. Deleting an auth user cascades its cloud saves and backups; the local browser guest save is intentionally unaffected.
+- Added account deletion and backup restore controls to the Account screen.
+- Synchronized the canonical Supabase schema and timestamped migration, including policy cleanup for the earlier schema policy names.
+- Added setup documentation for Supabase, provider redirects, GitHub Actions public environment values, and server-only deletion credentials.
+- Corrected README links and roadmap/ledger status so account implementation is not confused with live activation.
+- The latest previously verified combined code head passed 129/129 tests and production build. These later account-hardening changes still require a fresh latest-head CI run and live Supabase integration testing.
+- No Supabase project credentials were added to the repository. Main and the deployed site remain untouched; PR #12 remains draft.
