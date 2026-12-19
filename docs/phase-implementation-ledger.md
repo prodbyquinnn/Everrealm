@@ -6,6 +6,13 @@
 **Release state:** connected pre-alpha vertical slice; not yet release-certified  
 **Test integrity:** GitHub Actions run #16 on Node 22 completed successfully: npm install, all 13 engine regression tests, and Vite production build passed. Offline/installable web app support was added in later commits and awaits the next CI run.
 
+## Canon integration checkpoint
+- [x] Added structured source-of-truth anchors for The Sovereign of Shadows.
+- [x] Recorded confirmed world rules, named kingdoms, Shadow Dominion, and known character facts.
+- [x] Added automated tests that guard the canon anchors and approval queue.
+- [ ] Replace legacy Asterfall placeholder content with approved manhwa locations, institutions, NPCs, and events.
+- [ ] Add timeline-aware canon events and explicit alternate-history branching.
+
 ## Phase ledger
 
 | Phase | System | Status | Current deliverable |
@@ -61,4 +68,7 @@
 - [ ] Release-candidate balancing, accessibility, persistence recovery, and full integration review completed.
 
 ## Next development pass
+1. Migrate the legacy placeholder catalog to the approved manhwa world, starting with Vaeldorn and its known institutions.
+2. Add timeline-aware canon event records and canon-safe NPC simulation.
+3. Deepen simulation systems: NPC routines and social memories, career progression, course calendars, business operations, property upkeep, economy balance, and optional cloud persistence.
 Use CI results and playtest feedback to fix defects first, then deepen simulation systems: NPC routines and social memories, career progression, course calendars, business operations, property upkeep, economy balance, richer event chains, and optional cloud persistence.
