@@ -60,6 +60,15 @@ export async function signInWithProvider(provider) {
   if (error) throw error;
 }
 
+export async function deleteAuthenticatedAccount() {
+  const client = requireCloud();
+  const { data, error } = await client.functions.invoke("delete-account", { method: "POST" });
+  if (error) throw error;
+  if (!data?.deleted) throw new Error(data?.error || "Account deletion was not confirmed.");
+  await client.auth.signOut({ scope: "global" });
+  return true;
+}
+
 export async function signOutEverywhere() {
   const client = requireCloud();
   const { error } = await client.auth.signOut({ scope: "global" });
