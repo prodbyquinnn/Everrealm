@@ -7,7 +7,7 @@
 - `App.jsx`: responsive player UI and action dispatch. UI renders state and requests transitions; the engine owns core rules.
 
 ## State and progression
-- Save schema v14. Legacy v1-v13 saves are migrated into the current player/world structure, including a default morning clock value, practice-progression fields, preserved business ledgers, seeded world randomness, individualized NPC routines, and weapon-class inventory.
+- Save schema v15. Legacy v1-v14 saves are migrated into the current player/world structure, including a default morning clock value, practice-progression fields, preserved business ledgers, seeded world randomness, individualized NPC routines, and weapon-class inventory.
 - Calendar: 30 days/month, 3 months/season, 4 seasons/year, 360 days/year.
 - Player and NPC ages advance at year rollover. NPC wealth/skills and locations update on weekly/monthly intervals.
 - Courses charge tuition on enrollment and require three dedicated study sessions before credentials and course skill awards.
