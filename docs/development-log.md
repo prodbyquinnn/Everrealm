@@ -84,3 +84,13 @@
 - Updated Career UI to show workplace, shift wage, attendance totals, and a work-shift action.
 - First CI run exposed three failures: stale v14 backup-key assertions, and the shift-window check was evaluating the post-action clock. Corrected both areas; a fresh verification run is still required.
 - PR #12 remains draft and unmerged; main and deployment remain untouched.
+
+
+## 2026-12-19 — P1 employment verification complete
+
+- Corrected the shift start-window validation to evaluate the time at which the shift begins, before the four-hour duration is applied.
+- Corrected the save-backup regression test to use the new v15 save key.
+- Disabled the Career shift button outside the valid start window.
+- Verified the exact candidate head `33328e72a8f9663c444479821c251bc92e6d58c3` using GitHub Actions run `50471989294`: **113/113 tests passed, 0 failures; Vite production build passed**.
+- Opened temporary verification PR #13 to trigger pull-request CI against the exact candidate head, then closed it after successful validation. Authoritative PR #12 remains open draft and unmerged.
+- Main and deployment remain unchanged. Manual browser playtesting remains outstanding.
