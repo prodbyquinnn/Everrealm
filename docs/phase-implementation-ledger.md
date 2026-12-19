@@ -268,3 +268,21 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 - [ ] Balance demand elasticity, working-capital reserve, and operating costs through manual playtests.
 
 **Scope note:** Currency amounts are stored as integer bronze units. This is still a single-venture prototype. There is no interest schedule, tax system, supplier network, or multi-company ownership yet.
+
+
+## Foundation overhaul — Phase 4: seeded world simulation and NPC individuality (2026-12-19)
+
+- [x] Add a persisted world RNG seed and draw counter.
+- [x] Replace random event selection and daily event chances with seeded random draws.
+- [x] Make chronicle entry IDs deterministic from simulation state.
+- [x] Give every NPC an individual routine seed, daily morning/afternoon/evening schedule, and long-term goal progress/status.
+- [x] Use job-specific activity pools so students, merchants, healers, guards, growers, artisans, and route planners do not share one generic routine.
+- [x] Store schedule snapshots in NPC memories and show schedules/goal progress in the People screen.
+- [x] Add seeded, role-weighted travel decisions for NPCs on monthly boundaries.
+- [x] Upgrade save schema to v10 and migrate old NPCs with stable routine seeds and a deterministic fallback world seed.
+- [x] Add tests for repeatable event rolls, NPC schedule diversity, reproducible daily simulation, and v9 migration.
+- [ ] Add more complex household ties, personal needs, relationship-aware reactions, job performance, and autonomous economic decisions.
+- [ ] Add multi-day event chains and stronger cause/effect links between NPC goals and player actions.
+- [ ] Tune travel frequencies and goal completion pacing through manual playtesting.
+
+**Scope note:** NPCs now have distinct deterministic daily activity schedules and long-term goal progress, but they are not autonomous agents with full decision-making or hour-by-hour path simulation.
