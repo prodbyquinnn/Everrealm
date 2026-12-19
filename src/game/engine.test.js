@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {freshGame,act,advanceTime,validateState,exportSave,importSave,migrateSave,courses,jobs} from "./engine.js";
+import {freshGame,act,advanceTime,validateState,exportSave,importSave,migrateSave,courses,jobs,getEventsForLocation} from "./engine.js";
 
 test("fresh game has valid v2 character, world, and wallet",()=>{const s=freshGame();assert.equal(s.version,3);assert.equal(s.player.age,16);assert.equal(s.player.money,50);assert.equal(s.player.location,"Vaeldorn");assert.equal(s.world.locations[0].id,"vaeldorn");assert.ok(s.world.npcs.length>=4);assert.equal(validateState(s),true)});
 test("actions improve skills and create chronicle entries",()=>{const s=freshGame();const r=act(s,{type:"study"});assert.equal(r.ok,true);assert.equal(r.state.player.skills.knowledge,2);assert.ok(r.state.world.chronicle.length);assert.equal(validateState(r.state),true)});
@@ -49,4 +49,33 @@ test("v2 save migration preserves player progress and safely replaces placeholde
  assert.equal(migrated.world.chronicle[0].id,"old-entry");
  assert.equal(migrated.world.locations[0].id,"vaeldorn");
  assert.equal(validateState(migrated),true);
+});
+
+
+test("regional event pools only offer events belonging to the current Vaeldorn location",()=>{
+ assert.ok(getEventsForLocation("Vaeldorn").some(event=>event.id==="courtyard-conversation"));
+ assert.ok(getEventsForLocation("Copperrow").some(event=>event.id==="neighbor-repair"));
+ assert.ok(getEventsForLocation("Copperrow").every(event=>event.id!=="garden-volunteer"));
+ assert.ok(getEventsForLocation("Westmere").some(event=>event.id==="garden-volunteer"));
+ assert.deepEqual(getEventsForLocation("Unknown Place"),[]);
+});
+
+test("NPC monthly travel remains inside the Vaeldorn regional map",()=>{
+ const s=freshGame();
+ const allowed=new Set(s.world.locations.map(place=>place.name));
+ const r=advanceTime(s,30);
+ assert.equal(r.ok,true);
+ assert.ok(r.state.world.npcs.every(npc=>allowed.has(npc.location)));
+ assert.ok(r.state.world.npcs.every(npc=>!["Asterfall","Greenhollow","Dawnport"].includes(npc.location)));
+});
+
+test("random event roll selects from the current location event pool",()=>{
+ const original=Math.random;
+ Math.random=()=>0;
+ try {
+  const s=freshGame();
+  const r=act(s,{type:"event-roll",energy:0});
+  assert.equal(r.ok,true);
+  assert.ok(getEventsForLocation(s.player.location).some(event=>event.id===r.state.world.pendingEvent));
+ } finally { Math.random=original; }
 });
