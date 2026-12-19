@@ -160,7 +160,7 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 ## Cross-cutting security and redeem-code direction
 - [x] Record anti-cheat as a Phase 15 release gate and an early architecture requirement.
 - [x] Specify server-authoritative progression, balances, age, equipment, timed boosts, and code redemption before public multiplayer/economy features.
-- [x] Specify separate ordinary boost codes and privileged creator/admin codes, including expiry, redemption caps, idempotency, auditability, and rate limits.
+- [x] Specify ordinary 2x mastery boosts for 10 real-time minutes and privileged creator/admin rewards such as +2 character years or +10,000,000 in-world gold, with expiry, redemption caps, idempotency, auditability, and rate limits.
 - [ ] Add trusted backend/account persistence before any public redeem-code issuance.
 - [ ] Implement secure server-side code validation and reward transactions; no live codes are created in this slice.
 - [ ] Add security tests for replay, duplicate redemption, expired codes, cap exhaustion, privilege escalation, clock manipulation, and invalid reward payloads.
