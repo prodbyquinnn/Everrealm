@@ -179,7 +179,7 @@ export function act(state,action){
   if(track==="magic"){
    p.magic=p.skills.magic>=5?"Adept":p.skills.magic>=3?"Apprentice":p.skills.magic>=1?"Novice":"Unawakened";p.focus=clamp(p.focus-4);
    log(s,(instructor?"Received "+instructor.title.toLowerCase()+" instruction from "+instructor.name+". "+instructor.style:(focus==="control"?"Practiced controlled mana shaping under careful repetition.":"Studied mana principles and refined magical understanding."))+progressNote,"magic");
-  }else {const techniqueText=weapon.weaponClass==="sword"?"Practiced sword forms, guard transitions, and measured technique.":`Practiced ${weapon.weaponClass} technique, controlled transitions, and measured form.`;log(s,(instructor?"Received "+instructor.title.toLowerCase()+" instruction from "+instructor.name+". "+instructor.style:(focus==="technique"?techniqueText:"Worked on balance, distance, and deliberate footwork."))+progressNote,"training");}
+  }else {const weaponClass=p.combat.weapon.weaponClass;const techniqueText=weaponClass==="sword"?"Practiced sword forms, guard transitions, and measured technique.":`Practiced ${weaponClass} technique, controlled transitions, and measured form.`;log(s,(instructor?"Received "+instructor.title.toLowerCase()+" instruction from "+instructor.name+". "+instructor.style:(focus==="technique"?techniqueText:"Worked on balance, distance, and deliberate footwork."))+progressNote,"training");}
   break;
  }
  case "weapon-buy":{
