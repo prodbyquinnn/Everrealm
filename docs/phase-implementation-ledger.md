@@ -370,3 +370,31 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 - [ ] Complete manual mobile and desktop playtesting before release approval.
 
 **Scope note:** P0 integrity fixes are implemented and automated checks pass on the draft release candidate. This is not a merge or deployment approval. Main remains unchanged. Shift-based employment, useful worker output, practical spell casting that consumes mana, and a more flexible business-price control remain separate design/implementation work; they are not silently treated as fixed by this P0 pass.
+
+
+## P1 — Shift-based employment (2026-12-19)
+
+- [x] Replace passive daily wages with an explicit four-hour `work-shift` action.
+- [x] Give every job a named workplace and require the player to be physically present.
+- [x] Require shifts to begin between 8:00 and 10:00 AM on the five scheduled workdays in the seven-day cycle.
+- [x] Require sufficient energy and consume four hours plus additional work energy.
+- [x] Pay wages and award career experience only after a completed shift.
+- [x] Track completed shifts, missed shifts, and the last completed shift day.
+- [x] Record missed scheduled shifts without paying wages; apply a performance penalty.
+- [x] Upgrade save schema to v15 and add v14 migration defaults plus legacy v14 save loading/reset handling.
+- [x] Add regression coverage for completed shifts, passive wage prevention, location/time/workday/energy restrictions, duplicate shifts, and v14 migration.
+- [ ] Verify the latest candidate through GitHub Actions and complete manual mobile/desktop testing.
+
+**Status:** Implemented in the candidate; automated verification is pending after the first test run exposed three failures. Two were identified as a stale v14 save-key expectation and a shift-start check using post-shift time; both were corrected. Re-run verification before marking tested.
+
+## Confirmed requirement — Guest-first account system
+
+- [x] Quinn confirmed the design as approved on 2026-12-19.
+- [ ] Guest-first entry with no forced registration and local-first progress.
+- [ ] Lossless guest-to-account linking; preserve guest progress as a separate cloud save slot rather than overwrite an existing account save.
+- [ ] Provider-backed authentication (Google/Apple and email magic link intended); no plaintext password storage.
+- [ ] Cloud save sync, versioned migrations, rolling backups, restore, and explicit conflict resolution.
+- [ ] Account verification/recovery, rate limiting, optional 2FA, device/session controls, and sensitive-change alerts.
+- [ ] Data minimization, export, and deletion controls.
+
+**Constraint:** Secure authentication and cloud persistence require a configured trusted backend/provider. Do not fake account identity with localStorage or claim the feature is implemented until a real backend is configured and tested.
