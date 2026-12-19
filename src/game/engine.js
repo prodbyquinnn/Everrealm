@@ -1,6 +1,6 @@
 import { seasons, locations, courses, jobs, spells, npcSeed, events, organizations, trainingInstructors, swordStyles, sparringOpponents, weaponCatalog } from "./content.js";
 import { canon } from "./canon.js";
-import { BUSINESS_STARTUP_COST, createBusiness, validateBusiness, operateBusinessDay, restockBusiness, investBusiness, changeBusinessPrice, drawBusiness, repayBusinessDebt, hireBusinessWorker, dismissBusinessWorker, signSupplierContract, takeBusinessLoan, calculateBusinessValuation, propertyUpkeepCost, formatCurrency } from "./economy.js";
+import { BUSINESS_STARTUP_COST, createBusiness, validateBusiness, operateBusinessDay, restockBusiness, investBusiness, changeBusinessPrice, drawBusiness, repayBusinessDebt, hireBusinessWorker, dismissBusinessWorker, signSupplierContract, takeBusinessLoan, propertyUpkeepCost, formatCurrency } from "./economy.js";
 
 export const SAVE_KEY = "everrealm-save-v11";
 export const LEGACY_SAVE_KEY = "everrealm-save-v1";
@@ -316,7 +316,7 @@ function dailyUpdate(state){
   if(/rest|home|hobby/i.test(activity))n.needs.rest=clamp(n.needs.rest+8);
   if(/meeting|friends|neighbors|customers/i.test(activity))n.needs.social=clamp(n.needs.social+7);
   if(/study|lesson|research|review|notes/i.test(activity))n.needs.learning=clamp(n.needs.learning+7);
-  const jobWords=n.job.toLowerCase().split(/\\s+/).filter(word=>word.length>3);
+  const jobWords=n.job.toLowerCase().split(" ").filter(word=>word.length>3);
   const activityMatchesJob=jobWords.some(word=>activity.toLowerCase().includes(word))||/working|serving|teaching|patrolling|tending|harvesting|repairing|preparing remedies|assisting patients|inspecting/i.test(activity);
   n.jobPerformance=clamp((n.jobPerformance||0)+(activityMatchesJob?2:-1),0,100);
   n.ageDays=(n.ageDays||0)+1;
