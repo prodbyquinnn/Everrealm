@@ -4,7 +4,7 @@
 - `content.js`: data-driven starter catalogs for seasons, locations, courses, jobs, spells, NPCs, and choice events.
 - `engine.js`: game state factory, validation, pure-ish action transitions, calendar/time advance, daily NPC/player/business update, event resolution, and save schema migration.
 - `engine.test.js` and `cloud.test.js`: Node test-runner regression checks for state invariants, progression, cloud payload validation, and guest-safe configuration.
-- `cloud.js`: optional Supabase Auth and row-level-secured cloud save slots; guest play remains independent of backend availability.
+- `cloud.js`: optional Supabase Auth, guest-to-new-slot linking, row-level-secured cloud save slots, optimistic concurrency, five-version backup restore, and account deletion through a server-side Edge Function; guest play remains independent of backend availability.
 - `App.jsx`: responsive player UI and action dispatch. UI renders state and requests transitions; the engine owns core rules.
 
 ## State and progression
