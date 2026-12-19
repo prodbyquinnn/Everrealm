@@ -13,7 +13,7 @@
 - Added installable PWA manifest and lightweight service worker shell/asset caching.
 - Expanded content to eight locations, eight courses, eight jobs, eight spells, eight NPCs, and eight choice events.
 - Event UI now renders titles, descriptions, and options from the content catalog instead of a hardcoded four-event list.
-- Expanded engine regression coverage to 18 test cases.
+- Expanded engine regression coverage to 19 test cases.
 - Updated architecture notes, phase ledger, and README.
 
 ### Verification
