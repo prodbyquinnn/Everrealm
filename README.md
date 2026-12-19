@@ -33,6 +33,7 @@ GitHub Actions Node 22 validation has passed: npm install, 19 engine tests, and 
 - [Master product and engineering blueprint](docs/everrealm-master-blueprint.md)
 - [Phase implementation ledger, acceptance checks, and known limitations](docs/phase-implementation-ledger.md)
 - [Development log and verification record](docs/development-log.md)
+- [Free GitHub Pages deployment instructions](docs/deployment.md)
 - [Game systems overview](src/game/README.md)
 
 ## Integrity
