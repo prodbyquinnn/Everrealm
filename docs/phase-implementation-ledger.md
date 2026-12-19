@@ -2,9 +2,22 @@
 
 **Build target:** browser-playable fantasy life-simulation RPG  
 **Source of truth:** this repository  
-**Current branch:** default branch  
-**Release state:** connected pre-alpha vertical slice; not yet release-certified  
-**Test integrity:** GitHub Actions run #16 on Node 22 completed successfully: npm install, all 13 engine regression tests, and Vite production build passed. Offline/installable web app support was added in later commits and awaits the next CI run.
+**Current integration candidate:** `release/p0-integrity-candidate`, containing the cumulative work from draft PRs #7–#11 plus the first P0 integrity corrections.  
+**Deployed source:** `main` remains unchanged at save schema v10 until the candidate is reviewed and explicitly merged.  
+**Release state:** pre-alpha integration candidate; not release-certified.  
+**Verification policy:** historical test counts below describe earlier snapshots. The current candidate's authoritative test count and build result are the latest GitHub Actions run attached to its head commit.
+
+## P0 integrity work in progress
+- [x] Create a single integration candidate from the cumulative PR #7–#11 stack without changing main.
+- [x] Replace implicit event relationship rewards with explicit NPC targets.
+- [x] Reject event choices whose negative money effect cannot be afforded.
+- [x] Track completed one-time events and limit event searches to once per in-game day.
+- [x] Require NPC presence for targeted social actions and disable unavailable UI actions.
+- [x] Disable completed credential and already-owned property controls.
+- [x] Rotate the previous valid save into the backup slot before writing the next save.
+- [ ] Complete CI validation and review migration fixtures for schema v14.
+- [ ] Manually playtest the integration candidate on mobile and desktop.
+- [ ] Consolidate the stacked draft PRs into one reviewable candidate PR; no merge or deployment until approved.
 
 ## Canon integration checkpoint
 - [x] Added structured source-of-truth anchors for The Sovereign of Shadows.
@@ -24,12 +37,12 @@
 | 5 | Activities, needs & skills | Implemented prototype | Study, fitness, crafting, social, exploration, magic, rest; energy/needs/skill feedback |
 | 6 | Education & qualifications | Implemented prototype | Eight course tracks, enrollment/tuition, three-session study progress, credential and skill awards |
 | 7 | Career & employment | Implemented prototype | Eight job paths, skill requirements, employment, wages, experience, reviews |
-| 8 | Magic & mastery | In progress | Structured magic control/theory training and swordsmanship technique/footwork tracks; spellbook retained; instructor, styles, equipment, assessments, and advanced mastery gates remain to build |
-| 9 | Economy & personal finance | Implemented prototype | Wallet, purchases, tuition, travel costs, daily wage, validation |
-| 10 | NPC profiles, routines & memory | Implemented prototype | Eight named NPCs, goals, traits, jobs, wealth, skills, day counters, basic periodic location/wealth progression, limited social memory |
-| 11 | Relationships, reputation & influence | Implemented prototype | Social actions, bond values, reputation, organization membership/influence |
-| 12 | World map & discovery | Implemented prototype | Eight locations, unlock/travel costs, regional descriptions |
-| 13 | Events, consequences & chronicle | Implemented prototype | Eight authored world events with data-driven choices/effects and action history |
+| 8 | Magic & mastery | In progress | Structured magic control/theory training, swordsmanship technique/footwork, five weapon classes, inventory, condition, repairs, class proficiency, styles, instructors, and sparring foundations; practical spell casting and official F–SS assessments remain future work |
+| 9 | Economy & personal finance | Implemented prototype | Wallet, bronze/silver/gold formatting, price-sensitive business ledger, supplier agreements, fixed-interest loans, market cycles, worker payroll, property upkeep, and personal finance; employment wages remain daily rather than shift-earned |
+| 10 | NPC profiles, routines & memory | Implemented prototype | Eight named NPCs, seeded schedules, goals, needs, job-performance tracking, household groupings, and bounded memories; availability and full autonomous simulation remain limited |
+| 11 | Relationships, reputation & influence | Implemented prototype | Familiarity, trust, respect, relationship stages, shared moments, influence milestones, regional reputation, and organization standing |
+| 12 | World map & discovery | Implemented prototype | Eight Vaeldorn districts, connected route graph, visited locations, seeded landmark discovery, and discovery journal |
+| 13 | Events, consequences & chronicle | Implemented prototype | Authored choice events and chronicle; P0 work adds explicit NPC relationship targets, affordability checks, one-time completion tracking, and daily event-search limits |
 | 14 | Organizations, businesses, property & social institutions | Implemented prototype | Joinable organizations, starter business, property purchase; deep operations, playable peoples, lineage, noble houses, titles, and social mobility remain to implement |
 | 15 | Integration, persistence & release candidate | Incomplete | All prototype systems wired into UI; local browser save/load, regression tests, CI added; balance, deeper simulation, cloud sync, accessibility audit, and successful CI still pending |
 
@@ -43,12 +56,12 @@
 
 ## Prototype boundaries / known limitations
 - Single player; no multiplayer or server-authoritative account system.
-- Browser localStorage save with a last-known-good JSON backup, schema v1→v5 migration, and manual JSON export/import; PWA manifest and lightweight offline shell/asset cache; no cloud backup or cross-device sync.
+- Browser localStorage save with rotating previous-valid-save backup, schema v1→v14 migration, and manual JSON export/import; PWA manifest and lightweight offline shell/asset cache; no cloud backup or cross-device sync.
 - Time and NPC simulation are simplified discrete ticks, not a full persistent world server.
 - NPC schedules, memory, business operations, organization governance, school terms, and job promotions are starter simulations.
 - Business currently has a basic daily income and monthly bookkeeping loop; staff/customer/competition/costs and business risk are not complete.
 - Property is a purchase record; housing needs, rent, maintenance, and construction are not yet simulated.
-- Economy uses one coin denomination and initial fixed prices.
+- The economy uses bronze, silver, and gold denominations; market prices and business conditions are still prototype-scale.
 - Event catalog and choices are hand-authored; world-event variety and event pacing need balancing.
 - Character attributes and actions need tuning, accessibility review, mobile browser playtest, and a full release pass. NPC routines and memories are lightweight prototypes, not autonomous agents.
 - No cloud service credentials are included or required for local play.
