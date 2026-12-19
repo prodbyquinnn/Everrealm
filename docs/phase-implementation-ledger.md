@@ -380,7 +380,7 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 | 2. Productive business workers | Implemented: workers add service capacity, fulfill otherwise-unserved customer demand, carry payroll costs, and are visible in the Business UI. Legacy workers are normalized during migration. | Direct economy and engine-level next-day output tests included. | Manual business-economy playtest and balance review. |
 | 3. Practical spellcasting | Implemented: mana pool scales with magic skill; rest/day/sleep recovery; casting checks learned spell, skill, mana, energy, time, and target presence; all eight starter spells have gameplay effects. | Cast success/failure, mana cost, recovery, effect, and v16→v17 migration tests included. | Manual magic/UI playtest and balance review. Official F–SS rank assessments remain future work. |
 | 4. Flexible business pricing | Implemented: editable 1–1,000 bronze UI input; engine enforces bounds and existing price elasticity changes demand. | Boundary and rejection tests included. | Manual mobile form and economy balance review. |
-| 5. Guest-first accounts and cloud saves | Client implementation complete: no forced signup, local guest play, passwordless email link, optional Google/Apple OAuth, guest-save copy into a new cloud slot, list/load/update/delete, RLS schema, and stale-update conflict protection. | Cloud payload/version/guest-safe tests included. | **Activation pending:** create/configure Supabase project, apply schema, enable providers and redirect URLs, add public URL/anon key to build environment, then test real email/OAuth and cross-device sync. |
+| 5. Guest-first accounts and cloud saves | Client and backend code present: no forced signup, local guest play, passwordless email link, optional Google/Apple OAuth, guest-save copy into a new slot, cloud slot list/load/update/delete, five-version backup/restore, RLS schema, stale-update conflict protection, and authenticated account-deletion Edge Function. | Cloud payload/version/guest-safe tests included; live backend operations are not testable until configured. | **Activation pending:** create/configure Supabase project, apply schema, deploy deletion function, enable providers and redirect URLs, add public URL/anon key to build environment, then test real email/OAuth, backup/restore, deletion, and cross-device sync. |
 
 ### Account and cloud-save security boundaries
 
@@ -391,7 +391,7 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 - Updating an existing cloud slot uses its last-seen `updated_at` timestamp as an optimistic concurrency guard. A stale client cannot silently replace a newer version.
 - Everrealm stores no player passwords. Supabase Auth handles email verification and optional OAuth.
 - Cloud persistence is not server-authoritative anti-cheat. Redeem codes, competitive balances, multiplayer, and valuable online progression still need trusted server-side game rules.
-- Full account deletion and a complete privacy/retention workflow remain future work. Users can sign out and delete individual cloud save slots in the current UI.
+- Account deletion is implemented as an authenticated Supabase Edge Function; deployment and live verification remain pending. Cloud backups retain the five most recent prior slot versions. Data minimization, export/deletion policy wording, and optional MFA remain future security work.
 
 ### Optional sound-effects side task
 
@@ -402,8 +402,8 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 ### Current verification and release gate
 
 - [x] GitHub Actions run `50472712044` passed **129/129 tests**, 0 failures, and Vite production build on code commit `c87f1423171542df13acc070cdddbc65d395bde0`.
-- [x] Guest-first account client, Supabase schema, optional SFX, and all four other P1 system slices are present in the candidate.
-- [ ] Re-run CI against the final documentation-updated candidate head.
+- [x] Guest-first account client, Supabase schema, five-version backup/restore, account-deletion function, optional SFX, and all four other P1 system slices are present in the candidate.
+- [ ] Re-run CI against the final documentation-updated candidate head, including the new backup and account-deletion code.
 - [ ] Complete manual iPhone/mobile and desktop browser playtests, including real Supabase provider setup and two-device cloud-save conflict testing.
 - [ ] Run DeepSeek's independent full-project review only after the above milestones are complete; then triage and fix valid findings.
 - [ ] Keep PR #12 draft and unmerged until Quinn explicitly approves merge/deployment.
