@@ -412,3 +412,17 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 - [ ] Verify the combined v16 candidate with GitHub Actions and manual business-economy playtesting.
 
 **Status:** Implemented in the candidate; verification pending. The migration was deliberately upgraded to v16 because the new worker validation would otherwise reject existing v15 saves that lack productivity fields.
+
+
+## P1 — Mana resource foundation (2026-12-19)
+
+- [x] Add a maximum mana pool derived from magic skill.
+- [x] Regenerate mana through rest, daily recovery, and full recovery after sleep.
+- [x] Add persisted light-effect duration and protective ward charges to player state.
+- [x] Upgrade save schema to v17 and migrate v16 saves with safe mana/effect defaults while preserving existing progression.
+- [x] Add v16-to-v17 migration regression coverage.
+- [ ] Implement actual spell-casting actions that spend mana and apply each spell's defined effect.
+- [ ] Add UI for current/max mana, available spells, casting requirements, and active effects.
+- [ ] Verify the complete v17 candidate with CI and manual playtesting.
+
+**Status:** Mana resource and persistence foundation added to the candidate. This is not yet a complete spell-casting system; no claim is made that spells can already be cast.
