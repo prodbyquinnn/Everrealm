@@ -341,10 +341,10 @@ test("sparring uses the equipped weapon class proficiency and abstract weapon at
 
 test("repair restores the equipped weapon using its own repair rate",()=>{
  let state=freshGame();
+ state.player.money=100;
  state=act(state,{type:"weapon-buy",id:"training-spear",energy:0}).state;
  state=act(state,{type:"weapon-equip",id:"training-spear",energy:0}).state;
  state.player.combat.weapon.condition=80;state.player.combat.weaponConditions["training-spear"]=80;
- state.player.combat.weaponConditions["training-spear"]=80;
  const result=act(state,{type:"repair-weapon",energy:0});
  assert.equal(result.ok,true);
  assert.equal(result.state.player.combat.weapon.condition,95);
