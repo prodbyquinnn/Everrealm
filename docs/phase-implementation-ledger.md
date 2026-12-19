@@ -286,3 +286,20 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 - [ ] Tune travel frequencies and goal completion pacing through manual playtesting.
 
 **Scope note:** NPCs now have distinct deterministic daily activity schedules and long-term goal progress, but they are not autonomous agents with full decision-making or hour-by-hour path simulation.
+
+
+## Phase 8 extension — weapon classes and equipment ownership (2026-12-19)
+
+- [x] Add a compatible-expansion weapon catalog: sword, spear, dagger, staff, and greatsword.
+- [x] Give each class distinct abstract power, speed, durability, repair cost, and proficiency identity.
+- [x] Add owned weapon inventory, purchase, equip, condition tracking, and equipped-weapon repair.
+- [x] Award technique practice to the currently equipped weapon's class-specific proficiency.
+- [x] Make controlled sparring account for equipped class proficiency and abstract weapon attributes.
+- [x] Keep sword-style bonuses exclusive to sword-class equipment.
+- [x] Migrate v10 saves to v11 without losing existing practice-sword condition or proficiency.
+- [x] Add regression tests for purchasing, equipping, class-specific training, sparring, repair, and legacy migration.
+- [ ] Add class-specific instructors, advanced forms, weapon crafting, quality grades, and material requirements.
+- [ ] Add more weapon families and meaningful magic-focus staff interactions.
+- [ ] Balance weapon prices, durability, repair economics, and combat scoring through manual playtests.
+
+**Scope note:** Weapon attributes are abstract game values. This is a compatible Everrealm expansion, not a claim about manhwa canon weapon styles or institutions. The sparring model remains a foundation, not the full combat system.
