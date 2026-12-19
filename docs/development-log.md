@@ -49,3 +49,13 @@
 - Upgraded save schema to v12 with v11 migration preserving existing relationship values.
 - Added regression tests for relationship progression, influence, regional reputation, organization standing, and migration.
 - Current GitHub Actions validation is the acceptance gate; manual mobile and desktop playtesting remains outstanding.
+
+
+## 2026-12-19 — Phase 12 regional map and discovery slice
+- Added a data-driven road graph across the eight existing Vaeldorn districts and restricted travel to directly connected destinations.
+- Added visited-location tracking separate from unlock status.
+- Added two compatible-expansion landmarks per district and seeded, one-time exploration discoveries.
+- Added a regional map, known-road list, per-location discovery progress, and persistent landmark journal UI.
+- Upgraded save schema to v13 with v12 migration preserving Phase 11 relationship progress.
+- Regression coverage added for deterministic discovery, route navigation, repeat-discovery prevention, and v12 migration.
+- CI is the acceptance gate; manual mobile and desktop playtesting remains outstanding.
