@@ -43,7 +43,7 @@
 
 ## Prototype boundaries / known limitations
 - Single player; no multiplayer or server-authoritative account system.
-- Browser localStorage save with a last-known-good JSON backup, schema v1→v2 migration, and manual JSON export/import; PWA manifest and lightweight offline shell/asset cache; no cloud backup or cross-device sync.
+- Browser localStorage save with a last-known-good JSON backup, schema v1→v4 migration, and manual JSON export/import; PWA manifest and lightweight offline shell/asset cache; no cloud backup or cross-device sync.
 - Time and NPC simulation are simplified discrete ticks, not a full persistent world server.
 - NPC schedules, memory, business operations, organization governance, school terms, and job promotions are starter simulations.
 - Business currently has a basic daily income and monthly bookkeeping loop; staff/customer/competition/costs and business risk are not complete.
@@ -59,7 +59,7 @@
 - [x] Core action transitions validate health, energy, mood, focus, reputation, age, and wallet.
 - [x] Time advance is blocked while a choice event is unresolved.
 - [x] Local save/load is wired to state changes.
-- [x] 19 Node test cases cover fresh state, actions, energy guard, staged courses, wage, event lock/choice, state validation, time cap/year, save export/import/migration, and starter business.
+- [x] 32 Node test cases cover fresh state, actions, energy guard, staged courses, wage, event lock/choice, state validation, time cap/year, save export/import/migration, and starter business.
 - [x] GitHub Actions workflow added to run tests and production build.
 - [x] GitHub Actions run #28 passed npm install, all 18 regression tests, and Vite production build on Node 22, including PWA, expanded catalogs, and stricter state validation.
 - [x] CI run #32 passed final accessibility/readability CSS changes.
@@ -85,7 +85,7 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 - [x] Add seven original local districts/settlements, each labeled as compatible expansion.
 - [x] Add supporting NPCs, study institutions, organizations, employers, courses, and local events.
 - [x] Start new characters in Vaeldorn and update all major UI labels.
-- [x] Upgrade saves to schema v3, preserving player progression and chronicle while migrating legacy placeholder worlds.
+- [x] Upgrade saves to schema v4, preserving player progression and chronicle while migrating legacy placeholder worlds and adding combat-training records.
 - [x] Add regression tests for new-world setup, travel, lore labels, and v2 migration.
 - [ ] Add location-specific activity effects, schedules, and regional event pools.
 
@@ -112,7 +112,7 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 - [x] Charge meaningful energy for focused training sessions and block training when fatigued.
 - [x] Preserve existing saves through schema v3→v4 migration, adding new training fields without erasing prior progress.
 - [x] Add dedicated Combat & Magic UI with separate training panels and spellbook.
-- [ ] Verify new progression and migration tests in GitHub Actions.
+- [ ] Verify new progression and migration tests in GitHub Actions (latest run queued).
 - [ ] Add instructor quality, training locations, styles, equipment condition, sparring, and mastery assessments in later slices.
 
 **Scope note:** The current slice is a foundation, not a complete combat system. It does not yet simulate live battles, assign F–SS ranks, or imply that training alone guarantees combat superiority.
