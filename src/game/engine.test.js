@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {freshGame,act,advanceTime,validateState,exportSave,importSave,migrateSave,resetGame,courses,jobs,getEventsForLocation,trainingInstructors,swordStyles,sparringOpponents,weaponCatalog,calculateWeaponSparContribution,calculateSparScore,getWeaponMastery} from "./engine.js";
+import {freshGame,act,advanceTime,validateState,exportSave,importSave,migrateSave,resetGame,courses,jobs,getEventsForLocation,trainingInstructors,swordStyles,sparringOpponents,weaponCatalog,calculateWeaponSparContribution,calculateSparScore,getWeaponMastery,getMagicDisciplineProgress} from "./engine.js";
 import {createBusiness,operateBusinessDay,restockBusiness,drawBusiness,repayBusinessDebt,signSupplierContract,takeBusinessLoan,calculateBusinessValuation,getMarketCycle,formatCurrency} from "./economy.js";
 
 
@@ -396,6 +396,18 @@ test("weapon training increases class-specific proficiency and wears the equippe
  assert.equal(trained.state.player.combat.weapon.condition,94);
  assert.equal(trained.state.player.combat.weaponConditions["training-spear"],94);
  assert.equal(validateState(trained.state),true);
+});
+
+test("magic disciplines report learned spells, available spells, and assessment readiness",()=>{
+ const player=freshGame().player;
+ let progress=getMagicDisciplineProgress(player);
+ const light=progress.find(item=>item.discipline==="Light");
+ assert.equal(light.learned,0);assert.equal(light.total,2);assert.equal(light.available,0);
+ player.skills.magic=3;player.spellbook=["spark","glimmer"];
+ progress=getMagicDisciplineProgress(player);
+ assert.equal(progress.find(item=>item.discipline==="Light").learned,2);
+ assert.equal(progress.find(item=>item.discipline==="Light").assessmentReady,true);
+ assert.equal(progress.find(item=>item.discipline==="Wind").available,1);
 });
 
 test("weapon classes have balanced weighted spar contributions",()=>{
