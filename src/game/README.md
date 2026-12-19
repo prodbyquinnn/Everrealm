@@ -11,7 +11,7 @@
 - Calendar: 30 days/month, 3 months/season, 4 seasons/year, 360 days/year.
 - Player and NPC ages advance at year rollover. NPC wealth/skills and locations update on weekly/monthly intervals.
 - Courses charge tuition on enrollment and require three dedicated study sessions before credentials and course skill awards.
-- Jobs pay a daily wage, track experience and performance, and provide a monthly reputation review.
+- Jobs require a four-hour shift at the assigned workplace, beginning between 8:00 and 10:00 AM on scheduled workdays. A shift consumes time and energy; wages and experience are paid only when completed. Missed scheduled shifts are recorded and affect performance. Advancing days alone never pays wages.
 - Starter business earns a modest daily prototype amount and reconciles books monthly. It is not yet a full market/staff simulation.
 - Events are choice-based and recorded in the chronicle. Relationship effects name their NPC target, unaffordable costs are rejected, resolved one-time events are recorded, and event searching is limited to once per in-game day. Time cannot start advancing while an event is already waiting for a player choice.
 - Meaningful actions consume scheduled in-game minutes; the player starts at 8:00 AM, can act until 10:00 PM, and sleeps to advance the world to the next day. Sleep is available after 7:00 PM or when exhausted. Action transitions validate time, energy, wallet rules, and state invariants.
