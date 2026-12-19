@@ -279,6 +279,51 @@ test("invalid random stream state is rejected by save validation",()=>{
  assert.throws(()=>validateState(state),/random state/i);
 });
 
+
+test("NPCs begin with distinct job-specific morning routines",()=>{
+ const state=freshGame({seed:555});
+ const byId=Object.fromEntries(state.world.npcs.map(npc=>[npc.id,npc.activity]));
+ assert.equal(byId["mira-thorne"],"Seeing patients");
+ assert.equal(byId["rowan-vale"],"Arranging stock");
+ assert.equal(byId["selene-arclight"],"Teaching mana studies");
+ assert.equal(byId["tomas-reed"],"Taking the morning watch");
+ assert.equal(byId["elira-moss"],"Harvesting medicinal plants");
+ assert.equal(byId["bastian-quill"],"Meeting caravan masters");
+ assert.equal(byId["nella-fen"],"Attending lectures");
+ assert.equal(byId["orren-pike"],"Crafting commissioned work");
+ assert.equal(validateState(state),true);
+});
+
+test("NPC routines react to the in-game clock and record bounded memories",()=>{
+ const state=freshGame({seed:777});
+ const before=Object.fromEntries(state.world.npcs.map(npc=>[npc.id,npc.activity]));
+ const first=act(state,{type:"explore"});
+ assert.equal(first.ok,true);
+ assert.equal(first.state.player.timeOfDay,660);
+ const rowan=first.state.world.npcs.find(npc=>npc.id==="rowan-vale");
+ const elira=first.state.world.npcs.find(npc=>npc.id==="elira-moss");
+ assert.notEqual(rowan.activity,before[rowan.id]);
+ assert.notEqual(elira.activity,before[elira.id]);
+ assert.ok(rowan.memories.some(memory=>memory.time===660));
+ const second=act(first.state,{type:"study"});
+ assert.equal(second.ok,true);
+ const selene=second.state.world.npcs.find(npc=>npc.id==="selene-arclight");
+ const nella=second.state.world.npcs.find(npc=>npc.id==="nella-fen");
+ assert.equal(selene.activity,"Researching mana theory");
+ assert.equal(nella.activity,"Studying in the library");
+ assert.ok(second.state.world.npcs.every(npc=>npc.memories.length<=20));
+ assert.equal(validateState(second.state),true);
+});
+
+test("NPC routines move to evening rest after the clock passes 9 PM",()=>{
+ const state=freshGame({seed:888});
+ state.player.timeOfDay=20*60;
+ const result=act(state,{type:"rest"});
+ assert.equal(result.ok,true);
+ assert.ok(result.state.world.npcs.every(npc=>npc.activity==="Resting at home"));
+ assert.ok(result.state.world.npcs.every(npc=>npc.memories.at(-1)?.time===1260));
+});
+
 test("fresh game has valid v2 character, world, and wallet",()=>{const s=freshGame();assert.equal(s.version,10);assert.equal(s.player.age,16);assert.equal(s.player.money,50);assert.equal(s.player.location,"Vaeldorn");assert.equal(s.world.locations[0].id,"vaeldorn");assert.ok(s.world.npcs.length>=4);assert.equal(validateState(s),true)});
 test("actions improve skills and create chronicle entries",()=>{const s=freshGame();const r=act(s,{type:"study"});assert.equal(r.ok,true);assert.equal(r.state.player.skills.knowledge,2);assert.ok(r.state.world.chronicle.length);assert.equal(validateState(r.state),true)});
 test("energy guard blocks actions without mutating original state",()=>{const s=freshGame();s.player.energy=0;const r=act(s,{type:"study"});assert.equal(r.ok,false);assert.equal(r.state,s);assert.equal(s.player.skills.knowledge,1)});
