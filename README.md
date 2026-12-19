@@ -29,12 +29,12 @@
 - Education courses and credentials
 - Job applications, daily wages, experience, and work reviews
 - Magic practice and gated spellbook
-- NPC social actions, bonds, reputation, and influence
+- NPC social actions with familiarity, trust, respect, relationship stages, regional reputation, organization standing, and influence
 - Locations, travel unlocks, and discovery
 - Choice-driven world events and chronicle
 - Market purchases, starter business, organizations, and property
 
-GitHub Actions Node 22 validation has passed: npm install, 19 engine tests, and production build. The later PWA/offline changes are awaiting CI rerun. This is a functional prototype across the 15 planned phases, not a fully balanced or release-certified simulation. Deep NPC schedules/memory, business operations, property upkeep, cloud saves, multiplayer, and full browser playtesting remain future work.
+The project is a functional pre-alpha across the 15 planned phases, not a fully balanced or release-certified simulation. Deeper NPC-to-NPC social networks, full business ownership, advanced combat encounters, cloud saves, multiplayer, and full browser playtesting remain future work. Check GitHub Actions for the current branch validation status.
 
 ## Documentation
 - [15-phase roadmap](docs/15-phase-rebuild.md)
