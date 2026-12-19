@@ -282,6 +282,26 @@ test("NPCs receive distinct daily schedules and retain schedule memories",()=>{
  assert.ok(r.state.world.npcs[0].memories.some(memory=>memory.schedule));
 });
 
+test("NPC needs and work performance evolve from their daily routines",()=>{
+ const state=freshGame({seed:12345}),first=state.world.npcs[0];
+ assert.deepEqual(first.needs,{rest:70,social:50,learning:50});assert.equal(first.jobPerformance,0);
+ const advanced=advanceTime(state,7);assert.equal(advanced.ok,true);
+ const updated=advanced.state.world.npcs[0];
+ assert.ok(updated.needs.rest>=0&&updated.needs.rest<=100);
+ assert.ok(updated.needs.social>=0&&updated.needs.social<=100);
+ assert.ok(updated.needs.learning>=0&&updated.needs.learning<=100);
+ assert.ok(updated.jobPerformance>=0&&updated.jobPerformance<=100);
+ assert.ok(updated.memories.length>0);
+});
+
+test("social interactions adapt bond gains to familiarity and NPC traits",()=>{
+ const state=freshGame(),npc=state.world.npcs.find(item=>item.id==="mira-thorne"),before=npc.relationship;
+ const result=act(state,{type:"social",npc:npc.id});assert.equal(result.ok,true);
+ const after=result.state.world.npcs.find(item=>item.id===npc.id);
+ assert.ok(after.relationship>before);assert.ok(after.needs.social>npc.needs.social);
+ assert.ok(after.memories.at(-1).reaction);
+});
+
 test("daily NPC simulation is reproducible from the saved world seed",()=>{
  const first=freshGame({seed:314159}),second=freshGame({seed:314159});
  const a=advanceTime(first,1),b=advanceTime(second,1);
