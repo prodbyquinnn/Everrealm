@@ -38,3 +38,57 @@ create policy "Players delete their own saves"
 
 -- The client cannot assign user_id for another player because of the insert policy.
 -- Account deletion is handled by the authentication provider and cascades cloud saves.
+
+-- Keep the five most recent prior versions for each cloud slot.
+create table if not exists public.cloud_save_backups (
+  id uuid primary key default gen_random_uuid(),
+  cloud_save_id uuid not null references public.cloud_saves(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  save_version integer not null check (save_version > 0),
+  save_data jsonb not null check (jsonb_typeof(save_data) = 'object'),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists cloud_save_backups_slot_created_idx
+  on public.cloud_save_backups (cloud_save_id, created_at desc);
+
+alter table public.cloud_save_backups enable row level security;
+
+drop policy if exists "Players read their own save backups" on public.cloud_save_backups;
+create policy "Players read their own save backups"
+  on public.cloud_save_backups for select
+  using (auth.uid() = user_id);
+
+drop policy if exists "Players delete their own save backups" on public.cloud_save_backups;
+create policy "Players delete their own save backups"
+  on public.cloud_save_backups for delete
+  using (auth.uid() = user_id);
+
+create or replace function public.backup_cloud_save_before_update()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.cloud_save_backups (cloud_save_id, user_id, save_version, save_data)
+  values (old.id, old.user_id, old.save_version, old.save_data);
+
+  delete from public.cloud_save_backups
+  where id in (
+    select id from public.cloud_save_backups
+    where cloud_save_id = old.id
+    order by created_at desc, id desc
+    offset 5
+  );
+
+  return new;
+end;
+$$;
+
+revoke all on function public.backup_cloud_save_before_update() from public, anon, authenticated;
+
+drop trigger if exists cloud_save_backup_before_update on public.cloud_saves;
+create trigger cloud_save_backup_before_update
+before update on public.cloud_saves
+for each row execute function public.backup_cloud_save_before_update();
