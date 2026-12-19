@@ -25,15 +25,25 @@ export function freshGame(character={}) {
 }
 export function validateState(state){
  if(!state||state.version!==SAVE_VERSION||!state.player||!state.world)throw new Error("Unsupported or invalid save data");
- const p=state.player;
- if(!Number.isFinite(p.money)||p.money<0)throw new Error("Wallet must be a non-negative number");
+ const p=state.player,w=state.world;
+ if(typeof p.name!=="string"||!p.name.trim()||p.name.length>64)throw new Error("Invalid character name");
+ if(!Number.isFinite(p.money)||p.money<0||p.money>Number.MAX_SAFE_INTEGER)throw new Error("Wallet must be a valid non-negative number");
  for(const key of ["health","energy","mood","focus","reputation","influence"])if(!Number.isFinite(p[key])||p[key]<0||p[key]>100)throw new Error(key+" must be between 0 and 100");
- if(!Number.isInteger(p.age)||p.age<0)throw new Error("Invalid age");
+ if(!Number.isInteger(p.age)||p.age<0||!Number.isInteger(p.year)||p.year<1)throw new Error("Invalid age or year");
  if(!Number.isInteger(p.day)||p.day<1||p.day>30||!Number.isInteger(p.month)||p.month<1||p.month>3||!Number.isInteger(p.season)||p.season<0||p.season>3)throw new Error("Invalid game calendar");
- if(!p.skills||Object.values(p.skills).some(value=>!Number.isFinite(value)||value<0))throw new Error("Invalid skill values");
- if(!Array.isArray(state.world.npcs)||!Array.isArray(state.world.chronicle))throw new Error("Invalid world data");
- if(state.world.pendingEvent&&!events.some(event=>event.id===state.world.pendingEvent))throw new Error("Unknown pending event");
- for(const [id,progress] of Object.entries(p.courseProgress||{}))if(!courses.some(course=>course.id===id)||!Number.isInteger(progress)||progress<0||progress>3)throw new Error("Invalid course progress");
+ if(!p.skills||Object.values(p.skills).some(value=>!Number.isFinite(value)||value<0||value>100000))throw new Error("Invalid skill values");
+ if(!p.needs||Object.values(p.needs).some(value=>!Number.isFinite(value)||value<0||value>100))throw new Error("Invalid needs values");
+ if(!Array.isArray(p.courses)||!Array.isArray(p.credentials)||!Array.isArray(p.spellbook)||!Array.isArray(p.properties))throw new Error("Invalid player progression data");
+ if(new Set(p.courses).size!==p.courses.length||p.courses.some(id=>!courses.some(course=>course.id===id)))throw new Error("Invalid enrolled courses");
+ if(new Set(p.credentials).size!==p.credentials.length||new Set(p.spellbook).size!==p.spellbook.length)throw new Error("Duplicate progression rewards");
+ if(!p.courseProgress||Object.entries(p.courseProgress).some(([id,progress])=>!p.courses.includes(id)||!Number.isInteger(progress)||progress<0||progress>3))throw new Error("Invalid course progress");
+ if(p.job&&(!Number.isFinite(p.job.salary)||p.job.salary<0||!jobs.some(job=>job.id===p.job.id)))throw new Error("Invalid employment record");
+ if(!Array.isArray(w.npcs)||!Array.isArray(w.chronicle)||!Array.isArray(w.organizations)||!Array.isArray(w.locations))throw new Error("Invalid world data");
+ if(w.npcs.some(npc=>typeof npc.name!=="string"||!Number.isFinite(npc.age)||npc.age<0||!Number.isFinite(npc.wealth)||npc.wealth<0||!Number.isFinite(npc.relationship)||npc.relationship<0||npc.relationship>100))throw new Error("Invalid NPC record");
+ if(w.organizations.some(org=>!Number.isFinite(org.members)||org.members<0||!Number.isFinite(org.treasury)||org.treasury<0))throw new Error("Invalid organization data");
+ if(!w.market||Object.values(w.market).some(price=>!Number.isFinite(price)||price<1))throw new Error("Invalid market prices");
+ if(w.pendingEvent&&!events.some(event=>event.id===w.pendingEvent))throw new Error("Unknown pending event");
+ if(!w.stats||Object.values(w.stats).some(value=>!Number.isInteger(value)||value<0))throw new Error("Invalid simulation counters");
  return true;
 }
 const fail=(state,message)=>({state,ok:false,message});
