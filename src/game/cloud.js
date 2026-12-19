@@ -117,6 +117,27 @@ export async function updateCloudSave(user, slotId, game, expectedUpdatedAt) {
   return data;
 }
 
+export async function restoreLatestCloudBackupAsNewSlot(user, slotId) {
+  if (!user?.id || !slotId) throw new Error("Choose a cloud save after signing in.");
+  const client = requireCloud();
+  const { data: backup, error: backupError } = await client.from("cloud_save_backups")
+    .select("save_version,save_data,created_at")
+    .eq("cloud_save_id", slotId)
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .single();
+  if (backupError) throw backupError;
+  const { data, error } = await client.from("cloud_saves").insert({
+    user_id: user.id,
+    slot_name: "Restore " + new Date().toISOString().replace(/[:.]/g, "-"),
+    save_version: backup.save_version,
+    save_data: backup.save_data
+  }).select("id,slot_name,save_version,created_at,updated_at").single();
+  if (error) throw error;
+  return data;
+}
+
 export async function deleteCloudSave(user, slotId) {
   if (!user?.id || !slotId) throw new Error("Choose a cloud save after signing in.");
   const client = requireCloud();
