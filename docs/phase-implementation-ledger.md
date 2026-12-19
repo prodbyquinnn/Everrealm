@@ -409,3 +409,16 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 - [ ] Keep PR #12 draft and unmerged until Quinn explicitly approves merge/deployment.
 
 **Release truth:** PR #12 remains a draft integration candidate. Main and the deployed site are unchanged. The five P1 implementation slices are code-complete in the candidate, but account activation and manual playtesting remain external gates.
+
+
+### Final static review checkpoint — 2026-12-19
+
+- [x] Trace the remaining `punycode` warning: diagnostic `npm ls punycode --all` returned empty; warning occurs in external `actions/setup-node@v5` runtime setup/cleanup, not in the Everrealm dependency tree or app scripts.
+- [x] Remove temporary diagnostic-only workflow step.
+- [x] Make cloud-save `updated_at` database-owned with a trigger in both `supabase/schema.sql` and the versioned migration.
+- [x] Latest candidate head `0d8a21e8a12b05a72f4ddbbc1e007fcba69dfa07`: push run `50473565403` and PR run `50473568956` both pass **129/129 tests**, zero failures, and production build.
+- [x] Production chunks are below the 500 kB warning threshold; previous Node 20 action deprecation is gone.
+- [ ] Manual iPhone/desktop playtests and live Supabase integration remain separate release-verification gates.
+- [ ] Send the current full candidate to DeepSeek for final independent code review; fix valid findings and rerun CI before release approval.
+
+**Review distinction:** DeepSeek can review the source and schema now. Its review does not replace real browser testing or live Supabase authentication/cloud-save verification.
