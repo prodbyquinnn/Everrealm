@@ -50,6 +50,8 @@ This reference records only facts already established in the story bible availab
 - Confirmed starting schedules and relationship values for named characters.
 - Chapter-by-chapter timeline anchors and selectable player entry points.
 - Which canon characters may be directly playable versus NPC-only.
+- Complete confirmed list of races/peoples, their established qualities, geographic distribution, and inheritance rules.
+- Confirmed noble ranks, royal houses, title-granting authorities, marriage customs, and succession laws.
 
 ## Implementation note
 The structured source of these anchors lives in `src/game/canon.js`. Gameplay catalogs should migrate to these shared records incrementally. Existing placeholder setting data is explicitly non-canon until replaced or approved.
