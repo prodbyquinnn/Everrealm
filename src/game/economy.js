@@ -60,16 +60,16 @@ export function operateBusinessDay(b,reputation=0,worldDay=b.daysOpen+1){
  const demand=Math.max(0,Math.floor(next.baseDemand*priceFactor*reputationFactor*market.factor));
  const sold=Math.min(next.inventory.goods,demand);
  const revenue=sold*next.price,cogs=sold*next.unitCost;
- const operating=next.fixedCosts+next.dailyWages,operatingCosts=cogs+operating;
- const operatingProfit=revenue-operatingCosts,tax=Math.floor(Math.max(0,operatingProfit)*0.05);
- const costs=operatingCosts+tax,cashFlow=revenue-operating-tax;
+ const operating=next.fixedCosts+next.dailyWages,preTaxCosts=cogs+operating;
+ const operatingProfit=revenue-preTaxCosts,tax=Math.floor(Math.max(0,operatingProfit)*0.05);
+ const costs=preTaxCosts+tax,cashFlow=revenue-operating-tax;
  next.inventory.goods-=sold;
  const net=operatingProfit-tax;
  if(next.cash+cashFlow<0){next.debt+=Math.abs(next.cash+cashFlow);next.cash=0}else next.cash+=cashFlow;
  next.daysOpen++;
  next.revenueTotal+=revenue;next.costTotal+=costs;next.profitTotal+=net;next.unitsSold+=sold;
  next.taxesPaidTotal=(next.taxesPaidTotal||0)+tax;
- next.lastDay={revenue,costs,profit:net,unitsSold:sold,demand,cogs,operatingCosts,tax,cashFlow,marketFactor:market.factor,marketPhase:market.phase};
+ next.lastDay={revenue,costs,profit:net,unitsSold:sold,demand,cogs,operatingCosts:operating,tax,cashFlow,marketFactor:market.factor,marketPhase:market.phase};
  if(next.supplierContract){next.supplierContract.daysRemaining--;if(next.supplierContract.daysRemaining<=0)next.supplierContract=null}
  validateBusiness(next);
  return next;
