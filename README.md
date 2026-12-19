@@ -36,9 +36,15 @@
 - Choice-driven world events and chronicle
 - Market purchases, starter business, organizations, and property
 
-The project is a functional pre-alpha, not a fully balanced or release-certified simulation. The current integration candidate contains work from draft PRs #7–#11 plus P0 integrity fixes; main remains the deployed source until the candidate is reviewed and explicitly merged. Deeper NPC-to-NPC social networks, full business ownership, advanced combat encounters, cloud saves, multiplayer, and full browser playtesting remain future work. Check GitHub Actions for the current branch validation status.
+The project is a functional pre-alpha, not a fully balanced or release-certified simulation. The current integration candidate contains work from draft PRs #7–#11 plus P0 integrity fixes; main remains the deployed source until the candidate is reviewed and explicitly merged. Deeper NPC-to-NPC social networks, full business ownership, advanced combat encounters, multiplayer, and full browser playtesting remain future work. Guest-first account and cloud-save code is present in the candidate, but live activation awaits external Supabase setup. Check GitHub Actions for the current branch validation status.
 
-## Accounts and cloud saves\n- Guest play never requires registration.\n- Guest-to-account linking copies progress into a new cloud slot without overwriting existing account saves.\n- See [account setup and security boundaries](docs/account-system.md).\n- Cloud activation requires the project's Supabase URL/key, database schema, and provider/redirect configuration.\n\n## Documentation
+## Accounts and cloud saves
+- Guest play never requires registration.
+- Guest-to-account linking copies progress into a new cloud slot without overwriting existing account saves.
+- Cloud slots support explicit load, update, deletion, backup restore, and stale-update protection.
+- See [account setup and security boundaries](docs/account-system.md) and the [detailed backend setup checklist](docs/account-system-setup.md).
+- Live activation requires the project's Supabase URL/key, database schema, Edge Function deployment, and provider/redirect configuration.
+## Documentation
 - [15-phase roadmap](docs/15-phase-rebuild.md)
 - [Master product and engineering blueprint](docs/everrealm-master-blueprint.md)
 - [Phase implementation ledger, acceptance checks, and known limitations](docs/phase-implementation-ledger.md)
