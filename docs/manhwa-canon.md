@@ -50,7 +50,7 @@ This reference records only facts already established in the story bible availab
 - Confirmed starting schedules and relationship values for named characters.
 - Chapter-by-chapter timeline anchors and selectable player entry points.
 - Which canon characters may be directly playable versus NPC-only.
-- Complete confirmed list of races/peoples, their established qualities, geographic distribution, and inheritance rules.
+- Detailed racial qualities, regional distribution, and inheritance mechanics; the confirmed broad peoples list is humans, demons, elves, beastkin, dwarves, and other peoples as established in the world bible.
 - Confirmed noble ranks, royal houses, title-granting authorities, marriage customs, and succession laws.
 
 ## Implementation note
@@ -60,3 +60,11 @@ The structured source of these anchors lives in `src/game/canon.js`. Gameplay ca
 Everrealm's opening playable area now centers on Vaeldorn, the confirmed kingdom and Shadow Dominion base. Copperrow, Bellmarket, Westmere, Gloamwood Edge, Highward Terrace, Stonewake Crossing, and Kizuana Road are original compatible additions created for the game. They are marked `compatible-expansion`, not presented as manhwa canon.
 
 The opening region includes original supporting residents, local organizations, study houses, trade work, community activities, and regional events. These additions avoid rewriting established characters or major story events.
+
+ 
+## Confirmed peoples and race-safety rules
+- The world bible confirms humans, demons, elves, beastkin, dwarves, and other peoples. Detailed qualities, lifespans by people, regional population distributions, and inheritance rules are not fully specified and remain pending.
+- No race is inherently evil. Peaceful demon communities must remain distinct from hostile factions.
+- Everrealm may build balanced fictional differences and trade-offs as compatible game expansion, but must not map fictional peoples onto real-world ethnic groups or establish a universal racial hierarchy.
+- Race identity is distinct from individual heritage traits, culture, nationality, class, and social status.
+- Notion World Bible & Rules is the authoritative reference; check it before adding new canon-derived race, magic, kingdom, or social systems.
