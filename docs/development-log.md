@@ -148,3 +148,17 @@
 - Supabase live activation remains external: project creation, email/OAuth provider setup, redirect URLs, SQL migration application, Edge Function deployment, and public build variables.
 - Updated phase ledger to record this verification. The documentation update triggers a final exact-head CI run; no further implementation changes are planned before the manual test and DeepSeek review gates.
 - PR #12 remains draft/unmerged. Main and deployed Pages remain unchanged.
+
+
+## 2026-12-19 — Final static review and warning diagnosis
+
+- Investigated the remaining Node `punycode` deprecation warning with a temporary diagnostic run.
+- Confirmed `npm ls punycode --all` returns an empty tree. The warning occurs during the external `actions/setup-node@v5` runtime setup/cleanup, not during Everrealm's npm install, tests, or Vite build. No app dependency was added to work around an external action warning.
+- Removed the temporary diagnostic workflow step after identifying the source.
+- Hardened cloud-save concurrency timestamps: both the canonical Supabase schema and versioned migration now set `updated_at` through a database trigger, so a client cannot choose or reuse its concurrency timestamp.
+- Latest candidate head: `0d8a21e8a12b05a72f4ddbbc1e007fcba69dfa07`.
+- Latest push run `50473565403` and pull-request run `50473568956`: both succeeded with **129/129 tests**, zero failures, and Vite production build.
+- Build chunks remain below the 500 kB warning threshold: app 131.38 kB, React 142.92 kB, Supabase 232.72 kB, icons 14.93 kB.
+- Remaining non-blocking warning is external to application dependencies and is not worth a blind workaround.
+- Manual mobile/desktop browser testing and live Supabase integration remain outstanding. PR #12 remains draft/unmerged; main and deployed Pages remain untouched.
+- Candidate is ready for DeepSeek's independent final code review, with a clear distinction between implemented code and external setup/manual verification.
