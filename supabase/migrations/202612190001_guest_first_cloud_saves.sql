@@ -15,6 +15,10 @@ create index if not exists cloud_saves_user_updated_idx
 
 alter table public.cloud_saves enable row level security;
 
+drop policy if exists "Players can read their own cloud saves" on public.cloud_saves;
+drop policy if exists "Players can create their own cloud saves" on public.cloud_saves;
+drop policy if exists "Players can update their own cloud saves" on public.cloud_saves;
+drop policy if exists "Players can delete their own cloud saves" on public.cloud_saves;
 drop policy if exists "Players read their own saves" on public.cloud_saves;
 create policy "Players read their own saves"
   on public.cloud_saves for select
