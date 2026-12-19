@@ -7,7 +7,7 @@
 - `App.jsx`: responsive player UI and action dispatch. UI renders state and requests transitions; the engine owns core rules.
 
 ## State and progression
-- Save schema v9. Legacy v1-v8 saves are migrated into the current player/world structure, including a default morning clock value, practice-progression fields, and preserved business ledgers.
+- Save schema v10. Legacy v1-v9 saves are migrated into the current player/world structure, including a default morning clock value, practice-progression fields, preserved business ledgers, seeded world randomness, and individualized NPC routines.
 - Calendar: 30 days/month, 3 months/season, 4 seasons/year, 360 days/year.
 - Player and NPC ages advance at year rollover. NPC wealth/skills and locations update on weekly/monthly intervals.
 - Courses charge tuition on enrollment and require three dedicated study sessions before credentials and course skill awards.
@@ -17,6 +17,7 @@
 - Meaningful actions consume scheduled in-game minutes; the player starts at 8:00 AM, can act until 10:00 PM, and sleeps to advance the world to the next day. Sleep is available after 7:00 PM or when exhausted. Action transitions validate time, energy, wallet rules, and state invariants.
 - Magic and swordsmanship training accumulate practice XP rather than granting an automatic skill level per click. Daily practice returns diminish, instructors improve XP yield, and skill thresholds rise with current skill. Controlled sparring also contributes to swordsmanship practice.
 - Business demand responds to price relative to a reference price. Cash flow is separated from profit, inventory purchases are tracked separately from cost of goods sold, and owner draws/debt repayments are explicit ledger transfers.
+- World event selection and monthly NPC travel use a persisted seeded random generator. NPCs have distinct daily schedules, goal progress, and schedule snapshots in their memories.
 - All player-facing money is denominated in bronze, silver, and gold. Stored balances remain integer bronze units; 5 bronze = 1 silver and 500 bronze = 1 gold.
 
 ## Persistence and recovery
