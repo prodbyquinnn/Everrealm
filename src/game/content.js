@@ -13,7 +13,7 @@ export const swordStyles = [
 export const weaponCatalog = [
  {id:"practice-sword",name:"Practice Sword",weaponClass:"sword",description:"A balanced training blade for learning foundational forms.",price:0,power:1,speed:1,durability:100,repairCost:1,proficiencyKey:"practiceSword",loreStatus:"compatible-expansion"},
  {id:"training-spear",name:"Training Spear",weaponClass:"spear",description:"A measured reach weapon suited to spacing and controlled thrust drills.",price:85,power:2,speed:0,durability:95,repairCost:2,proficiencyKey:"spear",loreStatus:"compatible-expansion"},
- {id:"apprentice-dagger",name:"Apprentice Dagger",weaponClass:"dagger",description:"A light practice weapon that rewards timing and quick exchanges.",price:70,power:1,speed:2,durability:85,repairCost:1,proficiencyKey:"dagger",loreStatus:"compatible-expansion"},
+ {id:"apprentice-dagger",name:"Apprentice Dagger",weaponClass:"dagger",description:"A light practice weapon that rewards timing and quick exchanges.",price:45,power:1,speed:2,durability:85,repairCost:1,proficiencyKey:"dagger",loreStatus:"compatible-expansion"},
  {id:"mana-focus-staff",name:"Mana Focus Staff",weaponClass:"staff",description:"A training staff that supports controlled magical focus and measured movement.",price:110,power:1,speed:0,durability:90,repairCost:2,proficiencyKey:"staff",loreStatus:"compatible-expansion"},
  {id:"training-greatsword",name:"Training Greatsword",weaponClass:"greatsword",description:"A heavier practice weapon that emphasizes commitment and balance.",price:160,power:3,speed:-1,durability:100,repairCost:3,proficiencyKey:"greatsword",loreStatus:"compatible-expansion"}
 ];
