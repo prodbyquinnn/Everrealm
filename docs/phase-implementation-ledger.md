@@ -436,3 +436,12 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 - Changes committed to `release/p0-integrity-candidate`; latest remediation commit `942496e92b3ca025439bfa1ecc996c1ef742b55e`.
 - Fresh CI has not yet been observed for this commit. Do not report the new tests or production build as passing until GitHub Actions validates this exact head.
 - Main and deployed Pages remain untouched; PR #12 remains draft/unmerged.
+
+
+## 2026-12-19 — Remediation CI passed
+
+- Fixed the two regressions caught by the first remediation CI run: NPC schedule migration now preserves the schedule day field, and travel retains its existing 8-energy cost with matching UI availability checks.
+- Latest candidate head: `ad276ef7c375329d5c87957dddf10b3a03bbab1b`.
+- Push validation run `50474407546` and PR validation run `50474412099` both completed successfully: **134/134 tests passed, 0 failures; Vite production build passed**.
+- The non-fatal Node `punycode` deprecation warning still appears in the external Actions runtime; it is not a project dependency (`npm ls punycode --all` was empty on the prior diagnostic run).
+- Main and deployed Pages remain untouched. PR #12 remains open draft and unmerged. Manual browser and live Supabase tests remain outstanding.
