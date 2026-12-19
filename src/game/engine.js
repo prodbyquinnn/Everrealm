@@ -126,7 +126,7 @@ export function act(state,action){
   const instructor=action.instructorId?trainingInstructors.find(item=>item.id===action.instructorId):null;
   if(action.instructorId&&!instructor)return fail(state,"Instructor not found.");
   if(instructor&&(instructor.location!==p.location||instructor.track!==track||instructor.focus!==focus))return fail(state,"That instructor is not available for this lesson here.");
-  if(instructor&&p.money<instructor.fee)return fail(state,"Not enough coins for the instructor lesson.");
+  if(instructor&&p.money<instructor.fee)return fail(state,"Not enough bronze for the instructor lesson.");
   if(instructor)p.money-=instructor.fee;
   if(track==="swordsmanship"){
    const style=swordStyles.find(item=>item.id===(action.styleId||p.combat.swordStyle));
@@ -149,9 +149,9 @@ export function act(state,action){
   const missing=100-p.combat.weapon.condition;
   if(missing<=0)return fail(state,"Your practice sword is already in good condition.");
   const fee=Math.max(1,Math.ceil(missing/10));
-  if(p.money<fee)return fail(state,`Repairing your practice sword costs ${fee} coins.`);
+  if(p.money<fee)return fail(state,"Repairing your practice sword costs "+formatCurrency(fee)+".");
   p.money-=fee;p.combat.weapon.condition=100;
-  log(s,`Repaired your practice sword for ${fee} coins.`, "equipment");
+  log(s,"Repaired your practice sword for "+formatCurrency(fee)+".", "equipment");
   break;
  }
  case "spar":{
@@ -172,7 +172,7 @@ export function act(state,action){
  case "apply":{const j=getJob(action.id);if(!j)return fail(state,"Job not found.");if(p.skills[j.skill]<j.required)return fail(state,`Need ${j.required} ${j.skill} skill to qualify.`);p.job={...j};p.occupation=j.title;p.jobPerformance=0;log(s,`Accepted a position as ${j.title} at ${j.employer}.`,"career");break}
  case "spell":{const sp=spells.find(item=>item.id===action.id);if(!sp)return fail(state,"Spell not found.");if(p.skills.magic<sp.skill)return fail(state,"Magic skill is too low to learn this spell.");if(!p.spellbook.includes(sp.id))p.spellbook.push(sp.id);p.focus=clamp(p.focus-2);if(sp.id==="mend"){p.health=clamp(p.health+5);p.energy=clamp(p.energy+4)}log(s,`Learned ${sp.name}: ${sp.description}`,"magic");break}
  case "travel":{const l=s.world.locations.find(item=>item.id===action.id);if(!l)return fail(state,"Location not found.");if(!l.unlocked){if(p.money<l.cost)return fail(state,"Not enough money to unlock this journey.");p.money-=l.cost;l.unlocked=true}p.location=l.name;p.energy=clamp(p.energy-12);p.reputation=clamp(p.reputation+1);log(s,`Traveled to ${l.name} in the ${l.region}.`,"discovery");break}
- case "buy":{const item=action.item,price=s.world.market[item];if(!price)return fail(state,"Item unavailable.");if(p.money<price)return fail(state,"Not enough coins.");p.money-=price;if(item==="food"){p.health=clamp(p.health+8);p.mood=clamp(p.mood+4)}if(item==="books")p.focus=clamp(p.focus+8);if(item==="herbs")p.health=clamp(p.health+12);if(item==="materials")skillUp(p,"craft");log(s,`Purchased ${item} for ${price} coins.`,"economy");break}
+ case "buy":{const item=action.item,price=s.world.market[item];if(!price)return fail(state,"Item unavailable.");if(p.money<price)return fail(state,"Not enough bronze.");p.money-=price;if(item==="food"){p.health=clamp(p.health+8);p.mood=clamp(p.mood+4)}if(item==="books")p.focus=clamp(p.focus+8);if(item==="herbs")p.health=clamp(p.health+12);if(item==="materials")skillUp(p,"craft");log(s,"Purchased "+item+" for "+formatCurrency(price)+".","economy");break}
  case "event":{const ev=events.find(item=>item.id===s.world.pendingEvent),choice=ev?.choices.find(item=>item.label===action.choice);if(!choice)return fail(state,"Event choice not found.");for(const [key,value]of Object.entries(choice.effect)){if(key==="money")p.money=Math.max(0,p.money+value);else if(p.skills[key]!==undefined)skillUp(p,key,value);else if(p[key]!==undefined)p[key]=clamp(p[key]+value);else if(key==="relationship"){const n=s.world.npcs[0];n.relationship=clamp(n.relationship+value);p.relationships[n.id]=n.relationship}}log(s,choice.result,"event");s.world.pendingEvent=null;s.world.stats.events++;break}
  case "event-roll":{if(s.world.pendingEvent)return fail(state,"Resolve your current event first.");const pool=getEventsForLocation(p.location);if(!pool.length)return fail(state,"There are no local events available here yet.");s.world.pendingEvent=pool[Math.floor(Math.random()*pool.length)].id;log(s,"A new opportunity or challenge appeared nearby.","event");break}
  case "join":{const o=s.world.organizations.find(item=>item.id===action.id);if(!o)return fail(state,"Organization not found.");if(p.relationships[o.id])return fail(state,"Already a member.");p.relationships[o.id]=1;o.members++;p.influence=clamp(p.influence+2);log(s,`Joined ${o.name}. New opportunities may open.`,"social");break}
@@ -186,7 +186,7 @@ export function act(state,action){
  case "business-fire":{if(!p.business)return fail(state,"You do not own a business.");const r=dismissBusinessWorker(p.business);if(!r.ok)return fail(state,r.message);p.business=r.business;log(s,r.message,"economy");break}
  case "deposit":{const amount=action.amount;if(!Number.isInteger(amount)||amount<1||amount>p.money)return fail(state,"Deposit must be a whole-coin amount within your wallet.");p.money-=amount;p.finance.savings+=amount;log(s,"Deposited "+formatCurrency(amount)+" into personal savings.","economy");break}
  case "withdraw":{const amount=action.amount;if(!Number.isInteger(amount)||amount<1||amount>p.finance.savings)return fail(state,"Withdrawal must be within your savings balance.");p.finance.savings-=amount;p.money+=amount;log(s,"Withdrew "+formatCurrency(amount)+" from personal savings.","economy");break}
- case "property":if(p.properties.includes(action.id))return fail(state,"Already owned.");if(p.money<action.cost)return fail(state,"Not enough coins.");p.money-=action.cost;p.properties.push(action.id);p.mood=clamp(p.mood+4);log(s,`Purchased ${action.name}. Your home life gained a little comfort.`,"economy");break;
+ case "property":if(p.properties.includes(action.id))return fail(state,"Already owned.");if(p.money<action.cost)return fail(state,"Not enough bronze.");p.money-=action.cost;p.properties.push(action.id);p.mood=clamp(p.mood+4);log(s,`Purchased ${action.name}. Your home life gained a little comfort.`,"economy");break;
  case "advance":return advanceTime(s,action.days||1);
  default:return fail(state,"Unknown action.");
  }
