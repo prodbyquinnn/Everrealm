@@ -43,7 +43,7 @@
 
 ## Prototype boundaries / known limitations
 - Single player; no multiplayer or server-authoritative account system.
-- Browser localStorage save with a last-known-good JSON backup, schema v1→v4 migration, and manual JSON export/import; PWA manifest and lightweight offline shell/asset cache; no cloud backup or cross-device sync.
+- Browser localStorage save with a last-known-good JSON backup, schema v1→v5 migration, and manual JSON export/import; PWA manifest and lightweight offline shell/asset cache; no cloud backup or cross-device sync.
 - Time and NPC simulation are simplified discrete ticks, not a full persistent world server.
 - NPC schedules, memory, business operations, organization governance, school terms, and job promotions are starter simulations.
 - Business currently has a basic daily income and monthly bookkeeping loop; staff/customer/competition/costs and business risk are not complete.
@@ -110,7 +110,7 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 - [x] Split magic training into mana control and mana theory.
 - [x] Split sword training into technique and footwork.
 - [x] Charge meaningful energy for focused training sessions and block training when fatigued.
-- [x] Preserve existing saves through schema v3→v4 migration, adding new training fields without erasing prior progress.
+- [x] Preserve existing saves through schema v4→v5 migration, adding new training fields without erasing prior progress.
 - [x] Add dedicated Combat & Magic UI with separate training panels and spellbook.
 - [ ] Verify new progression and migration tests in GitHub Actions (latest run queued).
 - [ ] Add instructor quality, training locations, styles, equipment condition, sparring, and mastery assessments in later slices.
@@ -144,3 +144,25 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 - [ ] Run browser playtests on mobile and desktop after the next combat slice.
 
 **Scope note:** Instructor names and venues are compatible original game expansions, not manhwa canon characters or institutions. Instruction improves training records only; no F–SS rank is assigned.
+
+ 
+## Phase 8 slice — sword styles, equipment, and sparring
+- [x] Add three named compatible-expansion sword styles with distinct practice bonuses.
+- [x] Track practice-sword condition and proficiency independently from swordsmanship skill.
+- [x] Add controlled sparring opponents with transparent difficulty, skill-based outcomes, equipment wear, and non-graphic consequences.
+- [x] Add Combat & Magic UI for style practice, equipment condition, proficiency, and sparring.
+- [x] Upgrade save schema to v5 and migrate v1–v4 saves without losing existing progress.
+- [x] Add regression tests for style selection, sparring outcomes, broken equipment, and v4 migration.
+- [ ] Expand weapon inventory, repairs, diverse weapon classes, real encounters, and mastery assessments.
+
+**Scope note:** Sword styles and sparring partners are compatible original game expansions, not manhwa canon institutions or named characters. This slice is a controlled training-yard prototype, not a complete combat system.
+
+## Cross-cutting security and redeem-code direction
+- [x] Record anti-cheat as a Phase 15 release gate and an early architecture requirement.
+- [x] Specify server-authoritative progression, balances, age, equipment, timed boosts, and code redemption before public multiplayer/economy features.
+- [x] Specify separate ordinary boost codes and privileged creator/admin codes, including expiry, redemption caps, idempotency, auditability, and rate limits.
+- [ ] Add trusted backend/account persistence before any public redeem-code issuance.
+- [ ] Implement secure server-side code validation and reward transactions; no live codes are created in this slice.
+- [ ] Add security tests for replay, duplicate redemption, expired codes, cap exhaustion, privilege escalation, clock manipulation, and invalid reward payloads.
+
+**Scope note:** The current static GitHub Pages/localStorage build is not anti-cheat secure. Client-side validation is a correctness check only. Never expose real code rewards or claim tamper resistance until authoritative backend services exist.
