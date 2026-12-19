@@ -10,7 +10,7 @@
 - Local play: `npm run dev` then open the Vite URL
 - Engine tests: `npm test`
 - Full validation: `npm run check` (tests + production build)
-- Save system: browser localStorage, JSON export/import, schema v1→v15 migration, and a rotating previous-valid-save backup; no cloud sync or secure account backend yet
+- Save system: browser localStorage, JSON export/import, schema v1→v16 migration, and a rotating previous-valid-save backup; no cloud sync or secure account backend yet
 - PWA: installable web manifest and lightweight offline shell / asset caching
 
 ## World foundation
@@ -29,7 +29,7 @@
 - Education courses and credentials
 - Job applications, workplace-specific four-hour shifts, attendance, missed-shift tracking, and wages only after completed shifts
 - Five abstract weapon classes with inventory, equipment condition, repairs, and class mastery
-- Business operations including supplier agreements, loans, market cycles, worker payroll, and property upkeep
+- Business operations including supplier agreements, loans, market cycles, productive workers, service capacity, payroll, and property upkeep
 - Magic practice and gated spellbook
 - NPC social actions with familiarity, trust, respect, relationship stages, regional reputation, organization standing, and influence
 - Locations, travel unlocks, and discovery
