@@ -59,3 +59,11 @@
 - Upgraded save schema to v13 with v12 migration preserving Phase 11 relationship progress.
 - Regression coverage added for deterministic discovery, route navigation, repeat-discovery prevention, and v12 migration.
 - CI is the acceptance gate; manual mobile and desktop playtesting remains outstanding.
+
+## 2026-12-19 — P0 release-integrity candidate
+- Created `release/p0-integrity-candidate` from the cumulative Phase 8–12 branch at PR #11 head `2ca3ee342ca1b27bdb6649b13b776055dd000b4a`. Main was not changed.
+- Began schema v14 work: explicit event relationship targets, affordability checks for negative event money effects, one-time event completion tracking, once-per-day event search limit, NPC location enforcement for social actions, disabled completed/owned UI controls, and previous-valid-save backup rotation.
+- Added regression tests for event targeting, unaffordable choices, repeat prevention, event-search limits, social location, and backup rotation.
+- Updated README, implementation ledger, and engine guide to describe the candidate honestly.
+- Candidate validation is pending on the latest GitHub Actions run. Earlier intermediate commits failed while the multi-file schema change was being applied; only the final head run will be treated as authoritative.
+- No PR has been merged and no deployment has been performed.
