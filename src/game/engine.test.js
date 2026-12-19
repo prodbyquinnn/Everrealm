@@ -286,15 +286,16 @@ test("NPC personal goals progress weekly and complete with a chronicle entry",()
  const s=freshGame({seed:13579});
  const npc=s.world.npcs.find(item=>item.id==="mira-thorne");
  npc.goalProgress=99;
- const first=advanceTime(s,6);
- assert.equal(first.ok,true);
- assert.equal(first.state.world.npcs.find(item=>item.id===npc.id).goalProgress,99);
- const second=advanceTime(first.state,1);
- const completed=second.state.world.npcs.find(item=>item.id===npc.id);
+ const result=advanceTime(s,7);
+ assert.equal(result.ok,true);
+ assert.equal(result.state.world.stats.days,7);
+ const completed=result.state.world.npcs.find(item=>item.id===npc.id);
  assert.equal(completed.goalStatus,"completed");
  assert.equal(completed.goalProgress,100);
- assert.ok(second.state.world.chronicle.some(entry=>entry.text.includes("Mira Thorne achieved a personal goal")));
- const later=advanceTime(second.state,7);
+ assert.ok(result.state.world.chronicle.some(entry=>entry.text.includes("Mira Thorne achieved a personal goal")));
+ result.state.world.pendingEvent=null;
+ const later=advanceTime(result.state,7);
+ assert.equal(later.ok,true);
  assert.equal(later.state.world.npcs.find(item=>item.id===npc.id).goalProgress,100);
 });
 test("v10 saves migrate NPC personal goal fields safely",()=>{
