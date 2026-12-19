@@ -112,6 +112,15 @@ export function act(state,action){
   }else log(s,instructor?"Received "+instructor.title.toLowerCase()+" instruction from "+instructor.name+". "+instructor.style:(focus==="technique"?"Practiced sword forms, guard transitions, and measured technique.":"Worked on balance, distance, and deliberate footwork."),"training");
   break;
  }
+ case "repair-weapon":{
+  const missing=100-p.combat.weapon.condition;
+  if(missing<=0)return fail(state,"Your practice sword is already in good condition.");
+  const fee=Math.max(1,Math.ceil(missing/10));
+  if(p.money<fee)return fail(state,`Repairing your practice sword costs ${fee} coins.`);
+  p.money-=fee;p.combat.weapon.condition=100;
+  log(s,`Repaired your practice sword for ${fee} coins.`, "equipment");
+  break;
+ }
  case "spar":{
   const opponent=sparringOpponents.find(item=>item.id===action.opponentId);
   if(!opponent)return fail(state,"Choose a valid sparring partner.");
