@@ -24,7 +24,7 @@
 | 5 | Activities, needs & skills | Implemented prototype | Study, fitness, crafting, social, exploration, magic, rest; energy/needs/skill feedback |
 | 6 | Education & qualifications | Implemented prototype | Eight course tracks, enrollment/tuition, three-session study progress, credential and skill awards |
 | 7 | Career & employment | Implemented prototype | Eight job paths, skill requirements, employment, wages, experience, reviews |
-| 8 | Magic & mastery | Implemented prototype | Eight utility spells, magic training, discipline gates, spellbook |
+| 8 | Magic & mastery | In progress | Structured magic control/theory training and swordsmanship technique/footwork tracks; spellbook retained; instructor, styles, equipment, assessments, and advanced mastery gates remain to build |
 | 9 | Economy & personal finance | Implemented prototype | Wallet, purchases, tuition, travel costs, daily wage, validation |
 | 10 | NPC profiles, routines & memory | Implemented prototype | Eight named NPCs, goals, traits, jobs, wealth, skills, day counters, basic periodic location/wealth progression, limited social memory |
 | 11 | Relationships, reputation & influence | Implemented prototype | Social actions, bond values, reputation, organization membership/influence |
@@ -103,3 +103,16 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 - [ ] Integrate optional story flags and timeline event scopes into the chronicle.
 
 **Important:** This checkpoint records approved direction, not completed gameplay. Existing magic, business, NPC, and chronicle features remain starter prototypes until redesigned and tested against the new specification.
+
+
+## Phase 8 vertical slice — combat foundations
+- [x] Add separate player progression tracks for magic and swordsmanship.
+- [x] Split magic training into mana control and mana theory.
+- [x] Split sword training into technique and footwork.
+- [x] Charge meaningful energy for focused training sessions and block training when fatigued.
+- [x] Preserve existing saves through schema v3→v4 migration, adding new training fields without erasing prior progress.
+- [x] Add dedicated Combat & Magic UI with separate training panels and spellbook.
+- [ ] Verify new progression and migration tests in GitHub Actions.
+- [ ] Add instructor quality, training locations, styles, equipment condition, sparring, and mastery assessments in later slices.
+
+**Scope note:** The current slice is a foundation, not a complete combat system. It does not yet simulate live battles, assign F–SS ranks, or imply that training alone guarantees combat superiority.
