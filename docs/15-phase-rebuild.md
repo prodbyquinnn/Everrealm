@@ -42,5 +42,5 @@ Every phase must deliver a tangible artifact, check/test, honest report, and upd
 
 ## Current status
 - Phase 1–14: first connected prototype implementation is committed. See `docs/phase-implementation-ledger.md` for exact deliverables and boundaries.
-- Phase 15: integration, local browser persistence, regression tests, and GitHub Actions validation are committed; release certification remains incomplete until CI and browser playtests pass.
+- Phase 15: local persistence, regression tests, and GitHub Actions validation are committed. Guest-first account/cloud-save design is confirmed but backend authentication, cloud sync, guest-to-account save linking, and provider configuration remain unimplemented. Release certification also requires CI and browser playtests.
 - Systems are functional pre-alpha prototypes, not fully balanced/deep simulation implementations. The ledger documents remaining limitations honestly.
