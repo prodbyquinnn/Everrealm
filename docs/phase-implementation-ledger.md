@@ -132,3 +132,15 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 - [ ] Integrate births, race/heritage, titles, marriage choices, and succession into the dated chronicle.
 
 **Scope note:** This records approved design direction, not implemented gameplay. Do not invent canon races, royal houses, title laws, or inheritance rules. Distinguish confirmed canon from compatible game expansions and pending approvals.
+
+
+## Phase 8 slice — local instructors and training quality
+- [x] Add location-specific magic and swordsmanship instructors as compatible Vaeldorn/Highward expansions.
+- [x] Charge a transparent per-lesson fee and reject unavailable, mismatched, or unaffordable instruction.
+- [x] Make instructor quality improve only the relevant training focus; core skill progression remains gradual.
+- [x] Add local instructor UI and show where advanced instruction can be found.
+- [x] Add regression tests for fees, location restrictions, focus restrictions, and failed lesson state preservation.
+- [ ] Add named sword styles, weapon proficiency, equipment condition, and sparring resolution.
+- [ ] Run browser playtests on mobile and desktop after the next combat slice.
+
+**Scope note:** Instructor names and venues are compatible original game expansions, not manhwa canon characters or institutions. Instruction improves training records only; no F–SS rank is assigned.
