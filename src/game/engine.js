@@ -4,7 +4,7 @@ import { BUSINESS_STARTUP_COST, createBusiness, validateBusiness, operateBusines
 
 export const SAVE_KEY = "everrealm-save-v7";
 export const LEGACY_SAVE_KEY = "everrealm-save-v1";
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 const freshTraining = () => ({magic:{control:0,theory:0,sessions:0},swordsmanship:{technique:0,footwork:0,sessions:0}});
 const clone = value => JSON.parse(JSON.stringify(value));
 const clamp = (value,min=0,max=100) => Math.max(min,Math.min(max,value));
