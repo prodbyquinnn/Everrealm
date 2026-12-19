@@ -42,7 +42,7 @@ Every phase must deliver a tangible artifact, check/test, honest report, and upd
 
 ## Current status
 - Phase 1–14: first connected prototype implementation is committed. See `docs/phase-implementation-ledger.md` for exact deliverables and boundaries.
-- Phase 15: local persistence, regression tests, and GitHub Actions validation are committed. Guest-first account/cloud-save design is confirmed but backend authentication, cloud sync, guest-to-account save linking, and provider configuration remain unimplemented. Release certification also requires CI and browser playtests.
+- Phase 15: local persistence, regression tests, and GitHub Actions validation are implemented. Guest-first account UI, passwordless email and optional OAuth client, separate cloud slots, stale-write protection, five-version backups, RLS schema, and authenticated account-deletion function are in the candidate. Live account activation still requires the owner to configure Supabase, apply the schema, enable providers/redirect URLs, deploy the Edge Function, add public build settings, and complete real-device tests. Release certification also requires final-head CI and browser playtests.
 - Systems are functional pre-alpha prototypes, not fully balanced/deep simulation implementations. The ledger documents remaining limitations honestly.
 
 
