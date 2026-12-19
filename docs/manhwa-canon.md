@@ -53,3 +53,8 @@ This reference records only facts already established in the story bible availab
 
 ## Implementation note
 The structured source of these anchors lives in `src/game/canon.js`. Gameplay catalogs should migrate to these shared records incrementally. Existing placeholder setting data is explicitly non-canon until replaced or approved.
+
+## Vaeldorn regional expansion
+Everrealm's opening playable area now centers on Vaeldorn, the confirmed kingdom and Shadow Dominion base. Copperrow, Bellmarket, Westmere, Gloamwood Edge, Highward Terrace, Stonewake Crossing, and Kizuana Road are original compatible additions created for the game. They are marked `compatible-expansion`, not presented as manhwa canon.
+
+The opening region includes original supporting residents, local organizations, study houses, trade work, community activities, and regional events. These additions avoid rewriting established characters or major story events.
