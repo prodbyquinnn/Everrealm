@@ -65,6 +65,9 @@
 - Began schema v14 work: explicit event relationship targets, affordability checks for negative event money effects, one-time event completion tracking, once-per-day event search limit, NPC location enforcement for social actions, disabled completed/owned UI controls, and previous-valid-save backup rotation.
 - Added regression tests for event targeting, unaffordable choices, repeat prevention, event-search limits, social location, and backup rotation.
 - Updated README, implementation ledger, and engine guide to describe the candidate honestly.
-- Candidate validation is pending on the latest GitHub Actions run. Earlier intermediate commits failed while the multi-file schema change was being applied; only the final head run will be treated as authoritative.
-- No PR has been merged and no deployment has been performed.
-- Final validation for this candidate pass: GitHub Actions run `50470503392` on commit `244bcf80b50ce3fff8fcb547f5f3359260f286f2` completed successfully with **108/108 tests passed**, 0 failures, and successful Vite production build.
+- Consolidated the stacked work into draft PR #12; draft PRs #7–#11 were closed as superseded, not merged.
+- Added an explicit v13-to-v14 migration regression test covering pending events, discovered landmarks, and owned property data.
+- Latest candidate head: `5838bba7a45fb859b2c151f033ad83ba874a74a0`.
+- GitHub Actions run `50470801396` completed successfully: **109/109 tests passed**, 0 failures, and the Vite production build passed.
+- PR #12 remains open as a draft. Main remains at `c9b6f1aa940d7b82c93575a4c19680b5f3f07fda`; no merge or deployment has been performed.
+- Manual mobile/desktop playtesting remains outstanding.
