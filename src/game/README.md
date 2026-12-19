@@ -1,6 +1,32 @@
-# Game systems
-- `content.js`: editable content catalogs for courses, jobs, spells, locations, NPCs, events.
-- `engine.js`: pure-ish state transition functions, validation, actions, time advancement, local save/load.
-- UI calls engine actions and displays the resulting state. Add future systems as isolated modules with tests.
-- Save schema version 1; browser localStorage is local-device persistence, not cloud account sync.
-- Currency is currently a single coin unit; richer denominations and balancing are planned.
+# Everrealm game engine
+
+## Modules
+- `content.js`: data-driven starter catalogs for seasons, locations, courses, jobs, spells, NPCs, and choice events.
+- `engine.js`: game state factory, validation, pure-ish action transitions, calendar/time advance, daily NPC/player/business update, event resolution, and save schema migration.
+- `engine.test.js`: Node test runner regression checks for state invariants and progression paths.
+- `App.jsx`: responsive player UI and action dispatch. UI renders state and requests transitions; the engine owns core rules.
+
+## State and progression
+- Save schema v2. v1 saves are migrated into the current player/world structure.
+- Calendar: 30 days/month, 3 months/season, 4 seasons/year, 360 days/year.
+- Player and NPC ages advance at year rollover. NPC wealth/skills and locations update on weekly/monthly intervals.
+- Courses charge tuition on enrollment and require three dedicated study sessions before credentials and course skill awards.
+- Jobs pay a daily wage, track experience and performance, and provide a monthly reputation review.
+- Starter business earns a modest daily prototype amount and reconciles books monthly. It is not yet a full market/staff simulation.
+- Events are choice-based and recorded in the chronicle. Time cannot start advancing while an event is already waiting for a player choice.
+- Actions validate energy and wallet rules; state validation checks key stats, calendar, skills, NPC and event structure.
+
+## Persistence and recovery
+- Current saves use browser localStorage, with a second last-known-good backup key.
+- Save files can be exported/imported as JSON. Imports are schema-validated and v1 imports migrate.
+- Browser storage is local to one device/browser and may be cleared. No cloud sync, account system, or encrypted remote storage is implemented.
+- Reset is explicit in the UI and asks for confirmation. Import replaces current local state only after validation.
+
+## Test / build
+- `npm test`: engine regression tests.
+- `npm run build`: Vite production build.
+- `npm run check`: tests followed by production build.
+- GitHub Actions runs install, test, and build on push and pull request.
+
+## Known limits
+Single-player pre-alpha; no server-authoritative state, multiplayer, cloud accounts, advanced NPC AI, full business operations, property maintenance, education timetable, job promotion ladder, broad event chains, or finished economy balancing. Keep these limitations visible in the implementation ledger.
