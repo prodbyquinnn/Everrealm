@@ -97,3 +97,22 @@ drop trigger if exists cloud_save_backup_before_update on public.cloud_saves;
 create trigger cloud_save_backup_before_update
 before update on public.cloud_saves
 for each row execute function public.backup_cloud_save_before_update();
+
+-- The database owns updated_at so every client observes a reliable concurrency token.
+create or replace function public.touch_cloud_save_updated_at()
+returns trigger
+language plpgsql
+set search_path = public
+as $
+begin
+  new.updated_at = now();
+  return new;
+end;
+$;
+
+revoke all on function public.touch_cloud_save_updated_at() from public, anon, authenticated;
+
+drop trigger if exists cloud_saves_touch_updated_at on public.cloud_saves;
+create trigger cloud_saves_touch_updated_at
+before update on public.cloud_saves
+for each row execute function public.touch_cloud_save_updated_at();
