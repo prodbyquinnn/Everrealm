@@ -385,7 +385,7 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 - [x] Add regression coverage for completed shifts, passive wage prevention, location/time/workday/energy restrictions, duplicate shifts, and v14 migration.
 - [ ] Verify the latest candidate through GitHub Actions and complete manual mobile/desktop testing.
 
-**Status:** Implemented in the candidate; automated verification is pending after the first test run exposed three failures. Two were identified as a stale v14 save-key expectation and a shift-start check using post-shift time; both were corrected. Re-run verification before marking tested.
+**Status:** Implemented and CI-tested on candidate head `33328e72a8f9663c444479821c251bc92e6d58c3`: 113/113 tests passed, 0 failures, and Vite production build passed (Actions run `50471989294`). Manual mobile/desktop testing remains outstanding.
 
 ## Confirmed requirement — Guest-first account system
 
