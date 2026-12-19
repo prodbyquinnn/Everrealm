@@ -103,3 +103,12 @@
 - Audited legacy business worker migration and found that new productivity validation would reject pre-existing v15 saves. Upgraded the save schema to v16, added v15 migration support, normalized old worker records, and reconciled daily payroll from the migrated worker list.
 - Added regression coverage for v15-to-v16 business worker migration and payroll consistency.
 - Fresh CI for the combined v16 candidate is pending. Main and deployment remain unchanged.
+
+
+## 2026-12-19 — Mana foundation and v17 save migration
+
+- Added a magic-skill-scaled mana pool, rest/daily/sleep recovery, and persistent light-duration and ward-charge fields.
+- Upgraded the save schema to v17 and added v16-to-v17 migration defaults while preserving existing player progression.
+- Added v16 migration regression coverage.
+- The first v17 CI run exposed stale schema-version assertions, outdated business revenue/tax expectations after the new owner service-capacity limit, and a stale v16 save-backup test key. Updated those tests and added explicit mana migration coverage. Fresh CI is required before marking v17 tested.
+- Practical casting actions, mana spending, spell effects, and the corresponding UI remain incomplete.
