@@ -60,6 +60,17 @@ export function calculateWeaponSparContribution(weapon) {
 }
 
 /** Weapon mastery is separate from general swordsmanship and uses diminishing returns. */
+export function getMagicDisciplineProgress(player){
+ const known=new Set(player?.spellbook||[]);
+ return [...new Set(spells.map(spell=>spell.discipline))].map(discipline=>{
+  const entries=spells.filter(spell=>spell.discipline===discipline);
+  const learned=entries.filter(spell=>known.has(spell.id)).length;
+  const available=entries.filter(spell=>(player?.skills?.magic||0)>=spell.skill).length;
+  const requiredSkill=Math.max(...entries.map(spell=>spell.skill));
+  return {discipline,learned,total:entries.length,available,assessmentReady:learned===entries.length&&(player?.skills?.magic||0)>=requiredSkill};
+ });
+}
+
 export function getWeaponMastery(proficiency=0) {
  const value=Math.max(0,Number.isFinite(proficiency)?proficiency:0);
  const tiers=[
