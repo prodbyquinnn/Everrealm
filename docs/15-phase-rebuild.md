@@ -28,7 +28,7 @@ Every phase must deliver a tangible artifact, check/test, honest report, and upd
 ## Technical baseline
 - React + Vite.
 - Keep the initial stable baseline in JavaScript; consider TypeScript after the foundation is steady.
-- Supabase/PostgreSQL is a possible persistence layer pending setup and approval. No credentials or remote writes until configured.
+- Supabase/PostgreSQL is the planned persistence layer for the now-approved guest-first account and cloud-save system. Provider/project setup and credentials remain pending; no secrets or remote writes until configured.
 - Local development should remain possible without paid services.
 - Never commit secrets, API keys, service-role keys, or private player data.
 
