@@ -5,7 +5,7 @@
 **Current integration candidate:** `release/p0-integrity-candidate`, containing the cumulative work from draft PRs #7–#11 plus the first P0 integrity corrections.  
 **Deployed source:** `main` remains unchanged at save schema v10 until the candidate is reviewed and explicitly merged.  
 **Release state:** pre-alpha integration candidate; not release-certified.  
-**Verification policy:** historical test counts below describe earlier snapshots. The current candidate's authoritative test count and build result are the latest GitHub Actions run attached to its head commit.
+**Latest candidate verification:** GitHub Actions run `50470503392` on commit `244bcf80b50ce3fff8fcb547f5f3359260f286f2` passed **108/108 tests** and the Vite production build. Historical test counts below describe earlier snapshots.
 
 ## P0 integrity work in progress
 - [x] Create a single integration candidate from the cumulative PR #7–#11 stack without changing main.
@@ -59,8 +59,8 @@
 - Browser localStorage save with rotating previous-valid-save backup, schema v1→v14 migration, and manual JSON export/import; PWA manifest and lightweight offline shell/asset cache; no cloud backup or cross-device sync.
 - Time and NPC simulation are simplified discrete ticks, not a full persistent world server.
 - NPC schedules, memory, business operations, organization governance, school terms, and job promotions are starter simulations.
-- Business currently has a basic daily income and monthly bookkeeping loop; staff/customer/competition/costs and business risk are not complete.
-- Property is a purchase record; housing needs, rent, maintenance, and construction are not yet simulated.
+- Business now has a cash-flow ledger, inventory, price elasticity, payroll, supplier agreements, loans, market cycles, and upkeep; employee productivity, supplier reliability effects, multi-venture ownership, and deeper market competition remain incomplete.
+- Property ownership is recorded and recurring upkeep is charged; housing needs, furnishing, variable maintenance, and construction are not yet simulated.
 - The economy uses bronze, silver, and gold denominations; market prices and business conditions are still prototype-scale.
 - Event catalog and choices are hand-authored; world-event variety and event pacing need balancing.
 - Character attributes and actions need tuning, accessibility review, mobile browser playtest, and a full release pass. NPC routines and memories are lightweight prototypes, not autonomous agents.
