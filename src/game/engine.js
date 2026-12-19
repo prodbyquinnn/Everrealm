@@ -32,11 +32,11 @@ function buildNpcSchedule(npc,day){
  return {day,morning:pool[offset],afternoon:pool[(offset+2)%pool.length],evening:social?"Meeting friends or neighbors":"Reading, practicing a hobby, or resting"};
 }
 function createNpcState(item){
- const npc={...item,traits:[...item.traits],ageDays:0,activity:"At home",memories:[],routineSeed:hashSeed(item.id),goalProgress:0,goalStatus:"active"};
+ const npc={...item,traits:[...item.traits],ageDays:0,activity:"At home",memories:[],routineSeed:hashSeed(item.id),goalProgress:0,goalStatus:"active",jobPerformance:0,needs:{rest:70,social:50,learning:50},householdId:item.householdId||null};
  npc.schedule=buildNpcSchedule(npc,0);npc.activity=npc.schedule.afternoon;return npc;
 }
 function migrateNpcRecord(npc,day){
- const migrated={...npc,traits:Array.isArray(npc.traits)?npc.traits:[],memories:Array.isArray(npc.memories)?npc.memories:[],routineSeed:Number.isInteger(npc.routineSeed)&&npc.routineSeed>0&&npc.routineSeed<=0xffffffff?npc.routineSeed:hashSeed(npc.id),goalProgress:Number.isFinite(npc.goalProgress)?npc.goalProgress:0,goalStatus:npc.goalStatus==="completed"?"completed":"active"};
+ const migrated={...npc,traits:Array.isArray(npc.traits)?npc.traits:[],memories:Array.isArray(npc.memories)?npc.memories:[],routineSeed:Number.isInteger(npc.routineSeed)&&npc.routineSeed>0&&npc.routineSeed<=0xffffffff?npc.routineSeed:hashSeed(npc.id),goalProgress:Number.isFinite(npc.goalProgress)?npc.goalProgress:0,goalStatus:npc.goalStatus==="completed"?"completed":"active",jobPerformance:Number.isFinite(npc.jobPerformance)?clamp(npc.jobPerformance):0,needs:{rest:70,social:50,learning:50,...(npc.needs||{})},householdId:npc.householdId||null};
  const schedule=buildNpcSchedule(migrated,day);
  migrated.schedule=npc.schedule&&typeof npc.schedule.morning==="string"?npc.schedule:schedule;
  migrated.activity=typeof npc.activity==="string"&&npc.activity!=="At home"?npc.activity:migrated.schedule.afternoon;
@@ -133,7 +133,7 @@ export function validateState(state){
  if(!w.rng||!Number.isInteger(w.rng.seed)||w.rng.seed<1||w.rng.seed>0xffffffff||!Number.isInteger(w.rng.draws)||w.rng.draws<0)throw new Error("Invalid world random state");
  if(!w.setting||w.setting.title!==canon.title||w.setting.canonAuthority!=="approved-story-bible")throw new Error("Missing canon setting metadata");
  if(!w.locations.some(location=>location.id==="vaeldorn"&&location.name==="Vaeldorn"&&location.unlocked))throw new Error("Canon starting region is missing");
- if(w.npcs.some(npc=>typeof npc.name!=="string"||!Number.isFinite(npc.age)||npc.age<0||!Number.isFinite(npc.wealth)||npc.wealth<0||!Number.isFinite(npc.relationship)||npc.relationship<0||npc.relationship>100||!Number.isInteger(npc.routineSeed)||npc.routineSeed<1||npc.routineSeed>0xffffffff||!Number.isFinite(npc.goalProgress)||npc.goalProgress<0||npc.goalProgress>100||!["active","completed"].includes(npc.goalStatus)||!npc.schedule||!["morning","afternoon","evening"].every(slot=>typeof npc.schedule[slot]==="string")))throw new Error("Invalid NPC record");
+ if(w.npcs.some(npc=>typeof npc.name!=="string"||!Number.isFinite(npc.age)||npc.age<0||!Number.isFinite(npc.wealth)||npc.wealth<0||!Number.isFinite(npc.relationship)||npc.relationship<0||npc.relationship>100||!Number.isInteger(npc.routineSeed)||npc.routineSeed<1||npc.routineSeed>0xffffffff||!Number.isFinite(npc.goalProgress)||npc.goalProgress<0||npc.goalProgress>100||!["active","completed"].includes(npc.goalStatus)||!Number.isFinite(npc.jobPerformance??0)||(npc.jobPerformance??0)<0||(npc.jobPerformance??0)>100||(npc.needs&&["rest","social","learning"].some(key=>!Number.isFinite(npc.needs[key])||npc.needs[key]<0||npc.needs[key]>100))||!npc.schedule||!["morning","afternoon","evening"].every(slot=>typeof npc.schedule[slot]==="string")))throw new Error("Invalid NPC record");
  if(w.organizations.some(org=>!Number.isFinite(org.members)||org.members<0||!Number.isFinite(org.treasury)||org.treasury<0))throw new Error("Invalid organization data");
  if(!w.market||Object.values(w.market).some(price=>!Number.isFinite(price)||price<1))throw new Error("Invalid market prices");
  if(w.pendingEvent&&!events.some(event=>event.id===w.pendingEvent))throw new Error("Unknown pending event");
@@ -186,7 +186,25 @@ export function act(state,action){
  case "study-course":{const message=advanceCourse(p,action.id);if(!message)return fail(state,"Enroll in this course first.");skillUp(p,"knowledge",1);p.needs.learning=clamp(p.needs.learning+15);log(s,message,"education");break}
  case "train":skillUp(p,"fitness");p.health=clamp(p.health+2);log(s,"Completed training. Fitness improved.");break;
  case "craft":skillUp(p,"craft");log(s,"Practiced a craft and refined your technique.");break;
- case "social":{skillUp(p,"social");p.needs.social=clamp(p.needs.social+18);const n=s.world.npcs.find(item=>item.id===action.npc);if(n){n.relationship=clamp(n.relationship+5);p.relationships[n.id]=n.relationship;n.memories=(n.memories||[]).concat([{day:s.world.stats.days,playerAction:"Talked",bond:n.relationship}]).slice(-12)}log(s,n?`Spent time with ${n.name}. Your bond grew.`:"Spent time connecting with the community.");break}
+ case "social":{
+  skillUp(p,"social");p.needs.social=clamp(p.needs.social+18);
+  const n=s.world.npcs.find(item=>item.id===action.npc);
+  if(n){
+   n.needs=n.needs||{rest:70,social:50,learning:50};
+   const warmTraits=["Kind","Gentle","Witty","Loyal","Reliable"];
+   const traitBonus=n.traits.some(trait=>warmTraits.includes(trait))?1:0;
+   const familiarityBonus=n.relationship>=50?2:n.relationship>=20?1:0;
+   const needBonus=n.needs.social<35?1:0;
+   const bondGain=3+traitBonus+familiarityBonus+needBonus;
+   n.relationship=clamp(n.relationship+bondGain);n.needs.social=clamp(n.needs.social+18);
+   if(n.traits.includes("Curious"))n.needs.learning=clamp(n.needs.learning+5);
+   p.relationships[n.id]=n.relationship;
+   const reaction=n.relationship>=50?"welcomed your familiar company":n.relationship>=20?"seemed comfortable talking with you":"appreciated the conversation";
+   n.memories=(n.memories||[]).concat([{day:s.world.stats.days,playerAction:"Talked",bond:n.relationship,reaction}]).slice(-12);
+   log(s,"Spent time with "+n.name+". They "+reaction+". Your bond increased by "+bondGain+".","social");
+  }else log(s,"Spent time connecting with the community.","social");
+  break;
+ }
  case "explore":skillUp(p,"exploration");p.reputation=clamp(p.reputation+1);log(s,`Explored ${p.location} and discovered a little more of the area.`,"discovery");break;
  case "training":{
   const track=action.track,focus=action.focus;
@@ -292,14 +310,21 @@ function dailyUpdate(state){
  if(propertyUpkeep>0){const paid=Math.min(p.money,propertyUpkeep),shortfall=propertyUpkeep-paid;p.money-=paid;p.finance.lifetimeExpenses+=propertyUpkeep;if(shortfall>0)p.finance.debt+=shortfall;log(state,"Property upkeep: "+formatCurrency(propertyUpkeep)+(shortfall>0?"; "+formatCurrency(shortfall)+" added to personal debt.":" paid from your wallet."),"economy")}
  for(const n of w.npcs){
   const schedule=buildNpcSchedule(n,nextDay),activity=schedule.afternoon;
-  n.schedule=schedule;
+  n.schedule=schedule;n.needs=n.needs||{rest:70,social:50,learning:50};
   if(n.activity!==activity){n.activity=activity;n.memories=(n.memories||[]).concat([{day:nextDay,activity,location:n.location,schedule:{...schedule}}]).slice(-20)}
+  n.needs.rest=clamp(n.needs.rest-3);n.needs.social=clamp(n.needs.social-2);n.needs.learning=clamp(n.needs.learning-1);
+  if(/rest|home|hobby/i.test(activity))n.needs.rest=clamp(n.needs.rest+8);
+  if(/meeting|friends|neighbors|customers/i.test(activity))n.needs.social=clamp(n.needs.social+7);
+  if(/study|lesson|research|review|notes/i.test(activity))n.needs.learning=clamp(n.needs.learning+7);
+  const jobWords=n.job.toLowerCase().split(/\\s+/).filter(word=>word.length>3);
+  const activityMatchesJob=jobWords.some(word=>activity.toLowerCase().includes(word))||/working|serving|teaching|patrolling|tending|harvesting|repairing|preparing remedies|assisting patients|inspecting/i.test(activity);
+  n.jobPerformance=clamp((n.jobPerformance||0)+(activityMatchesJob?2:-1),0,100);
   n.ageDays=(n.ageDays||0)+1;
   if(n.ageDays>=360){n.age++;n.ageDays=0;log(state,n.name+" celebrated another birthday.","world")}
   if(nextDay%7===0){
-   n.wealth=Math.max(0,n.wealth+(n.job.toLowerCase().includes("student")?0:2));
-   if(n.goal&&n.memories?.length>0&&n.skill<20)n.skill=Math.min(20,n.skill+1);
-   if(n.goalStatus==="active")n.goalProgress=Math.min(100,(n.goalProgress||0)+(n.job.toLowerCase().includes("student")?1:2));
+   n.wealth=Math.max(0,n.wealth+(n.job.toLowerCase().includes("student")?0:n.jobPerformance>=25?2:0));
+   if(n.goal&&n.jobPerformance>=50&&n.skill<20)n.skill=Math.min(20,n.skill+1);
+   if(n.goalStatus==="active")n.goalProgress=Math.min(100,(n.goalProgress||0)+(n.jobPerformance>=25?2:1));
    if(n.goalProgress>=100&&n.goalStatus==="active"){n.goalStatus="completed";log(state,n.name+" completed a long-term personal goal: "+n.goal+".","world")}
   }
   if(nextDay%30===0){
