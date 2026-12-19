@@ -39,3 +39,13 @@
 - Added save schema v3 migration so v1/v2 players keep their character progress and chronicle while their old placeholder world is safely replaced with the new setting.
 - Added regression coverage for Vaeldorn travel, lore metadata, and v2 migration.
 - GitHub Actions validation has been triggered; awaiting results.
+
+
+## 2026-12-19 — Phase 11 social progression slice
+- Added separate familiarity, trust, and respect dimensions alongside the existing relationship bond.
+- Added Talk, Listen, and Encourage interaction paths with same-day diminishing returns.
+- Added relationship stages, shared-moment memory, and influence milestones at meaningful bond thresholds.
+- Added region-specific reputation and organization standing distinct from global reputation and money.
+- Upgraded save schema to v12 with v11 migration preserving existing relationship values.
+- Added regression tests for relationship progression, influence, regional reputation, organization standing, and migration.
+- Current GitHub Actions validation is the acceptance gate; manual mobile and desktop playtesting remains outstanding.
