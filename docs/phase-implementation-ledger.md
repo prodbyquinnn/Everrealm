@@ -54,7 +54,7 @@
 - [x] Local save/load is wired to state changes.
 - [x] Node test cases added for fresh state, study, energy guard, tuition, wage, event lock, and wallet validation.
 - [x] GitHub Actions workflow added to run tests and production build.
-- [ ] Successful GitHub Actions result confirmed.
+- [ ] Successful GitHub Actions result confirmed. First run failed before install/test/build because setup-node npm caching requires a lockfile; workflow cache setting was removed in a follow-up commit. Rerun result is not yet visible.
 - [ ] Browser playtest completed on mobile and desktop.
 - [ ] Release-candidate balancing, accessibility, persistence recovery, and full integration review completed.
 
