@@ -248,15 +248,20 @@ test("daily NPC simulation is reproducible from the saved world seed",()=>{
  assert.deepEqual(a.state.world.chronicle,b.state.world.chronicle);
 });
 
-test("v10 saves migrate deterministic RNG, NPC routines, and combat inventory",()=>{
+test("genuine v10-shaped saves preserve RNG, NPC routines, and legacy sword condition/proficiency",()=>{
  const old=freshGame({seed:98765});
  old.version=10;
- delete old.world.rng;
- for(const npc of old.world.npcs){delete npc.routineSeed;delete npc.goalProgress;delete npc.goalStatus;delete npc.schedule}
+ old.player.combat={swordStyle:"duelist-line",weapon:{id:"practice-sword",condition:62},proficiency:{practiceSword:9}};
+ old.world.rng={seed:246813579,draws:37};
+ const npcBefore=old.world.npcs.map(npc=>({id:npc.id,routineSeed:npc.routineSeed,goalProgress:npc.goalProgress,goalStatus:npc.goalStatus,schedule:{...npc.schedule}}));
  const migrated=migrateSave(old);
  assert.equal(migrated.version,11);
- assert.ok(Number.isInteger(migrated.world.rng.seed)&&migrated.world.rng.seed>0);
- assert.ok(migrated.world.npcs.every(npc=>Number.isInteger(npc.routineSeed)&&npc.schedule&&npc.goalStatus==="active"));
+ assert.deepEqual(migrated.world.rng,{seed:246813579,draws:37});
+ assert.deepEqual(migrated.world.npcs.map(npc=>({id:npc.id,routineSeed:npc.routineSeed,goalProgress:npc.goalProgress,goalStatus:npc.goalStatus,schedule:npc.schedule})),npcBefore);
+ assert.deepEqual(migrated.player.combat.inventory,["practice-sword"]);
+ assert.equal(migrated.player.combat.weapon.condition,62);
+ assert.equal(migrated.player.combat.weaponConditions["practice-sword"],62);
+ assert.equal(migrated.player.combat.proficiency.practiceSword,9);
  assert.equal(validateState(migrated),true);
 });
 
@@ -365,6 +370,41 @@ test("v10 saves migrate combat inventory while preserving equipped weapon condit
  assert.equal(migrated.player.combat.proficiency.practiceSword,9);
  assert.equal(migrated.player.combat.proficiency.spear,0);
  assert.equal(validateState(migrated),true);
+});
+
+test("weapon technique chronicle names the equipped non-sword class",()=>{
+ for(const weapon of weaponCatalog.filter(item=>item.weaponClass!=="sword")){
+  let state=freshGame();
+  state.player.money=500;
+  state=act(state,{type:"weapon-buy",id:weapon.id,energy:0}).state;
+  state=act(state,{type:"weapon-equip",id:weapon.id,energy:0}).state;
+  const result=act(state,{type:"training",track:"swordsmanship",focus:"technique",energy:12});
+  assert.equal(result.ok,true);
+  assert.match(result.state.world.chronicle[0].text,new RegExp(weapon.weaponClass+" technique"));
+  assert.doesNotMatch(result.state.world.chronicle[0].text,/Practiced sword forms/);
+ }
+});
+
+test("repairing a full-condition weapon fails without charging or changing state",()=>{
+ const state=freshGame();
+ const result=act(state,{type:"repair-weapon",energy:0});
+ assert.equal(result.ok,false);
+ assert.match(result.message,/already in good condition/);
+ assert.equal(result.state.player.money,state.player.money);
+ assert.equal(result.state.player.combat.weapon.condition,100);
+ assert.equal(result.state.player.combat.weaponConditions["practice-sword"],100);
+});
+
+test("repair rejects insufficient funds without changing either condition record",()=>{
+ let state=freshGame();
+ state.player.money=0;
+ state.player.combat.weapon.condition=50;
+ state.player.combat.weaponConditions["practice-sword"]=50;
+ const result=act(state,{type:"repair-weapon",energy:0});
+ assert.equal(result.ok,false);
+ assert.equal(result.state.player.combat.weapon.condition,50);
+ assert.equal(result.state.player.combat.weaponConditions["practice-sword"],50);
+ assert.equal(result.state.player.money,0);
 });
 
 test("fresh game has valid v2 character, world, and wallet",()=>{const s=freshGame();assert.equal(s.version,11);assert.equal(s.player.age,16);assert.equal(s.player.money,50);assert.equal(s.player.location,"Vaeldorn");assert.equal(s.world.locations[0].id,"vaeldorn");assert.ok(s.world.npcs.length>=4);assert.equal(validateState(s),true)});
