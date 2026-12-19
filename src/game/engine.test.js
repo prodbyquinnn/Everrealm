@@ -354,6 +354,16 @@ test("relationship labels and organization standing remain distinct from global 
  assert.equal(joined.state.player.reputation,5);assert.equal(joined.state.player.influence,2);
 });
 
+test("v11 migration preserves relationship details for legacy world residents",()=>{
+ const old=freshGame();old.version=11;
+ delete old.player.relationshipDetails;delete old.player.regionalReputation;delete old.player.regionalReputationDay;delete old.player.organizationStanding;
+ const legacyNpc={...old.world.npcs[0],id:"legacy-resident",name:"Legacy Resident",relationship:31};
+ old.world.npcs.push(legacyNpc);
+ const migrated=migrateSave(old);
+ assert.equal(migrated.player.relationshipDetails["legacy-resident"].bond,31);
+ assert.equal(validateState(migrated),true);
+});
+
 test("v11 save migration preserves existing bonds and adds social defaults",()=>{
  const old=freshGame();old.version=11;
  delete old.player.relationshipDetails;delete old.player.regionalReputation;delete old.player.regionalReputationDay;delete old.player.organizationStanding;
