@@ -149,6 +149,7 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 ## Phase 8 slice — sword styles, equipment, and sparring
 - [x] Add three named compatible-expansion sword styles with distinct practice bonuses.
 - [x] Track practice-sword condition and proficiency independently from swordsmanship skill.
+- [x] Add condition-based repair costs so equipment wear has a recovery path.
 - [x] Add controlled sparring opponents with transparent difficulty, skill-based outcomes, equipment wear, and non-graphic consequences.
 - [x] Add Combat & Magic UI for style practice, equipment condition, proficiency, and sparring.
 - [x] Upgrade save schema to v5 and migrate v1–v4 saves without losing existing progress.
