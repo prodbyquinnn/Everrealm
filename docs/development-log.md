@@ -94,3 +94,12 @@
 - Verified the exact candidate head `33328e72a8f9663c444479821c251bc92e6d58c3` using GitHub Actions run `50471989294`: **113/113 tests passed, 0 failures; Vite production build passed**.
 - Opened temporary verification PR #13 to trigger pull-request CI against the exact candidate head, then closed it after successful validation. Authoritative PR #12 remains open draft and unmerged.
 - Main and deployment remain unchanged. Manual browser playtesting remains outstanding.
+
+
+## 2026-12-19 — Productive business staffing and v16 migration hardening
+
+- Added measurable worker service productivity to the business operating model. Staff increase service capacity, allowing the business to fulfill demand beyond the owner's solo capacity.
+- Added daily records for demand, service capacity, fulfilled sales, unserved demand, worker productivity, operating costs, and cash flow; surfaced staffing output in the Business UI.
+- Audited legacy business worker migration and found that new productivity validation would reject pre-existing v15 saves. Upgraded the save schema to v16, added v15 migration support, normalized old worker records, and reconciled daily payroll from the migrated worker list.
+- Added regression coverage for v15-to-v16 business worker migration and payroll consistency.
+- Fresh CI for the combined v16 candidate is pending. Main and deployment remain unchanged.
