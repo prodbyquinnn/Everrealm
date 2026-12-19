@@ -1,6 +1,8 @@
 # Everrealm — Master Blueprint
 
 ## Product vision
+Everrealm is the playable life-simulation layer for **The Sovereign of Shadows**. The manhwa and its approved story bible are the source of truth for geography, history, characters, institutions, magic, economics, and timeline. Generic placeholder fantasy lore is not canon.
+
 Everrealm is a persistent fantasy life-simulation RPG: a world that keeps moving, where the player can build many different kinds of lives and where choices create lasting consequences. It should feel like a believable world rather than a menu-driven collection of disconnected mini-systems.
 
 ## Creative authority and working roles
@@ -28,6 +30,14 @@ Everrealm is a persistent fantasy life-simulation RPG: a world that keeps moving
 16. Aim for a coherent playable release candidate by Phase 15, not a decorative scaffold.
 17. No feature is considered complete just because its UI exists; it needs functional behavior and useful feedback.
 18. Prioritize stability, accessibility, performance, readable UX, and long-term maintainability.
+
+## Canon-first worldbuilding
+- Build inside The Sovereign of Shadows, not an unrelated fantasy setting.
+- Preserve the 12-kingdom world, named canon kingdoms, Shadow Dominion, character identities, magic ranks, currency rules, legal adulthood, lifespan, and established engineering constraints.
+- Separate canon events from player-created alternate history.
+- Never invent missing kingdom names, maps, academy facts, or chapter events. Keep unknowns in an approval queue for the Creative Director.
+- Canon characters retain their established motivations, relationships, and continuity; simulation cannot silently rewrite major canon facts.
+- Structured anchors are maintained in `src/game/canon.js`; see `docs/manhwa-canon.md`.
 
 ## Game pillars
 ### Living world
@@ -102,6 +112,7 @@ Personal, local, and world-scale events should offer meaningful choices, consequ
 - Short report: completed, verified, remaining
 
 ## Current project status
+- Canon-first foundation added for The Sovereign of Shadows. Existing Asterfall-era catalogs are legacy prototype content and are explicitly non-canon until migrated or approved.
 - Existing GitHub React/Vite scaffold is an initial placeholder and will be reshaped into this fresh design.
 - The dashboard sample data and placeholder sections are not established game canon.
 - No production build has yet been verified in this chat session.
