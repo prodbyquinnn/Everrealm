@@ -16,6 +16,18 @@ export const totalSkill = state => Object.values(state.player.skills).reduce((su
 export const getCourse = id => courses.find(item=>item.id===id);
 export const getJob = id => jobs.find(item=>item.id===id);
 
+const eventLocations = {
+ "lost-purse":["bellmarket"], "study-circle":["highward"], "market-festival":["bellmarket"],
+ "strange-glimmer":["kizuana-road","gloamwood"], "guild-request":["stonewake","bellmarket"],
+ "garden-volunteer":["westmere"], "academy-debate":["highward"], "neighbor-repair":["copperrow"],
+ "courtyard-conversation":["vaeldorn"]
+};
+export function getEventsForLocation(locationName) {
+ const location=locations.find(item=>item.name===locationName);
+ if(!location)return [];
+ return events.filter(event=>!eventLocations[event.id]||eventLocations[event.id].includes(location.id));
+}
+
 export function freshGame(character={}) {
  return {
   version:SAVE_VERSION,
@@ -80,7 +92,7 @@ export function act(state,action){
  case "travel":{const l=s.world.locations.find(item=>item.id===action.id);if(!l)return fail(state,"Location not found.");if(!l.unlocked){if(p.money<l.cost)return fail(state,"Not enough money to unlock this journey.");p.money-=l.cost;l.unlocked=true}p.location=l.name;p.energy=clamp(p.energy-12);p.reputation=clamp(p.reputation+1);log(s,`Traveled to ${l.name} in the ${l.region}.`,"discovery");break}
  case "buy":{const item=action.item,price=s.world.market[item];if(!price)return fail(state,"Item unavailable.");if(p.money<price)return fail(state,"Not enough coins.");p.money-=price;if(item==="food"){p.health=clamp(p.health+8);p.mood=clamp(p.mood+4)}if(item==="books")p.focus=clamp(p.focus+8);if(item==="herbs")p.health=clamp(p.health+12);if(item==="materials")skillUp(p,"craft");log(s,`Purchased ${item} for ${price} coins.`,"economy");break}
  case "event":{const ev=events.find(item=>item.id===s.world.pendingEvent),choice=ev?.choices.find(item=>item.label===action.choice);if(!choice)return fail(state,"Event choice not found.");for(const [key,value]of Object.entries(choice.effect)){if(key==="money")p.money=Math.max(0,p.money+value);else if(p.skills[key]!==undefined)skillUp(p,key,value);else if(p[key]!==undefined)p[key]=clamp(p[key]+value);else if(key==="relationship"){const n=s.world.npcs[0];n.relationship=clamp(n.relationship+value);p.relationships[n.id]=n.relationship}}log(s,choice.result,"event");s.world.pendingEvent=null;s.world.stats.events++;break}
- case "event-roll":if(s.world.pendingEvent)return fail(state,"Resolve your current event first.");s.world.pendingEvent=events[Math.floor(Math.random()*events.length)].id;log(s,"A new opportunity or challenge appeared.","event");break;
+ case "event-roll":{if(s.world.pendingEvent)return fail(state,"Resolve your current event first.");const pool=getEventsForLocation(p.location);if(!pool.length)return fail(state,"There are no local events available here yet.");s.world.pendingEvent=pool[Math.floor(Math.random()*pool.length)].id;log(s,"A new opportunity or challenge appeared nearby.","event");break}
  case "join":{const o=s.world.organizations.find(item=>item.id===action.id);if(!o)return fail(state,"Organization not found.");if(p.relationships[o.id])return fail(state,"Already a member.");p.relationships[o.id]=1;o.members++;p.influence=clamp(p.influence+2);log(s,`Joined ${o.name}. New opportunities may open.`,"social");break}
  case "business":if(p.business)return fail(state,"You already own a small business.");if(p.money<35)return fail(state,"Starting a business costs 35 coins.");p.money-=35;p.business={name:"Traveling Goods",capital:35,profit:0,level:1,daysOpen:0};log(s,"Started a small traveling-goods business.","economy");break;
  case "property":if(p.properties.includes(action.id))return fail(state,"Already owned.");if(p.money<action.cost)return fail(state,"Not enough coins.");p.money-=action.cost;p.properties.push(action.id);p.mood=clamp(p.mood+4);log(s,`Purchased ${action.name}. Your home life gained a little comfort.`,"economy");break;
@@ -94,10 +106,10 @@ function dailyUpdate(state){
  p.energy=clamp(p.energy+14);p.health=clamp(p.health+2);p.mood=clamp(p.mood-1);p.needs.rest=clamp(p.needs.rest+5);
  if(p.job){p.money+=p.job.salary;p.experience++;p.jobPerformance++;if(p.jobPerformance>=30){p.jobPerformance=0;p.reputation=clamp(p.reputation+2);log(state,`A monthly review at ${p.job.employer} improved your reputation.`,"career")}}
  if(p.business){p.business.daysOpen++;const daily=Math.max(1,p.business.level);p.business.profit+=daily;p.money+=daily;if(p.business.daysOpen%30===0){p.business.capital+=p.business.profit;p.business.profit=0;log(state,`Your traveling-goods business closed its monthly books. Capital is now ${p.business.capital} coins.`,"economy")}}
- for(const n of w.npcs){n.ageDays=(n.ageDays||0)+1;if(n.ageDays>=360){n.age++;n.ageDays=0;log(state,`${n.name} celebrated another birthday.`,"world")}if((w.stats.days+1)%7===0){n.wealth=Math.max(0,n.wealth+(n.job.includes("student")?0:2));if(n.goal&&n.memories?.length>0)n.skill=Math.min(20,n.skill+1)}if((w.stats.days+1)%30===0){const places=["Asterfall","Greenhollow","Dawnport"];n.location=places[(Math.floor((w.stats.days+1)/30)+n.skill)%places.length]}}
+ for(const n of w.npcs){n.ageDays=(n.ageDays||0)+1;if(n.ageDays>=360){n.age++;n.ageDays=0;log(state,`${n.name} celebrated another birthday.`,"world")}if((w.stats.days+1)%7===0){n.wealth=Math.max(0,n.wealth+(n.job.includes("student")?0:2));if(n.goal&&n.memories?.length>0)n.skill=Math.min(20,n.skill+1)}if((w.stats.days+1)%30===0){const regionalPlaces=locations.map(place=>place.name);n.location=regionalPlaces[(Math.floor((w.stats.days+1)/30)+n.skill)%regionalPlaces.length]}}
  w.stats.days++;
  p.day++;if(p.day>30){p.day=1;p.month++;if(p.month>3){p.month=1;p.season=(p.season+1)%4;if(p.season===0){p.age++;p.year++;w.stats.years++;log(state,`A new year begins. You are now ${p.age}.`,"milestone")}}}
- if(!w.pendingEvent&&Math.random()<.08){const ev=events[Math.floor(Math.random()*events.length)];w.pendingEvent=ev.id;log(state,`A world event is unfolding: ${ev.title}.`,"event")}
+ if(!w.pendingEvent&&Math.random()<.08){const pool=getEventsForLocation(p.location);if(pool.length){const ev=pool[Math.floor(Math.random()*pool.length)];w.pendingEvent=ev.id;log(state,`A local event is unfolding: ${ev.title}.`,"event")}}
 }
 export function advanceTime(state,days=1){if(!Number.isInteger(days)||days<1||days>360)return fail(state,"Advance between 1 and 360 days at a time.");if(state.world.pendingEvent)return fail(state,"Resolve the active event before advancing time.");const s=clone(state);for(let day=0;day<days;day++){dailyUpdate(s);}log(s,`Time advanced by ${days} day(s).`,"time");validateState(s);return {state:s,ok:true,message:`Advanced ${days} day(s).`}}
 export function saveGame(state){try{validateState(state);const payload=JSON.stringify(state);localStorage.setItem(SAVE_KEY,payload);localStorage.setItem(SAVE_KEY+"-backup",payload);return true}catch{return false}}
