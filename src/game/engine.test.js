@@ -886,3 +886,14 @@ test("save validation requires catalog salary for an owned job",()=>{
  state.player.job.salary+=1;
  assert.throws(()=>validateState(state),/employment record/);
 });
+
+
+test("supplier contracts cannot charge a fee when no discount is possible",()=>{
+ const business=createBusiness();
+ business.unitCost=1;
+ const result=signSupplierContract(business);
+ assert.equal(result.ok,false);
+ assert.equal(result.business.cash,business.cash);
+ assert.equal(result.business.supplierContract,null);
+ assert.match(result.message,/minimum|discount/i);
+});
