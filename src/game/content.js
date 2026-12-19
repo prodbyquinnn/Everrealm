@@ -1,3 +1,10 @@
+export const trainingInstructors = [
+  {id:"sera-lume",name:"Sera Lume",title:"Mana-control instructor",track:"magic",focus:"control",location:"Vaeldorn",fee:4,quality:2,style:"Patient demonstrations and precise repetition",loreStatus:"compatible-expansion"},
+  {id:"ilyan-voss",name:"Ilyan Voss",title:"Sword-form instructor",track:"swordsmanship",focus:"technique",location:"Vaeldorn",fee:5,quality:2,style:"Measured forms, guard transitions, and correction",loreStatus:"compatible-expansion"},
+  {id:"tavian-orrel",name:"Tavian Orrel",title:"Mana-theory lecturer",track:"magic",focus:"theory",location:"Highward Terrace",fee:7,quality:3,style:"Structured lessons and applied mana principles",loreStatus:"compatible-expansion"},
+  {id:"mara-thorne",name:"Mara Thorne",title:"Footwork coach",track:"swordsmanship",focus:"footwork",location:"Highward Terrace",fee:6,quality:3,style:"Distance, balance, and movement drills",loreStatus:"compatible-expansion"}
+];
+
 export const seasons = ["Spring", "Summer", "Autumn", "Winter"];
 export const locations = [
   {
