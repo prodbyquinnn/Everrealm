@@ -38,6 +38,6 @@ Every phase must deliver a tangible artifact, check/test, honest report, and upd
 - No phase is complete without a documented check/test result.
 
 ## Current status
-- Phase 1: product blueprint and development standards committed to GitHub; React/Vite starter already exists.
-- Production build has not yet been run in this session.
-- Phase 2 is next: establish a usable core loop and application shell for the fresh game.
+- Phase 1–14: first connected prototype implementation is committed. See `docs/phase-implementation-ledger.md` for exact deliverables and boundaries.
+- Phase 15: integration, local browser persistence, regression tests, and GitHub Actions validation are committed; release certification remains incomplete until CI and browser playtests pass.
+- Systems are functional pre-alpha prototypes, not fully balanced/deep simulation implementations. The ledger documents remaining limitations honestly.
