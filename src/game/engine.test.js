@@ -285,10 +285,10 @@ test("invalid random stream state is rejected by save validation",()=>{
 test("NPC personal goals progress weekly and complete with a chronicle entry",()=>{
  const s=freshGame({seed:13579});
  const npc=s.world.npcs.find(item=>item.id==="mira-thorne");
- npc.goalProgress=98;
+ npc.goalProgress=99;
  const first=advanceTime(s,6);
  assert.equal(first.ok,true);
- assert.equal(first.state.world.npcs.find(item=>item.id===npc.id).goalProgress,98);
+ assert.equal(first.state.world.npcs.find(item=>item.id===npc.id).goalProgress,99);
  const second=advanceTime(first.state,1);
  const completed=second.state.world.npcs.find(item=>item.id===npc.id);
  assert.equal(completed.goalStatus,"completed");
