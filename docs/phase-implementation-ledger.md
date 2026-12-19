@@ -175,3 +175,11 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 - [x] Vite production build passed (1.33 seconds in the workflow log).
 - [x] GitHub Pages build and deployment workflow completed successfully for the same commit.
 - [ ] Mobile and desktop browser playtests remain outstanding.
+
+
+## Latest verification — 2026-12-19, equipment repair included
+- [x] Latest main commit `ca2c05383a48770eb74c2e55b08a91f64bd5b05a` passed GitHub Actions validation.
+- [x] All 41 Node regression tests passed, including repair pricing, full-condition rejection, and insufficient-funds protection.
+- [x] Vite production build passed.
+- [x] GitHub Pages deployment completed successfully for the same commit.
+- [ ] Manual mobile and desktop browser playtests remain outstanding.
