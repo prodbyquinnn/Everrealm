@@ -7,7 +7,7 @@
 - `App.jsx`: responsive player UI and action dispatch. UI renders state and requests transitions; the engine owns core rules.
 
 ## State and progression
-- Save schema v16. Legacy v1-v15 saves are migrated into the current player/world structure, including a default morning clock value, practice-progression fields, preserved business ledgers, seeded world randomness, individualized NPC routines, and weapon-class inventory.
+- Save schema v17. Legacy v1-v16 saves are migrated into the current player/world structure, including a default morning clock value, practice-progression fields, preserved business ledgers, seeded world randomness, individualized NPC routines, and weapon-class inventory.
 - Calendar: 30 days/month, 3 months/season, 4 seasons/year, 360 days/year.
 - Player and NPC ages advance at year rollover. NPC wealth/skills and locations update on weekly/monthly intervals.
 - Courses charge tuition on enrollment and require three dedicated study sessions before credentials and course skill awards.
@@ -35,3 +35,10 @@
 
 ## Known limits
 Single-player pre-alpha; no server-authoritative state, multiplayer, cloud accounts, advanced NPC AI, full business operations, property maintenance, education timetable, job promotion ladder, broad event chains, or finished economy balancing. Keep these limitations visible in the implementation ledger.
+
+
+## Magic resource foundation
+- Mana capacity scales with magic skill. Mana recovers through rest, daily recovery, and sleep.
+- Light-effect duration and protective ward charges are persisted in save state.
+- Save schema v17 migrates v16 saves with safe mana/effect defaults.
+- Practical spell-casting actions that consume mana, apply effects, and expose active effects in the UI remain incomplete.
