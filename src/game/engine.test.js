@@ -47,7 +47,7 @@ test("sleep advances one simulated day and restores energy",()=>{
  assert.equal(validateState(r.state),true);
 });
 
-test("v6 saves migrate to v8 with a safe morning clock and practice fields",()=>{
+test("v6 saves migrate to v9 with a safe morning clock and practice fields",()=>{
  const old=freshGame();
  old.version=6;
  delete old.player.timeOfDay;
@@ -212,6 +212,16 @@ test("v8 save migration preserves the full business ledger and mastery progress"
  assert.equal(validateState(migrated),true);
 });
 
+
+test("business operating losses create debt without invalidating negative profit",()=>{
+ const business={...createBusiness(),cash:0,baseDemand:0,fixedCosts:3};
+ const result=operateBusinessDay(business,0);
+ assert.equal(result.cash,0);
+ assert.equal(result.debt,3);
+ assert.equal(result.profitTotal,-3);
+ assert.equal(result.lastDay.profit,-3);
+});
+
 test("fresh game has valid v2 character, world, and wallet",()=>{const s=freshGame();assert.equal(s.version,9);assert.equal(s.player.age,16);assert.equal(s.player.money,50);assert.equal(s.player.location,"Vaeldorn");assert.equal(s.world.locations[0].id,"vaeldorn");assert.ok(s.world.npcs.length>=4);assert.equal(validateState(s),true)});
 test("actions improve skills and create chronicle entries",()=>{const s=freshGame();const r=act(s,{type:"study"});assert.equal(r.ok,true);assert.equal(r.state.player.skills.knowledge,2);assert.ok(r.state.world.chronicle.length);assert.equal(validateState(r.state),true)});
 test("energy guard blocks actions without mutating original state",()=>{const s=freshGame();s.player.energy=0;const r=act(s,{type:"study"});assert.equal(r.ok,false);assert.equal(r.state,s);assert.equal(s.player.skills.knowledge,1)});
@@ -316,4 +326,4 @@ test("business payroll is a real daily expense and hiring is capped",()=>{let s=
 test("personal savings deposits and withdrawals preserve total wallet plus savings",()=>{let s=freshGame();let r=act(s,{type:"deposit",amount:20,energy:0});assert.equal(r.ok,true);assert.equal(r.state.player.money+r.state.player.finance.savings,50);r=act(r.state,{type:"withdraw",amount:5,energy:0});assert.equal(r.ok,true);assert.equal(r.state.player.money,35);assert.equal(r.state.player.finance.savings,15)});
 test("daily NPC simulation maintains activity and dated memory records",()=>{const s=freshGame();const r=advanceTime(s,1);assert.equal(r.ok,true);assert.ok(r.state.world.npcs.every(n=>typeof n.activity==="string"));assert.ok(r.state.world.npcs.every(n=>Array.isArray(n.memories)))});
 
-test("new character reset removes every supported legacy save key including v5",()=>{const original=globalThis.localStorage;const removed=[];globalThis.localStorage={removeItem:key=>removed.push(key)};try{resetGame();for(const key of ["everrealm-save-v7","everrealm-save-v7-backup","everrealm-save-v6","everrealm-save-v6-backup","everrealm-save-v5","everrealm-save-v4","everrealm-save-v3","everrealm-save-v2","everrealm-save-v1"])assert.ok(removed.includes(key),key+" should be cleared")}finally{if(original===undefined)delete globalThis.localStorage;else globalThis.localStorage=original}});
+test("new character reset removes every supported legacy save key including v8",()=>{const original=globalThis.localStorage;const removed=[];globalThis.localStorage={removeItem:key=>removed.push(key)};try{resetGame();for(const key of ["everrealm-save-v8","everrealm-save-v8-backup","everrealm-save-v7","everrealm-save-v7-backup","everrealm-save-v6","everrealm-save-v6-backup","everrealm-save-v5","everrealm-save-v4","everrealm-save-v3","everrealm-save-v2","everrealm-save-v1"])assert.ok(removed.includes(key),key+" should be cleared")}finally{if(original===undefined)delete globalThis.localStorage;else globalThis.localStorage=original}});
