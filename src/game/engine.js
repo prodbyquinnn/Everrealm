@@ -1,4 +1,4 @@
-import { seasons, locations, courses, jobs, spells, npcSeed, events, organizations, trainingInstructors, swordStyles, sparringOpponents, weaponCatalog } from "./content.js";
+import { seasons, locations, courses, jobs, spells, npcSeed, events, organizations, trainingInstructors, swordStyles, sparringOpponents, weaponCatalog, npcHouseholds } from "./content.js";
 import { canon } from "./canon.js";
 import { BUSINESS_STARTUP_COST, createBusiness, validateBusiness, operateBusinessDay, restockBusiness, investBusiness, changeBusinessPrice, drawBusiness, repayBusinessDebt, hireBusinessWorker, dismissBusinessWorker, signSupplierContract, takeBusinessLoan, propertyUpkeepCost, formatCurrency } from "./economy.js";
 
@@ -60,6 +60,14 @@ export function calculateWeaponSparContribution(weapon) {
 }
 
 /** Weapon mastery is separate from general swordsmanship and uses diminishing returns. */
+export function getNpcHousehold(npcId,npcs){
+ const npc=npcs?.find(item=>item.id===npcId);
+ if(!npc?.householdId)return null;
+ const household=npcHouseholds.find(item=>item.id===npc.householdId);
+ if(!household)return null;
+ return {...household,members:npcs.filter(item=>item.householdId===household.id).map(item=>item.name)};
+}
+
 export function getMagicDisciplineProgress(player){
  const known=new Set(player?.spellbook||[]);
  return [...new Set(spells.map(spell=>spell.discipline))].map(discipline=>{
@@ -369,4 +377,4 @@ export function migrateSave(old){if(!old||![1,2,3,4,5,6,7,8,9,10].includes(old.v
 export function exportSave(state){return JSON.stringify(state,null,2)}
 export function importSave(json){const parsed=JSON.parse(json);const migrated=parsed.version<SAVE_VERSION?migrateSave(parsed):parsed;validateState(migrated);return migrated}
 export function resetGame(){localStorage.removeItem(SAVE_KEY);localStorage.removeItem(SAVE_KEY+"-backup");localStorage.removeItem("everrealm-save-v10");localStorage.removeItem("everrealm-save-v10-backup");localStorage.removeItem("everrealm-save-v9");localStorage.removeItem("everrealm-save-v9-backup");localStorage.removeItem("everrealm-save-v8");localStorage.removeItem("everrealm-save-v8-backup");localStorage.removeItem("everrealm-save-v7");localStorage.removeItem("everrealm-save-v7-backup");localStorage.removeItem("everrealm-save-v6");localStorage.removeItem("everrealm-save-v6-backup");localStorage.removeItem("everrealm-save-v5");localStorage.removeItem("everrealm-save-v4");localStorage.removeItem("everrealm-save-v3");localStorage.removeItem("everrealm-save-v2");localStorage.removeItem(LEGACY_SAVE_KEY);return freshGame()}
-export {courses,jobs,spells,locations,events,trainingInstructors,swordStyles,sparringOpponents,weaponCatalog};
+export {courses,jobs,spells,locations,events,trainingInstructors,swordStyles,sparringOpponents,weaponCatalog,npcHouseholds};
