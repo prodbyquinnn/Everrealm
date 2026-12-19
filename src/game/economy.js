@@ -23,7 +23,7 @@ export const createBusiness = (ownerName="Traveling Goods") => ({
  daysOpen:0,cash:20,inventory:{goods:7},price:4,referencePrice:4,unitCost:2,baseDemand:4,
  fixedCosts:1,dailyWages:0,employees:[],debt:0,revenueTotal:0,costTotal:0,
  inventoryPurchasesTotal:0,ownerDrawTotal:0,debtRepaidTotal:0,
- supplierContract:null,loanPrincipalTotal:0,loanInterestTotal:0,loansTaken:0,
+ supplierContract:null,loanPrincipalTotal:0,loanInterestTotal:0,loansTaken:0,taxesPaidTotal:0,
  profitTotal:0,unitsSold:0,lastDay:{revenue:0,costs:0,profit:0,unitsSold:0,demand:0,cogs:0,operatingCosts:0,cashFlow:0,marketFactor:1,marketPhase:"Steady"}
 });
 
@@ -34,7 +34,7 @@ export function validateBusiness(b){
  !Number.isFinite(b.unitCost)||b.unitCost<1||!Number.isFinite(b.referencePrice)||b.referencePrice<1||
  !Number.isFinite(b.baseDemand)||b.baseDemand<0||!Number.isFinite(b.fixedCosts)||b.fixedCosts<0||
  !Number.isFinite(b.dailyWages)||b.dailyWages<0||
- ![b.revenueTotal,b.costTotal,b.inventoryPurchasesTotal,b.ownerDrawTotal,b.debtRepaidTotal,b.unitsSold,b.loanPrincipalTotal??0,b.loanInterestTotal??0,b.loansTaken??0].every(value=>Number.isFinite(value)&&value>=0)||!Number.isFinite(b.profitTotal)||
+ ![b.revenueTotal,b.costTotal,b.inventoryPurchasesTotal,b.ownerDrawTotal,b.debtRepaidTotal,b.unitsSold,b.loanPrincipalTotal??0,b.loanInterestTotal??0,b.loansTaken??0,b.taxesPaidTotal??0].every(value=>Number.isFinite(value)&&value>=0)||!Number.isFinite(b.profitTotal)||
  (b.supplierContract!==undefined&&b.supplierContract!==null&&(!Number.isFinite(b.supplierContract.unitCost)||b.supplierContract.unitCost<1||!Number.isInteger(b.supplierContract.remainingUnits)||b.supplierContract.remainingUnits<0||!Number.isInteger(b.supplierContract.daysRemaining)||b.supplierContract.daysRemaining<1))||
  !b.lastDay||![b.lastDay.revenue,b.lastDay.costs,b.lastDay.profit,b.lastDay.unitsSold,b.lastDay.demand,b.lastDay.cogs,b.lastDay.operatingCosts,b.lastDay.cashFlow].every(Number.isFinite))
   throw new Error("Invalid business ledger");
@@ -60,13 +60,16 @@ export function operateBusinessDay(b,reputation=0,worldDay=b.daysOpen+1){
  const demand=Math.max(0,Math.floor(next.baseDemand*priceFactor*reputationFactor*market.factor));
  const sold=Math.min(next.inventory.goods,demand);
  const revenue=sold*next.price,cogs=sold*next.unitCost;
- const operating=next.fixedCosts+next.dailyWages,costs=cogs+operating,cashFlow=revenue-operating;
+ const operating=next.fixedCosts+next.dailyWages,operatingCosts=cogs+operating;
+ const operatingProfit=revenue-operatingCosts,tax=Math.floor(Math.max(0,operatingProfit)*0.05);
+ const costs=operatingCosts+tax,cashFlow=revenue-operating-tax;
  next.inventory.goods-=sold;
- const net=revenue-costs;
+ const net=operatingProfit-tax;
  if(next.cash+cashFlow<0){next.debt+=Math.abs(next.cash+cashFlow);next.cash=0}else next.cash+=cashFlow;
  next.daysOpen++;
  next.revenueTotal+=revenue;next.costTotal+=costs;next.profitTotal+=net;next.unitsSold+=sold;
- next.lastDay={revenue,costs,profit:net,unitsSold:sold,demand,cogs,operatingCosts:operating,cashFlow,marketFactor:market.factor,marketPhase:market.phase};
+ next.taxesPaidTotal=(next.taxesPaidTotal||0)+tax;
+ next.lastDay={revenue,costs,profit:net,unitsSold:sold,demand,cogs,operatingCosts,tax,cashFlow,marketFactor:market.factor,marketPhase:market.phase};
  if(next.supplierContract){next.supplierContract.daysRemaining--;if(next.supplierContract.daysRemaining<=0)next.supplierContract=null}
  validateBusiness(next);
  return next;
