@@ -352,3 +352,21 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 - [ ] Tune route costs and exploration pacing through mobile/desktop playtesting.
 
 **Scope note:** This is a Vaeldorn-only map and discovery slice. The route graph and landmarks are compatible Everrealm expansions, not new manhwa canon kingdoms or institutions. It does not yet implement continent-scale navigation, travel hazards, or a full exploration encounter system.
+
+
+## Release integrity — P0 candidate gate (2026-12-19)
+
+- [x] Consolidate the stacked Phase 8–12 work into one reviewable candidate targeting `main`.
+- [x] Apply explicit NPC targets to event relationship effects.
+- [x] Reject unaffordable negative-money event choices before applying any rewards.
+- [x] Record resolved one-time events and prevent repeat farming.
+- [x] Limit event searching to one attempt per in-game day.
+- [x] Require a targeted NPC to be present for a social interaction.
+- [x] Disable course controls after the credential is earned and property purchase controls after ownership.
+- [x] Upgrade save schema to v14 and migrate supported v1–v13 saves.
+- [x] Rotate the previous valid v14 save into the backup slot before writing the next save.
+- [x] Add regression tests for P0 event integrity, social location, backup rotation, and v13-to-v14 migration.
+- [x] Pass latest-head CI: 109/109 tests, 0 failures, and Vite production build successful.
+- [ ] Complete manual mobile and desktop playtesting before release approval.
+
+**Scope note:** P0 integrity fixes are implemented and automated checks pass on the draft release candidate. This is not a merge or deployment approval. Main remains unchanged. Shift-based employment, useful worker output, practical spell casting that consumes mana, and a more flexible business-price control remain separate design/implementation work; they are not silently treated as fixed by this P0 pass.
