@@ -72,3 +72,12 @@
 2. Add timeline-aware canon event records and canon-safe NPC simulation.
 3. Deepen simulation systems: NPC routines and social memories, career progression, course calendars, business operations, property upkeep, economy balance, and optional cloud persistence.
 Use CI results and playtest feedback to fix defects first, then deepen simulation systems: NPC routines and social memories, career progression, course calendars, business operations, property upkeep, economy balance, richer event chains, and optional cloud persistence.
+
+## Vaeldorn playable region implementation
+- [x] Replace generic Asterfall map and starter content with a Vaeldorn regional setting.
+- [x] Add seven original local districts/settlements, each labeled as compatible expansion.
+- [x] Add supporting NPCs, study institutions, organizations, employers, courses, and local events.
+- [x] Start new characters in Vaeldorn and update all major UI labels.
+- [x] Upgrade saves to schema v3, preserving player progression and chronicle while migrating legacy placeholder worlds.
+- [x] Add regression tests for new-world setup, travel, lore labels, and v2 migration.
+- [ ] Add location-specific activity effects, schedules, and regional event pools.
