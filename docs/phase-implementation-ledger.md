@@ -5,7 +5,7 @@
 **Current integration candidate:** `release/p0-integrity-candidate`, containing the cumulative work from draft PRs #7–#11, P0 integrity corrections, and the completed P1 vertical slices below.  
 **Deployed source:** `main` remains unchanged at save schema v10 until the candidate is reviewed and explicitly merged.  
 **Release state:** pre-alpha integration candidate; not release-certified.  
-**Latest code verification:** GitHub Actions run `50472712044` on candidate code commit `c87f1423171542df13acc070cdddbc65d395bde0` passed **129/129 tests**, 0 failures, and the Vite production build. Documentation-only commits followed; re-run full CI on the final documentation head before any merge. Historical test counts below describe earlier snapshots.
+**Latest candidate verification:** GitHub Actions run `50473070702` on final candidate head `dfc425e949309b5a22d1f2a1f4a01f56be7bb42f` passed **129/129 tests**, 0 failures, and the Vite production build, including cloud backup/restore and authenticated account-deletion code. Historical test counts below describe earlier snapshots.
 
 ## P0 integrity work in progress
 - [x] Create a single integration candidate from the cumulative PR #7–#11 stack without changing main.
@@ -403,7 +403,7 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 
 - [x] GitHub Actions run `50472712044` passed **129/129 tests**, 0 failures, and Vite production build on code commit `c87f1423171542df13acc070cdddbc65d395bde0`.
 - [x] Guest-first account client, Supabase schema, five-version backup/restore, account-deletion function, optional SFX, and all four other P1 system slices are present in the candidate.
-- [ ] Re-run CI against the final documentation-updated candidate head, including the new backup and account-deletion code.
+- [x] Re-run CI against the final documentation-updated candidate head, including the new backup and account-deletion code: Actions run `50473070702`, 129/129 tests and production build passed.
 - [ ] Complete manual iPhone/mobile and desktop browser playtests, including real Supabase provider setup and two-device cloud-save conflict testing.
 - [ ] Run DeepSeek's independent full-project review only after the above milestones are complete; then triage and fix valid findings.
 - [ ] Keep PR #12 draft and unmerged until Quinn explicitly approves merge/deployment.
