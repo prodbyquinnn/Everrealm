@@ -128,3 +128,15 @@ Track years, seasons, months, and days. Record personal, family, business, regio
 - Existing GitHub React/Vite scaffold is an initial placeholder and will be reshaped into this fresh design.
 - The dashboard sample data and placeholder sections are not established game canon.
 - No production build has yet been verified in this chat session.
+
+ 
+## Integrity, anti-cheat, and redeem-code architecture
+- Anti-cheat is a cross-cutting requirement and a Phase 15 release gate, with early design work before valuable multiplayer, account economy, trading, or public code redemption.
+- The current GitHub Pages/localStorage prototype is not cheat-resistant. Client-side validation protects against accidental invalid state, not a determined player editing local data.
+- Before online progression, move authoritative balances, ages, skills, item ownership, timers, code redemption, and rewards to a trusted backend. The client submits intents; the server validates prerequisites, rate limits, applies transactions atomically, and returns authoritative state.
+- Never ship admin secrets, creator-code signing keys, private reward tables, or privileged endpoints in the browser bundle.
+- Add audit events, idempotency keys, replay protection, per-account redemption history, expiration windows, global and per-code caps, and rate limits. Treat client clocks and client-provided reward amounts as untrusted.
+- Ordinary boost codes support timed effects such as 2x sword mastery or 2x magic mastery for a defined real-time duration. Store server-issued start/end timestamps and calculate boosts server-side; define stacking, pause/offline behavior, and expiry clearly.
+- Creator/admin codes use a separate privileged reward class for exceptional grants such as age progression or large gold awards. They require stronger authorization, tighter distribution controls, redemption caps, immutable audit records, and explicit policy on whether rewards affect leaderboard or competitive eligibility.
+- Do not create or publish real codes until the backend redemption service and anti-abuse controls are implemented and tested. The current static site cannot securely enforce one-time/global limits or real-time boosts.
+- Notion Master Archive and World Bible are the canon source. Before each lore-heavy implementation slice, fetch relevant Notion pages and reconcile approved facts, pending drafts, and open decisions against `docs/manhwa-canon.md`.
