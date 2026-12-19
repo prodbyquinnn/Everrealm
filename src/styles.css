@@ -11,3 +11,20 @@
 
 .save-tools{display:flex;align-items:center;gap:12px}.import-button{display:inline-flex;align-items:center;cursor:pointer;color:#9c8bb7;font-size:9px}.import-button input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}.import-button:focus-within{outline:2px solid #c8a66a;outline-offset:4px}.save-tools button{white-space:nowrap}
 @media(max-width:650px){.save-tools{flex-wrap:wrap;justify-content:flex-end;gap:8px}.save-tools button,.import-button{font-size:8px}}
+
+/* Accessibility and readable type pass */
+:where(button,a,input,select,[tabindex]):focus-visible{outline:2px solid #e0c58d;outline-offset:3px}
+button:disabled{cursor:not-allowed;opacity:.55}
+.action-card p,.panel-copy,.chronicle-entry p{font-size:12px;line-height:1.65}
+.action-card h4{font-size:16px}
+.action-card button,.listing button,.button-list button{font-size:11px}
+.skill-row{font-size:12px}
+.listing strong{font-size:12px}
+.listing small{font-size:10px;line-height:1.55}
+.listing>b{font-size:10px}
+.panel-title h3{font-size:20px}
+.panel-title small,.chronicle-entry small,.card-meta{font-size:9px}
+.muted{font-size:13px;line-height:1.6}
+.nav-item{font-size:12px}
+@media(max-width:650px){.action-card p,.panel-copy,.chronicle-entry p{font-size:12px}.listing small{font-size:10px}.nav-item{font-size:11px}.skill-row{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
