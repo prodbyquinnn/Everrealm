@@ -1,9 +1,9 @@
 import { seasons, locations, courses, jobs, spells, npcSeed, events, organizations } from "./content.js";
 import { canon } from "./canon.js";
 
-export const SAVE_KEY = "everrealm-save-v2";
+export const SAVE_KEY = "everrealm-save-v3";
 export const LEGACY_SAVE_KEY = "everrealm-save-v1";
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 const clone = value => JSON.parse(JSON.stringify(value));
 const clamp = (value,min=0,max=100) => Math.max(min,Math.min(max,value));
 const makeId = () => globalThis.crypto?.randomUUID?.() || Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -101,9 +101,9 @@ function dailyUpdate(state){
 }
 export function advanceTime(state,days=1){if(!Number.isInteger(days)||days<1||days>360)return fail(state,"Advance between 1 and 360 days at a time.");if(state.world.pendingEvent)return fail(state,"Resolve the active event before advancing time.");const s=clone(state);for(let day=0;day<days;day++){dailyUpdate(s);}log(s,`Time advanced by ${days} day(s).`,"time");validateState(s);return {state:s,ok:true,message:`Advanced ${days} day(s).`}}
 export function saveGame(state){try{validateState(state);const payload=JSON.stringify(state);localStorage.setItem(SAVE_KEY,payload);localStorage.setItem(SAVE_KEY+"-backup",payload);return true}catch{return false}}
-export function loadGame(){try{const raw=localStorage.getItem(SAVE_KEY)||localStorage.getItem(SAVE_KEY+"-backup");if(!raw)return null;const parsed=JSON.parse(raw);if(parsed.version===1)return migrateSave(parsed);validateState(parsed);return parsed}catch{try{const backup=JSON.parse(localStorage.getItem(SAVE_KEY+"-backup"));validateState(backup);return backup}catch{return null}}}
-export function migrateSave(old){const s=freshGame(old.player||{});s.player={...s.player,...old.player,courseProgress:old.player?.courseProgress||{},jobPerformance:old.player?.jobPerformance||0};s.world={...s.world,...old.world};s.world.npcs=(s.world.npcs||[]).map(n=>({...n,ageDays:n.ageDays||0,memories:n.memories||[]}));s.version=SAVE_VERSION;validateState(s);return s}
+export function loadGame(){try{const raw=localStorage.getItem(SAVE_KEY)||localStorage.getItem(SAVE_KEY+"-backup")||localStorage.getItem("everrealm-save-v2")||localStorage.getItem("everrealm-save-v1");if(!raw)return null;const parsed=JSON.parse(raw);if(parsed.version< SAVE_VERSION)return migrateSave(parsed);validateState(parsed);return parsed}catch{try{const backup=JSON.parse(localStorage.getItem(SAVE_KEY+"-backup"));if(backup.version<SAVE_VERSION)return migrateSave(backup);validateState(backup);return backup}catch{return null}}}
+export function migrateSave(old){if(!old||![1,2].includes(old.version))throw new Error("Unsupported legacy save");const s=freshGame(old.player||{});s.player={...s.player,...old.player,location:"Vaeldorn",courseProgress:old.player?.courseProgress||{},jobPerformance:old.player?.jobPerformance||0};const previousWorld=old.world||{};s.world={...s.world,chronicle:Array.isArray(previousWorld.chronicle)?previousWorld.chronicle:[],stats:previousWorld.stats||s.world.stats,market:previousWorld.market||s.world.market,events:Array.isArray(previousWorld.events)?previousWorld.events:[],pendingEvent:previousWorld.pendingEvent||null};s.version=SAVE_VERSION;validateState(s);return s}
 export function exportSave(state){return JSON.stringify(state,null,2)}
-export function importSave(json){const parsed=JSON.parse(json);const migrated=parsed.version===1?migrateSave(parsed):parsed;validateState(migrated);return migrated}
+export function importSave(json){const parsed=JSON.parse(json);const migrated=parsed.version<SAVE_VERSION?migrateSave(parsed):parsed;validateState(migrated);return migrated}
 export function resetGame(){localStorage.removeItem(SAVE_KEY);localStorage.removeItem(SAVE_KEY+"-backup");localStorage.removeItem(LEGACY_SAVE_KEY);return freshGame()}
 export {courses,jobs,spells,locations,events};
