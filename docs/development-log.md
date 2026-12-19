@@ -139,3 +139,12 @@
 - Corrected README links and roadmap/ledger status so account implementation is not confused with live activation.
 - The latest previously verified combined code head passed 129/129 tests and production build. These later account-hardening changes still require a fresh latest-head CI run and live Supabase integration testing.
 - No Supabase project credentials were added to the repository. Main and the deployed site remain untouched; PR #12 remains draft.
+
+
+## 2026-12-19 — Full P1/account hardening verification
+
+- GitHub Actions run `50473070702` on candidate code head `dfc425e949309b5a22d1f2a1f4a01f56be7bb42f` passed **129/129 tests**, zero failures, and Vite production build.
+- The verified code includes all five P1 slices, optional SFX, guest-first auth/cloud slots, five-version remote backups, restore-as-new-slot, RLS, stale-update protection, and JWT-authenticated account deletion.
+- Supabase live activation remains external: project creation, email/OAuth provider setup, redirect URLs, SQL migration application, Edge Function deployment, and public build variables.
+- Updated phase ledger to record this verification. The documentation update triggers a final exact-head CI run; no further implementation changes are planned before the manual test and DeepSeek review gates.
+- PR #12 remains draft/unmerged. Main and deployed Pages remain unchanged.
