@@ -31,3 +31,11 @@
 - Add accessibility/performance audit, dependency review, deployment configuration, privacy/age-rating documentation, and release checklist before public launch.
 
 **Verdict:** All 15 roadmap phases have a connected pre-alpha implementation. This is not yet a fully balanced, browser-playtested, release-certified simulation.
+
+## 2026-12-19 — Vaeldorn playable region and save migration
+- Replaced the generic Asterfall starter catalog with Vaeldorn and seven original compatible local areas.
+- Added local courses, employers, supporting NPCs, organizations, and choice events.
+- New characters now begin in Vaeldorn.
+- Added save schema v3 migration so v1/v2 players keep their character progress and chronicle while their old placeholder world is safely replaced with the new setting.
+- Added regression coverage for Vaeldorn travel, lore metadata, and v2 migration.
+- GitHub Actions validation has been triggered; awaiting results.
