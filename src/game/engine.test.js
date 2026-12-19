@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {freshGame,act,advanceTime,validateState,exportSave,importSave,migrateSave,courses,jobs} from "./engine.js";
 
-test("fresh game has valid v2 character, world, and wallet",()=>{const s=freshGame();assert.equal(s.version,2);assert.equal(s.player.age,16);assert.equal(s.player.money,50);assert.equal(s.player.location,"Vaeldorn");assert.equal(s.world.locations[0].id,"vaeldorn");assert.ok(s.world.npcs.length>=4);assert.equal(validateState(s),true)});
+test("fresh game has valid v2 character, world, and wallet",()=>{const s=freshGame();assert.equal(s.version,3);assert.equal(s.player.age,16);assert.equal(s.player.money,50);assert.equal(s.player.location,"Vaeldorn");assert.equal(s.world.locations[0].id,"vaeldorn");assert.ok(s.world.npcs.length>=4);assert.equal(validateState(s),true)});
 test("actions improve skills and create chronicle entries",()=>{const s=freshGame();const r=act(s,{type:"study"});assert.equal(r.ok,true);assert.equal(r.state.player.skills.knowledge,2);assert.ok(r.state.world.chronicle.length);assert.equal(validateState(r.state),true)});
 test("energy guard blocks actions without mutating original state",()=>{const s=freshGame();s.player.energy=0;const r=act(s,{type:"study"});assert.equal(r.ok,false);assert.equal(r.state,s);assert.equal(s.player.skills.knowledge,1)});
 test("course enrollment charges tuition but credential requires three study sessions",()=>{let s=freshGame();let r=act(s,{type:"course",id:"foundations"});assert.equal(r.ok,true);s=r.state;assert.equal(s.player.money,42);assert.equal(s.player.credentials.length,0);for(let i=0;i<3;i++){r=act(s,{type:"study-course",id:"foundations",energy:0});assert.equal(r.ok,true);s=r.state}assert.ok(s.player.credentials.includes("Foundation Certificate"));assert.equal(s.player.skills.knowledge,6)});
@@ -12,8 +12,8 @@ test("event choice resolves pending event and applies outcome",()=>{const s=fres
 test("invalid negative wallet and calendar are rejected",()=>{const s=freshGame();s.player.money=-1;assert.throws(()=>validateState(s));const t=freshGame();t.player.month=99;assert.throws(()=>validateState(t))});
 test("advance is capped and invalid durations do not change save",()=>{const s=freshGame();const r=advanceTime(s,361);assert.equal(r.ok,false);assert.equal(r.state,s)});
 test("one year of time advances player and NPC age by one year",()=>{const s=freshGame();s.world.pendingEvent=null;const r=advanceTime(s,360);assert.equal(r.ok,true);assert.equal(r.state.player.age,17);assert.equal(r.state.player.year,1043);assert.equal(r.state.world.npcs[0].age,20)});
-test("save export/import round trips state and rejects tampering",()=>{const s=freshGame({name:"Test Adventurer"});const imported=importSave(exportSave(s));assert.equal(imported.player.name,"Test Adventurer");assert.equal(imported.version,2);imported.player.money=-10;assert.throws(()=>importSave(exportSave(imported)))});
-test("legacy v1 save migration upgrades fields and schema",()=>{const old=freshGame();old.version=1;delete old.player.courseProgress;delete old.player.jobPerformance;const migrated=migrateSave(old);assert.equal(migrated.version,2);assert.deepEqual(migrated.player.courseProgress,{});assert.equal(migrated.player.jobPerformance,0);assert.equal(validateState(migrated),true)});
+test("save export/import round trips state and rejects tampering",()=>{const s=freshGame({name:"Test Adventurer"});const imported=importSave(exportSave(s));assert.equal(imported.player.name,"Test Adventurer");assert.equal(imported.version,3);imported.player.money=-10;assert.throws(()=>importSave(exportSave(imported)))});
+test("legacy v1 save migration upgrades fields and schema",()=>{const old=freshGame();old.version=1;delete old.player.courseProgress;delete old.player.jobPerformance;const migrated=migrateSave(old);assert.equal(migrated.version,3);assert.deepEqual(migrated.player.courseProgress,{});assert.equal(migrated.player.jobPerformance,0);assert.equal(validateState(migrated),true)});
 test("business earns a bounded daily prototype income and records operation",()=>{let s=freshGame();s=act(s,{type:"business",energy:0}).state;const r=advanceTime(s,1);assert.equal(r.ok,true);assert.equal(r.state.player.money,16);assert.equal(r.state.player.business.daysOpen,1);assert.equal(r.state.player.business.profit,1)});
 
 test("duplicate course enrollment is rejected without a second tuition charge",()=>{let s=freshGame();s=act(s,{type:"course",id:"foundations",energy:0}).state;const money=s.player.money;const r=act(s,{type:"course",id:"foundations",energy:0});assert.equal(r.ok,false);assert.equal(r.state,s);assert.equal(s.player.money,money)});
@@ -31,4 +31,22 @@ test("Vaeldorn opening world contains compatible original lore",()=>{
  assert.ok(s.world.npcs.every(n=>n.loreStatus==="compatible-expansion"));
  assert.ok(s.world.organizations.every(o=>o.loreStatus==="compatible-expansion"));
  assert.equal(validateState(s),true);
+});
+
+test("v2 save migration preserves player progress and safely replaces placeholder setting",()=>{
+ const old=freshGame({name:"Returning Player"});
+ old.version=2;
+ old.player.location="Asterfall";
+ old.player.money=321;
+ old.player.skills.magic=7;
+ old.world.chronicle=[{id:"old-entry",date:"Spring 1, Year 1042",text:"A remembered day",kind:"personal"}];
+ const migrated=migrateSave(old);
+ assert.equal(migrated.version,3);
+ assert.equal(migrated.player.name,"Returning Player");
+ assert.equal(migrated.player.money,321);
+ assert.equal(migrated.player.skills.magic,7);
+ assert.equal(migrated.player.location,"Vaeldorn");
+ assert.equal(migrated.world.chronicle[0].id,"old-entry");
+ assert.equal(migrated.world.locations[0].id,"vaeldorn");
+ assert.equal(validateState(migrated),true);
 });
