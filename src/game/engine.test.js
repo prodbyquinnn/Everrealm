@@ -250,7 +250,7 @@ test("daily NPC simulation is reproducible from the saved world seed",()=>{
 
 test("v10 saves migrate deterministic RNG, NPC routines, and combat inventory",()=>{
  const old=freshGame({seed:98765});
- old.version=9;
+ old.version=10;
  delete old.world.rng;
  for(const npc of old.world.npcs){delete npc.routineSeed;delete npc.goalProgress;delete npc.goalStatus;delete npc.schedule}
  const migrated=migrateSave(old);
