@@ -1,99 +1,36 @@
-import { useMemo, useState } from 'react';
-import {
-  Activity, BookOpen, BriefcaseBusiness, CalendarDays, ChevronRight,
-  Coins, Compass, Crown, Flame, Gem, Heart, House, Map, Moon,
-  ScrollText, Shield, Sparkles, Star, Users, WandSparkles, Zap
-} from 'lucide-react';
-
-const initialCharacter = {
-  name: 'Arielle Veyne', age: 16, year: 1042, season: 'Autumn',
-  location: 'Asterfall', gold: 24, silver: 18, bronze: 42,
-  health: 94, energy: 82, focus: 76, reputation: 12,
-  education: 'First-year apprentice', magic: 'Unawakened',
-  occupation: 'Student', traits: ['Curious', 'Determined', 'Observant']
-};
-
-const navItems = [
-  { id: 'overview', label: 'Overview', icon: House },
-  { id: 'life', label: 'My Life', icon: Heart },
-  { id: 'education', label: 'Education', icon: BookOpen },
-  { id: 'career', label: 'Career', icon: BriefcaseBusiness },
-  { id: 'magic', label: 'Magic', icon: WandSparkles },
-  { id: 'world', label: 'World', icon: Compass },
-  { id: 'social', label: 'Social', icon: Users },
-  { id: 'economy', label: 'Economy', icon: Coins },
-  { id: 'history', label: 'Chronicle', icon: ScrollText }
-];
-
-const events = [
-  { tag: 'OPPORTUNITY', title: 'A notice from the Academy', text: 'The Asterfall Academy is accepting applications for its winter study circle.', action: 'Review opportunity', icon: BookOpen },
-  { tag: 'WORLD NEWS', title: 'A new merchant has arrived', text: 'A travelling glassworker has opened a small stall near the eastern market.', action: 'Visit the market', icon: Coins },
-  { tag: 'PERSONAL', title: 'A quiet afternoon', text: 'You have a little time to invest in a skill, rest, or catch up with someone.', action: 'Choose an activity', icon: Sparkles }
-];
-
-function Stat({ label, value, icon: Icon, tone = '' }) {
-  return <div className="stat-card"><div className="stat-top"><span>{label}</span><Icon size={16} className={tone} /></div><strong>{value}</strong></div>;
-}
-
-function App() {
-  const [character, setCharacter] = useState(initialCharacter);
-  const [active, setActive] = useState('overview');
-  const [notice, setNotice] = useState('Welcome to Asterfall. Your next chapter is yours to shape.');
-  const [activityCount, setActivityCount] = useState(0);
-
-  const dateLabel = useMemo(() => `${character.season}, Year ${character.year}`, [character]);
-  const advanceYear = () => {
-    setCharacter(c => ({ ...c, age: c.age + 1, year: c.year + 1, season: 'Spring', energy: 100, health: Math.min(100, c.health + 3) }));
-    setNotice('A new year begins. Your story continues, and the world moves with it.');
-  };
-  const doActivity = (label) => {
-    setActivityCount(n => n + 1);
-    setCharacter(c => ({ ...c, energy: Math.max(10, c.energy - 8), focus: Math.min(100, c.focus + 3) }));
-    setNotice(`${label}: time well spent. Your choices will shape the life ahead.`);
-  };
-
-  const title = navItems.find(n => n.id === active)?.label || 'Overview';
-
-  return (
-    <div className="app-shell">
-      <aside className="sidebar">
-        <div className="brand"><div className="brand-mark"><Crown size={21}/></div><div><div className="brand-name">EVERREALM</div><div className="brand-sub">A LIVING WORLD</div></div></div>
-        <div className="realm-label">YOUR REALM</div>
-        <nav>{navItems.map(item => <button key={item.id} className={active === item.id ? 'nav-item active' : 'nav-item'} onClick={() => setActive(item.id)}><item.icon size={17}/><span>{item.label}</span>{active === item.id && <span className="nav-dot"/>}</button>)}</nav>
-        <div className="sidebar-bottom"><div className="season-mark"><Moon size={15}/><span>{dateLabel}</span></div><div className="version-label">EVERREALM · REBUILD PREVIEW</div></div>
-      </aside>
-
-      <main className="main-area">
-        <header className="topbar"><div className="breadcrumb">ASTERFALL <ChevronRight size={13}/> <span>{title.toUpperCase()}</span></div><div className="top-actions"><span className="world-status"><i/> WORLD ACTIVE</span><div className="avatar">AV</div></div></header>
-        <div className="page-content">
-          <section className="welcome-row"><div><div className="eyebrow"><Sparkles size={13}/> YOUR STORY, UNWRITTEN</div><h1>{active === 'overview' ? 'A new chapter awaits.' : title}</h1><p className="muted">{active === 'overview' ? 'The world is moving. Find your place in it.' : `Explore your ${title.toLowerCase()} and decide what comes next.`}</p></div><button className="primary-button" onClick={advanceYear}><CalendarDays size={16}/> Advance year <ChevronRight size={15}/></button></section>
-
-          <section className="profile-banner">
-            <div className="profile-art"><div className="sigil"><Crown size={42}/></div><div className="art-orbit orbit-one"/><div className="art-orbit orbit-two"/></div>
-            <div className="profile-info"><div className="eyebrow">YOUR CHARACTER</div><h2>{character.name}</h2><div className="profile-meta"><span><CalendarDays size={14}/> Age {character.age}</span><span><Map size={14}/> {character.location}</span><span><Star size={14}/> {character.occupation}</span></div><div className="trait-list">{character.traits.map(t => <span key={t}>{t}</span>)}</div></div>
-            <div className="profile-rank"><span>REPUTATION</span><strong>{character.reputation}</strong><small>Known in Asterfall</small></div>
-          </section>
-
-          <section className="stats-grid">
-            <Stat label="HEALTH" value={`${character.health}%`} icon={Heart} tone="rose"/>
-            <Stat label="ENERGY" value={`${character.energy}%`} icon={Zap} tone="gold"/>
-            <Stat label="FOCUS" value={`${character.focus}%`} icon={Activity} tone="violet"/>
-            <Stat label="WEALTH" value={`${character.gold}g ${character.silver}s`} icon={Coins} tone="gold"/>
-          </section>
-
-          {active === 'overview' ? <>
-            <div className="section-heading"><div><div className="eyebrow">THE WORLD DOESN'T WAIT</div><h3>What's happening</h3></div><button className="text-button" onClick={() => setActive('world')}>Explore world <ChevronRight size={14}/></button></div>
-            <section className="event-grid">{events.map((event, i) => <article className="event-card" key={event.title}><div className="event-icon"><event.icon size={18}/></div><div className="event-tag">{event.tag}</div><h4>{event.title}</h4><p>{event.text}</p><button className="card-action" onClick={() => doActivity(event.action)}>{event.action}<ChevronRight size={14}/></button></article>)}</section>
-            <div className="lower-grid"><section className="panel"><div className="panel-heading"><div><div className="eyebrow">YOUR PATH</div><h3>Life at a glance</h3></div><Activity size={17}/></div><div className="path-row"><span className="path-icon"><BookOpen size={17}/></span><div><strong>Education</strong><small>{character.education}</small></div><span className="path-status">IN PROGRESS</span></div><div className="path-row"><span className="path-icon"><Flame size={17}/></span><div><strong>Magic</strong><small>{character.magic}</small></div><span className="path-status quiet">UNDISCOVERED</span></div><div className="path-row"><span className="path-icon"><BriefcaseBusiness size={17}/></span><div><strong>Career</strong><small>{character.occupation}</small></div><span className="path-status quiet">OPEN PATH</span></div></section>
-            <section className="panel chronicle"><div className="panel-heading"><div><div className="eyebrow">RECENT MOMENTS</div><h3>Your chronicle</h3></div><ScrollText size={17}/></div><div className="chronicle-entry"><span className="timeline-dot"/><div><small>{dateLabel}</small><p>{notice}</p></div></div><div className="chronicle-entry"><span className="timeline-dot muted-dot"/><div><small>THE BEGINNING</small><p>Your story in Asterfall begins. Many paths remain open.</p></div></div><div className="chronicle-footer">{activityCount} actions taken this session</div></section></div>
-          </> : <section className="panel section-placeholder"><div className="placeholder-icon"><Gem size={27}/></div><div className="eyebrow">{title.toUpperCase()} SYSTEM</div><h3>Your {title.toLowerCase()} starts here.</h3><p>This section is part of the Everrealm rebuild foundation. Its full gameplay systems will be added in upcoming development phases.</p><div className="placeholder-actions"><button className="secondary-button" onClick={() => doActivity(`Explored ${title}`)}><Sparkles size={15}/> Explore this path</button><button className="secondary-button" onClick={() => setActive('overview')}>Return to overview</button></div></section>}
-
-          <div className="notice-bar"><Shield size={15}/><span>{notice}</span><span className="notice-right">AUTOSAVE PREVIEW</span></div>
-        </div>
-        <footer className="footer"><span>EVERREALM</span><span>BUILDING A WORLD, ONE STORY AT A TIME</span><span>PRE-ALPHA</span></footer>
-      </main>
-    </div>
-  );
-}
-
+import {useEffect,useMemo,useState} from "react";
+import {Activity,BookOpen,BriefcaseBusiness,CalendarDays,Coins,Compass,Crown,Flame,Heart,House,Map,ScrollText,Shield,Sparkles,Star,Users,WandSparkles,Zap,ShoppingBag,GraduationCap,Building2,Globe2,Save,RotateCcw,Clock,ChevronRight,Leaf,UserRound,Landmark} from "lucide-react";
+import {freshGame,act,advanceTime,saveGame,loadGame,resetGame,dateLabel,courses,jobs,spells,locations} from "./game/engine.js";
+const nav=[["overview","Overview",House],["life","Life & Skills",Activity],["education","Education",BookOpen],["career","Career",BriefcaseBusiness],["magic","Magic",WandSparkles],["world","World & Travel",Compass],["social","People & Groups",Users],["economy","Economy",Coins],["business","Business & Property",Building2],["history","Chronicle",ScrollText]];
+const label=id=>nav.find(x=>x[0]===id)?.[1]||"Overview";
+function Stat({name,value,icon:Icon}){return <div className="stat-card"><div className="stat-label">{name}<Icon size={16}/></div><strong>{value}</strong></div>}
+function Panel({title,icon:Icon,children,extra}){return <section className="panel"><div className="panel-title"><div><small>EVERREALM SYSTEM</small><h3>{title}</h3></div>{extra||<Icon size={19}/>}</div>{children}</section>}
+function ActionCard({title,text,button,onClick,icon:Icon,meta}){return <article className="action-card"><div className="action-icon"><Icon size={18}/></div>{meta&&<small className="card-meta">{meta}</small>}<h4>{title}</h4><p>{text}</p><button onClick={onClick}>{button}<ChevronRight size={14}/></button></article>}
+function App(){const [game,setGame]=useState(()=>loadGame()||freshGame());const [active,setActive]=useState("overview");const [message,setMessage]=useState("Welcome to Everrealm. Your story is yours to shape.");const [setup,setSetup]=useState(!loadGame());const [name,setName]=useState("Arielle Veyne");const [pronouns,setPronouns]=useState("they/them");const [saving,setSaving]=useState("Local save ready");const p=game.player;const title=label(active);
+useEffect(()=>{if(game.settings.autosave){saveGame(game);setSaving("Saved on this device")}},[game]);
+const run=(action)=>{const r=act(game,action);if(r.ok){setGame(r.state);setMessage(r.message)}else setMessage(r.message)};
+const tick=(days)=>{const r=advanceTime(game,days);if(r.ok){setGame(r.state);setMessage(r.message)}else setMessage(r.message)};
+const money=useMemo(()=>p.money.toLocaleString(),[p.money]);
+const start=()=>{const s=freshGame({name,pronouns});setGame(s);setSetup(false);setMessage("Your new life begins in Asterfall.");saveGame(s)};
+const restart=()=>{if(confirm("Start a new life? This replaces your current local save.")){setGame(resetGame());setSetup(true);setName("Arielle Veyne");setMessage("Create your new character.")}};
+const navButton=(item)=><button key={item[0]} className={active===item[0]?"nav-item active":"nav-item"} onClick={()=>setActive(item[0])}><item[2] size={16}/>{item[1]}</button>;
+const skillRows=Object.entries(p.skills).map(([k,v])=><div className="skill-row" key={k}><span>{k[0].toUpperCase()+k.slice(1)}</span><div className="bar"><i style={{width:Math.min(100,v*10)+"%"}}/></div><b>Lv. {v}</b></div>);
+return <div className="app-shell"><aside className="sidebar"><div className="brand"><div className="brand-mark"><Crown size={22}/></div><div><strong>EVERREALM</strong><small>A LIVING WORLD</small></div></div><div className="realm-label">YOUR LIFE</div><nav>{nav.map(navButton)}</nav><div className="side-bottom"><div><Clock size={15}/>{dateLabel(game)}</div><small>FANTASY LIFE SIM · PRE-ALPHA</small></div></aside>
+<main className="main-area"><header className="topbar"><div className="breadcrumb">ASTERFALL <ChevronRight size={13}/><span>{title.toUpperCase()}</span></div><div className="top-actions"><span className="world-status"><i/> SIMULATION ACTIVE</span><button className="icon-button" title="Save now" onClick={()=>{saveGame(game);setSaving("Saved on this device")}}><Save size={16}/></button><div className="avatar">{p.name.slice(0,2).toUpperCase()}</div></div></header>
+<div className="page-content"><section className="welcome-row"><div><div className="eyebrow"><Sparkles size={13}/> YOUR STORY, UNWRITTEN</div><h1>{active==="overview"?"A new chapter awaits.":title}</h1><p className="muted">Build a life, find your place, and shape a world that moves with you.</p></div><div className="time-actions"><button className="primary-button" onClick={()=>tick(1)}><CalendarDays size={15}/> Advance day</button><button className="secondary-button" onClick={()=>tick(30)}>Advance month</button></div></section>
+<section className="profile-banner"><div className="profile-art"><div className="sigil"><Crown size={40}/></div><div className="art-orbit orbit-one"/><div className="art-orbit orbit-two"/></div><div className="profile-info"><div className="eyebrow">YOUR CHARACTER</div><h2>{p.name}</h2><div className="profile-meta"><span><CalendarDays size={13}/> Age {p.age}</span><span><Map size={13}/> {p.location}</span><span><Star size={13}/> {p.occupation}</span><span><GraduationCap size={13}/> {p.education}</span></div><div className="trait-list">{p.traits.map(t=><span key={t}>{t}</span>)}</div></div><div className="profile-rank"><span>REPUTATION</span><strong>{p.reputation}</strong><small>Influence {p.influence}</small></div></section>
+<section className="stats-grid"><Stat name="HEALTH" value={p.health+"%"} icon={Heart}/><Stat name="ENERGY" value={p.energy+"%"} icon={Zap}/><Stat name="MOOD" value={p.mood+"%"} icon={Star}/><Stat name="WALLET" value={money+" coins"} icon={Coins}/></section>
+{active==="overview"&&<><div className="section-heading"><div><small>THE WORLD DOESN'T WAIT</small><h3>Choose your next step</h3></div><button className="text-button" onClick={()=>setActive("world")}>Explore the realm <ChevronRight size={14}/></button></div><div className="action-grid"><ActionCard title="Study & learn" text="Build knowledge and unlock qualifications." button="Study now" icon={BookOpen} onClick={()=>run({type:"study"})}/><ActionCard title="Practice magic" text="Awaken your talent and improve control." button="Train magic" icon={WandSparkles} onClick={()=>run({type:"magic"})}/><ActionCard title="Explore Asterfall" text="Discover your city and build reputation." button="Explore" icon={Compass} onClick={()=>run({type:"explore"})}/><ActionCard title="Meet someone" text="Build friendships and social skills." button="Socialize" icon={Users} onClick={()=>run({type:"social",npc:game.world.npcs[0].id})}/><ActionCard title="Rest & recover" text="Restore energy, health, and mood." button="Take a rest" icon={Heart} onClick={()=>run({type:"rest",energy:0})}/><ActionCard title="World event" text="Find a choice-driven opportunity." button="Look for event" icon={Globe2} onClick={()=>run({type:"event-roll",energy:0})}/></div><div className="lower-grid"><Panel title="Life at a glance" icon={Activity}>{skillRows}<div className="path-row"><BookOpen size={16}/><span>Education</span><b>{p.credentials.length} credentials</b></div><div className="path-row"><Flame size={16}/><span>Magic</span><b>{p.magic}</b></div><div className="path-row"><BriefcaseBusiness size={16}/><span>Career</span><b>{p.job?p.job.title:"Open path"}</b></div></Panel><Panel title="Your chronicle" icon={ScrollText}><div className="chronicle-list">{game.world.chronicle.slice(0,5).map(e=><div className="chronicle-entry" key={e.id}><span className="timeline-dot"/><div><small>{e.date} · {e.kind}</small><p>{e.text}</p></div></div>)}</div><div className="chronicle-footer">{game.world.stats.actions} actions · {game.world.stats.days} days simulated</div></Panel></div></>}
+{active==="life"&&<div className="content-grid"><Panel title="Daily activities" icon={Activity}><div className="button-list"><button onClick={()=>run({type:"study"})}>Study knowledge <span>+Knowledge · energy</span></button><button onClick={()=>run({type:"train"})}>Physical training <span>+Fitness · health</span></button><button onClick={()=>run({type:"craft"})}>Practice crafting <span>+Craft skill</span></button><button onClick={()=>run({type:"explore"})}>Explore city <span>+Exploration · reputation</span></button><button onClick={()=>run({type:"rest",energy:0})}>Rest and recover <span>Restore needs</span></button></div></Panel><Panel title="Skills & needs" icon={Zap}>{skillRows}{Object.entries(p.needs).map(([k,v])=><div className="skill-row" key={k}><span>{k}</span><div className="bar"><i style={{width:v+"%"}}/></div><b>{v}%</b></div>)}</Panel></div>}
+{active==="education"&&<div className="action-grid">{courses.map(c=><ActionCard key={c.id} title={c.name} meta={c.school+" · "+c.cost+" coins"} text={"Study for "+c.months+" months of content and earn "+c.credential+"."} button={p.courses.includes(c.id)?"Completed":"Enroll & complete"} icon={GraduationCap} onClick={()=>run({type:"course",id:c.id})}/>)}</div>}
+{active==="career"&&<div className="content-grid"><Panel title="Career board" icon={BriefcaseBusiness}>{jobs.map(j=><div className="listing" key={j.id}><div><strong>{j.title}</strong><small>{j.employer} · skill req. {j.required}</small></div><b>{j.salary} coins/day</b><button onClick={()=>run({type:"apply",id:j.id})}>{p.job?.id===j.id?"Current job":"Apply"}</button></div>)}</Panel><Panel title="Employment record" icon={Star}><p className="panel-copy">Current position: <b>{p.job?.title||"Unemployed"}</b></p><p className="panel-copy">Experience: <b>{p.experience} days</b></p><p className="panel-copy">Career reputation: <b>{p.reputation}</b></p><p className="panel-copy">Advance time to earn your daily wage and gain experience.</p></Panel></div>}
+{active==="magic"&&<div className="content-grid"><Panel title="Training" icon={WandSparkles}><p className="panel-copy">Magic grows through practice. Spells require a minimum discipline skill.</p><button className="primary-button" onClick={()=>run({type:"magic"})}>Practice magic <Sparkles size={14}/></button><p>Magic level: {p.skills.magic} · Status: {p.magic}</p></Panel><Panel title="Spellbook" icon={Flame}>{spells.map(sp=><div className="listing" key={sp.id}><div><strong>{sp.name}</strong><small>{sp.discipline} · requires skill {sp.skill}<br/>{sp.description}</small></div><button disabled={p.skills.magic<sp.skill} onClick={()=>run({type:"spell",id:sp.id})}>{p.spellbook.includes(sp.id)?"Learned":"Learn"}</button></div>)}</Panel></div>}
+{active==="world"&&<div className="action-grid">{locations.map(l=><ActionCard key={l.id} title={l.name} meta={l.region+" · "+(l.unlocked?"Discovered":"Travel cost "+l.cost)} text={l.description} button={p.location===l.name?"Current location":l.unlocked?"Travel there":"Unlock & travel"} icon={Map} onClick={()=>run({type:"travel",id:l.id,energy:0})}/>)}</div>}
+{active==="social"&&<div className="content-grid"><Panel title="People of Asterfall" icon={Users}>{game.world.npcs.map(n=><div className="listing" key={n.id}><div><strong>{n.name}</strong><small>{n.age} · {n.job} · Goal: {n.goal}<br/>Traits: {n.traits.join(", ")}</small></div><b>Bond {n.relationship}</b><button onClick={()=>run({type:"social",npc:n.id})}>Talk</button></div>)}</Panel><Panel title="Organizations" icon={Landmark}>{game.world.organizations.map(o=><div className="listing" key={o.id}><div><strong>{o.name}</strong><small>{o.type} · {o.members} members · standing {o.reputation}</small></div><button onClick={()=>run({type:"join",id:o.id,energy:0})}>{p.relationships[o.id]?"Member":"Join"}</button></div>)}</Panel></div>}
+{active==="economy"&&<div className="content-grid"><Panel title="Market" icon={ShoppingBag}>{Object.entries(game.world.market).map(([item,price])=><div className="listing" key={item}><div><strong>{item[0].toUpperCase()+item.slice(1)}</strong><small>Useful goods and supplies</small></div><b>{price} coins</b><button onClick={()=>run({type:"buy",item,energy:0})}>Buy</button></div>)}</Panel><Panel title="Personal finances" icon={Coins}><div className="money-display">{money}<small>available coins</small></div><p className="panel-copy">Wages arrive as you advance time while employed. Spend carefully on education, travel, supplies, and ventures.</p><div className="listing"><div><strong>Income</strong><small>{p.job?p.job.salary+" coins/day":"No current wage"}</small></div></div><div className="listing"><div><strong>Education</strong><small>{p.credentials.length} credentials</small></div></div></Panel></div>}
+{active==="business"&&<div className="content-grid"><Panel title="Entrepreneurship" icon={Building2}><p className="panel-copy">Start a modest trading venture with 35 coins. Business growth is an early prototype; future systems will add staff, pricing, customers, expenses, and market competition.</p><button className="primary-button" disabled={!!p.business} onClick={()=>run({type:"business",energy:0})}>{p.business?"Business founded":"Start traveling-goods business · 35 coins"}</button>{p.business&&<div className="business-card"><strong>{p.business.name}</strong><p>Level {p.business.level} · Capital {p.business.capital} · Profit {p.business.profit}</p></div>}</Panel><Panel title="Property" icon={House}><div className="listing"><div><strong>Market-side room</strong><small>A humble place to call your own</small></div><b>40 coins</b><button onClick={()=>run({type:"property",id:"room",name:"Market-side room",cost:40,energy:0})}>{p.properties.includes("room")?"Owned":"Purchase"}</button></div><div className="listing"><div><strong>Garden cottage</strong><small>Quiet home with a small plot</small></div><b>90 coins</b><button onClick={()=>run({type:"property",id:"cottage",name:"Garden cottage",cost:90,energy:0})}>{p.properties.includes("cottage")?"Owned":"Purchase"}</button></div><p className="panel-copy">Owned: {p.properties.length} properties</p></Panel></div>}
+{active==="history"&&<Panel title="World chronicle" icon={ScrollText}><div className="chronicle-list">{game.world.chronicle.map(e=><div className="chronicle-entry" key={e.id}><span className="timeline-dot"/><div><small>{e.date} · {e.kind}</small><p>{e.text}</p></div></div>)}</div><p className="panel-copy">Chronicle records are saved with your local game.</p></Panel>}
+{game.world.pendingEvent&&(()=>{const ev=game.world.events.concat([]);const data=(awaitlessEvents=>awaitlessEvents)(game.world.pendingEvent);return <section className="event-modal"><div className="event-modal-inner"><small>WORLD EVENT</small><h3>{({ "lost-purse":"A purse beside the fountain","study-circle":"An invitation to a study circle","market-festival":"Market festival","strange-glimmer":"A strange glimmer"})[data]||"An unfolding event"}</h3><p>{({ "lost-purse":"You spot a small purse near the old fountain. Its owner may be nearby.","study-circle":"A few academy students invite you to join their evening study circle.","market-festival":"The market is alive with music, stalls, and curious visitors.","strange-glimmer":"A faint magical light dances across a stone in the academy garden."})[data]}</p>{({ "lost-purse":["Ask around and return it","Turn it in at the town office"],"study-circle":["Join the study circle","Decline and rest"],"market-festival":["Help a merchant","Enjoy the festival"],"strange-glimmer":["Observe it carefully","Ask a tutor about it"]})[data]?.map(choice=><button className="secondary-button" key={choice} onClick={()=>run({type:"event",choice,energy:0})}>{choice}</button>)}</div></section>})()}
+<div className="notice-bar"><Shield size={15}/><span>{message}</span><span className="notice-right">{saving}</span></div><div className="settings-row"><span>Local browser save · no account or cloud sync</span><button onClick={restart}><RotateCcw size={13}/> New character</button></div></div><footer className="footer"><span>EVERREALM</span><span>A WORLD THAT MOVES WITH YOU</span><span>BUILD 0.2 PRE-ALPHA</span></footer></main>
+{setup&&<div className="setup-overlay"><form className="setup-card" onSubmit={e=>{e.preventDefault();start()}}><div className="brand-mark"><Crown size={24}/></div><small>WELCOME TO EVERREALM</small><h2>Begin your story.</h2><p>Every life starts somewhere. Choose your name, then step into Asterfall.</p><label>Character name<input value={name} onChange={e=>setName(e.target.value)} maxLength={32} required/></label><label>Pronouns<select value={pronouns} onChange={e=>setPronouns(e.target.value)}><option>they/them</option><option>she/her</option><option>he/him</option></select></label><button className="primary-button" type="submit">Enter the realm <ChevronRight size={15}/></button></form></div>}</div>}
 export default App;
