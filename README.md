@@ -10,7 +10,8 @@
 - Local play: `npm run dev` then open the Vite URL
 - Engine tests: `npm test`
 - Full validation: `npm run check` (tests + production build)
-- Save system: browser localStorage on the current device/browser; no cloud sync yet
+- Save system: browser localStorage with backup, JSON export/import, and v1→v2 migration; no cloud sync yet
+- PWA: installable web manifest and lightweight offline shell / asset caching
 
 ## Current playable systems
 - Character creation and profile
@@ -24,7 +25,7 @@
 - Choice-driven world events and chronicle
 - Market purchases, starter business, organizations, and property
 
-This is a functional prototype across the 15 planned phases, not a fully balanced or release-certified simulation. Deep NPC schedules/memory, business operations, property upkeep, cloud saves, multiplayer, and full browser playtesting remain future work.
+GitHub Actions Node 22 validation has passed: npm install, 13 engine tests, and production build. The later PWA/offline changes are awaiting CI rerun. This is a functional prototype across the 15 planned phases, not a fully balanced or release-certified simulation. Deep NPC schedules/memory, business operations, property upkeep, cloud saves, multiplayer, and full browser playtesting remain future work.
 
 ## Documentation
 - [15-phase roadmap](docs/15-phase-rebuild.md)
