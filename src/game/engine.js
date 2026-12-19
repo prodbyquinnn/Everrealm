@@ -2,9 +2,9 @@ import { seasons, locations, courses, jobs, spells, npcSeed, events, organizatio
 import { canon } from "./canon.js";
 import { BUSINESS_STARTUP_COST, createBusiness, validateBusiness, operateBusinessDay, restockBusiness, investBusiness, changeBusinessPrice, drawBusiness, repayBusinessDebt, hireBusinessWorker, dismissBusinessWorker, signSupplierContract, takeBusinessLoan, propertyUpkeepCost, formatCurrency } from "./economy.js";
 
-export const SAVE_KEY = "everrealm-save-v11";
+export const SAVE_KEY = "everrealm-save-v12";
 export const LEGACY_SAVE_KEY = "everrealm-save-v1";
-export const SAVE_VERSION = 11;
+export const SAVE_VERSION = 12;
 const freshTraining = () => ({magic:{control:0,theory:0,sessions:0,practiceXP:0,dailySessions:0,lastTrainingDay:-1},swordsmanship:{technique:0,footwork:0,sessions:0,practiceXP:0,dailySessions:0,lastTrainingDay:-1}});
 const clone = value => JSON.parse(JSON.stringify(value));
 const clamp = (value,min=0,max=100) => Math.max(min,Math.min(max,value));
