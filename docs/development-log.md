@@ -1,0 +1,33 @@
+# Everrealm Development Log
+
+## 2026-12-19 — Full 15-phase integration pass
+**Objective:** Move the fresh GitHub Everrealm from connected feature demo to a sturdier playable pre-alpha, without touching the old Base44 project.
+
+### Implemented
+- Reworked engine calendar and progression: 30-day months, 3-month seasons, yearly player/NPC aging, weekly NPC wealth/skill changes, and periodic NPC location updates.
+- Course system now charges tuition at enrollment and requires three dedicated study sessions before credentials and skill rewards.
+- Job progression tracks daily pay, experience, performance, and monthly reputation review.
+- Starter business has daily prototype income and monthly bookkeeping.
+- Added stronger player/world/save validation: character, wallet, stats, needs, skills, course records, employment, NPCs, organizations, market, events, and counters.
+- Added schema v2 saves, v1 migration, last-known-good browser backup, JSON export/import, and import validation.
+- Added installable PWA manifest and lightweight service worker shell/asset caching.
+- Expanded content to eight locations, eight courses, eight jobs, eight spells, eight NPCs, and eight choice events.
+- Event UI now renders titles, descriptions, and options from the content catalog instead of a hardcoded four-event list.
+- Expanded engine regression coverage to 18 test cases.
+- Updated architecture notes, phase ledger, and README.
+
+### Verification
+- GitHub Actions run #16: Node 22 npm install, 13 engine tests, and production build all passed.
+- GitHub Actions run #21: PWA manifest/service-worker changes passed npm install, tests, and production build.
+- Run #28 is queued for the newest catalog and stricter validation changes at the time of this log.
+- No desktop/mobile browser playtest has been performed in this chat; no live deployment or hosted backend is claimed.
+
+### Remaining high-priority work
+- Confirm latest CI run #28.
+- Run browser playtests on mobile and desktop, including offline restart, import/export, event handling, course enrollment, jobs, travel, and time advance.
+- Improve simulation architecture into separated calendar, economy, NPC, social, education, career, magic, and event modules as the codebase grows.
+- Deepen NPC schedules/memory, business staffing/market demand, property upkeep, career advancement, school terms, world event chains, and player life-path balance.
+- Add IndexedDB save storage with versioned recovery and cross-tab conflict detection; current localStorage approach is modest and browser-local.
+- Add accessibility/performance audit, dependency review, deployment configuration, privacy/age-rating documentation, and release checklist before public launch.
+
+**Verdict:** All 15 roadmap phases have a connected pre-alpha implementation. This is not yet a fully balanced, browser-playtested, release-certified simulation.
