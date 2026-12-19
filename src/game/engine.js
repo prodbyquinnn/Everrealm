@@ -1,4 +1,4 @@
-import { seasons, locations, courses, jobs, spells, npcSeed, events, organizations } from "./content.js";
+import { seasons, locations, courses, jobs, spells, npcSeed, events, organizations, trainingInstructors } from "./content.js";
 import { canon } from "./canon.js";
 
 export const SAVE_KEY = "everrealm-save-v4";
@@ -90,12 +90,17 @@ export function act(state,action){
   const track=action.track,focus=action.focus;
   const allowed=track==="magic"?["control","theory"]:track==="swordsmanship"?["technique","footwork"]:[];
   if(!allowed.includes(focus))return fail(state,"Choose a valid training focus.");
-  const record=p.training[track];record[focus]++;record.sessions++;
+  const instructor=action.instructorId?trainingInstructors.find(item=>item.id===action.instructorId):null;
+  if(action.instructorId&&!instructor)return fail(state,"Instructor not found.");
+  if(instructor&&(instructor.location!==p.location||instructor.track!==track||instructor.focus!==focus))return fail(state,"That instructor is not available for this lesson here.");
+  if(instructor&&p.money<instructor.fee)return fail(state,"Not enough coins for the instructor lesson.");
+  if(instructor)p.money-=instructor.fee;
+  const record=p.training[track];record[focus]+=instructor?instructor.quality:1;record.sessions++;
   skillUp(p,track,1);
   if(track==="magic"){
    p.magic=p.skills.magic>=5?"Adept":p.skills.magic>=3?"Apprentice":"Novice";p.focus=clamp(p.focus-4);
-   log(s,focus==="control"?"Practiced controlled mana shaping under careful repetition.":"Studied mana principles and refined magical understanding.","magic");
-  }else log(s,focus==="technique"?"Practiced sword forms, guard transitions, and measured technique.":"Worked on balance, distance, and deliberate footwork.","training");
+   log(s,instructor?"Received "+instructor.title.toLowerCase()+" instruction from "+instructor.name+". "+instructor.style:(focus==="control"?"Practiced controlled mana shaping under careful repetition.":"Studied mana principles and refined magical understanding."),"magic");
+  }else log(s,instructor?"Received "+instructor.title.toLowerCase()+" instruction from "+instructor.name+". "+instructor.style:(focus==="technique"?"Practiced sword forms, guard transitions, and measured technique.":"Worked on balance, distance, and deliberate footwork."),"training");
   break;
  }
  case "magic":skillUp(p,"magic");p.magic=p.skills.magic>=5?"Adept":p.skills.magic>=3?"Apprentice":"Novice";p.focus=clamp(p.focus-4);log(s,"Practiced magic. Your control improved.","magic");break;
@@ -132,4 +137,4 @@ export function migrateSave(old){if(!old||![1,2,3].includes(old.version))throw n
 export function exportSave(state){return JSON.stringify(state,null,2)}
 export function importSave(json){const parsed=JSON.parse(json);const migrated=parsed.version<SAVE_VERSION?migrateSave(parsed):parsed;validateState(migrated);return migrated}
 export function resetGame(){localStorage.removeItem(SAVE_KEY);localStorage.removeItem(SAVE_KEY+"-backup");localStorage.removeItem("everrealm-save-v3");localStorage.removeItem("everrealm-save-v2");localStorage.removeItem(LEGACY_SAVE_KEY);return freshGame()}
-export {courses,jobs,spells,locations,events};
+export {courses,jobs,spells,locations,events,trainingInstructors};
