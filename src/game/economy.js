@@ -24,7 +24,7 @@ export const createBusiness = (ownerName="Traveling Goods") => ({
  fixedCosts:1,dailyWages:0,employees:[],debt:0,revenueTotal:0,costTotal:0,
  inventoryPurchasesTotal:0,ownerDrawTotal:0,debtRepaidTotal:0,
  supplierContract:null,loanPrincipalTotal:0,loanInterestTotal:0,loansTaken:0,taxesPaidTotal:0,
- profitTotal:0,unitsSold:0,lastDay:{revenue:0,costs:0,profit:0,unitsSold:0,demand:0,cogs:0,operatingCosts:0,cashFlow:0,marketFactor:1,marketPhase:"Steady"}
+ profitTotal:0,unitsSold:0,lastDay:{revenue:0,costs:0,profit:0,unitsSold:0,demand:0,serviceCapacity:3,unservedDemand:0,workerProductivity:0,cogs:0,operatingCosts:0,cashFlow:0,marketFactor:1,marketPhase:"Steady"}
 });
 
 export function validateBusiness(b){
