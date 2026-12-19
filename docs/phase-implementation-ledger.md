@@ -56,7 +56,7 @@
 - [x] GitHub Actions workflow added to run tests and production build.
 - [x] GitHub Actions run #28 passed npm install, all 18 regression tests, and Vite production build on Node 22, including PWA, expanded catalogs, and stricter state validation.
 - [x] CI run #32 passed final accessibility/readability CSS changes.
-- [ ] CI run #38 confirms final vector PWA icon and documentation changes.
+- [x] CI run #38 passed after final vector PWA icon and manifest updates.
 - [ ] Browser playtest completed on mobile and desktop.
 - [ ] Release-candidate balancing, accessibility, persistence recovery, and full integration review completed.
 
