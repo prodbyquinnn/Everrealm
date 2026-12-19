@@ -228,6 +228,7 @@ function dailyUpdate(state){
  if(p.business){p.business=operateBusinessDay(p.business,p.reputation);if(p.business.lastDay.unitsSold>0||p.business.lastDay.profit!==0)log(state,"Business day: sold "+p.business.lastDay.unitsSold+" units, revenue "+formatCurrency(p.business.lastDay.revenue)+", costs "+formatCurrency(p.business.lastDay.costs)+", net "+formatCurrency(p.business.lastDay.profit)+".","economy") }
  for(const n of w.npcs){n.ageDays=(n.ageDays||0)+1;if(n.ageDays>=360){n.age++;n.ageDays=0;log(state,`${n.name} celebrated another birthday.`,"world")}if((w.stats.days+1)%7===0){n.wealth=Math.max(0,n.wealth+(n.job.includes("student")?0:2));if(n.goal&&n.memories?.length>0)n.skill=Math.min(20,n.skill+1)}if((w.stats.days+1)%30===0){const regionalPlaces=locations.map(place=>place.name);n.location=regionalPlaces[(Math.floor((w.stats.days+1)/30)+n.skill)%regionalPlaces.length]}}
  w.stats.days++;
+ for(const track of Object.values(p.training)){track.dailySessions=0;track.lastTrainingDay=w.stats.days;}
  p.timeOfDay=DAY_START_MINUTES;
  updateNpcRoutines(state);
  p.day++;if(p.day>30){p.day=1;p.month++;if(p.month>3){p.month=1;p.season=(p.season+1)%4;if(p.season===0){p.age++;p.year++;w.stats.years++;log(state,`A new year begins. You are now ${p.age}.`,"milestone")}}}
