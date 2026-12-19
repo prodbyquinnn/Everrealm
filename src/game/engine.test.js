@@ -88,8 +88,14 @@ test("a new day restores full training efficiency",()=>{
   s.player.training.magic.practiceXP=40;
   s.player.training.magic.dailySessions=4;
   s.player.training.magic.lastTrainingDay=0;
+  s.player.training.swordsmanship.dailySessions=3;
+  s.player.training.swordsmanship.lastTrainingDay=0;
   const day=advanceTime(s,1);
   assert.equal(day.ok,true);
+  assert.equal(day.state.player.training.magic.dailySessions,0);
+  assert.equal(day.state.player.training.magic.lastTrainingDay,1);
+  assert.equal(day.state.player.training.swordsmanship.dailySessions,0);
+  assert.equal(day.state.player.training.swordsmanship.lastTrainingDay,1);
   const next=act(day.state,{type:"training",track:"magic",focus:"control",energy:12});
   assert.equal(next.ok,true);
   assert.equal(next.state.player.training.magic.practiceXP,80);
