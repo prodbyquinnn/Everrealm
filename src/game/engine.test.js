@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {freshGame,act,advanceTime,validateState,exportSave,importSave,migrateSave,resetGame,courses,jobs,getEventsForLocation,trainingInstructors,swordStyles,sparringOpponents} from "./engine.js";
+import {freshGame,act,advanceTime,validateState,exportSave,importSave,migrateSave,resetGame,courses,jobs,getEventsForLocation,trainingInstructors,swordStyles,sparringOpponents,weaponCatalog} from "./engine.js";
 import {createBusiness,operateBusinessDay,restockBusiness,drawBusiness,repayBusinessDebt,formatCurrency} from "./economy.js";
 
 
@@ -47,7 +47,7 @@ test("sleep advances one simulated day and restores energy",()=>{
  assert.equal(validateState(r.state),true);
 });
 
-test("v6 saves migrate to v10 with a safe morning clock and practice fields",()=>{
+test("v6 saves migrate to v11 with a safe morning clock and practice fields",()=>{
  const old=freshGame();
  old.version=6;
  delete old.player.timeOfDay;
@@ -58,7 +58,7 @@ test("v6 saves migrate to v10 with a safe morning clock and practice fields",()=
  delete old.player.training.swordsmanship.dailySessions;
  delete old.player.training.swordsmanship.lastTrainingDay;
  const migrated=migrateSave(old);
- assert.equal(migrated.version,10);
+ assert.equal(migrated.version,11);
  assert.equal(migrated.player.timeOfDay,480);
  assert.equal(migrated.player.training.magic.practiceXP,0);
  assert.equal(migrated.player.training.magic.lastTrainingDay,-1);
@@ -118,7 +118,7 @@ test("v7 saves preserve their clock while receiving new mastery fields",()=>{
  delete old.player.training.swordsmanship.dailySessions;
  delete old.player.training.swordsmanship.lastTrainingDay;
  const migrated=migrateSave(old);
- assert.equal(migrated.version,10);
+ assert.equal(migrated.version,11);
  assert.equal(migrated.player.timeOfDay,615);
  assert.equal(migrated.player.training.magic.practiceXP,0);
  assert.equal(validateState(migrated),true);
@@ -198,7 +198,7 @@ test("v8 save migration preserves the full business ledger and mastery progress"
  old.player.business={...createBusiness(),cash:41,price:6,debt:7,ownerDrawTotal:12,inventoryPurchasesTotal:20};
  old.player.training.magic.practiceXP=35;
  const migrated=migrateSave(old);
- assert.equal(migrated.version,10);
+ assert.equal(migrated.version,11);
  assert.equal(migrated.player.business.cash,41);
  assert.equal(migrated.player.business.price,6);
  assert.equal(migrated.player.business.debt,7);
@@ -248,19 +248,113 @@ test("daily NPC simulation is reproducible from the saved world seed",()=>{
  assert.deepEqual(a.state.world.chronicle,b.state.world.chronicle);
 });
 
-test("v9 saves migrate deterministic RNG and individualized NPC routines",()=>{
+test("v10 saves migrate deterministic RNG, NPC routines, and combat inventory",()=>{
  const old=freshGame({seed:98765});
  old.version=9;
  delete old.world.rng;
  for(const npc of old.world.npcs){delete npc.routineSeed;delete npc.goalProgress;delete npc.goalStatus;delete npc.schedule}
  const migrated=migrateSave(old);
- assert.equal(migrated.version,10);
+ assert.equal(migrated.version,11);
  assert.ok(Number.isInteger(migrated.world.rng.seed)&&migrated.world.rng.seed>0);
  assert.ok(migrated.world.npcs.every(npc=>Number.isInteger(npc.routineSeed)&&npc.schedule&&npc.goalStatus==="active"));
  assert.equal(validateState(migrated),true);
 });
 
-test("fresh game has valid v2 character, world, and wallet",()=>{const s=freshGame();assert.equal(s.version,10);assert.equal(s.player.age,16);assert.equal(s.player.money,50);assert.equal(s.player.location,"Vaeldorn");assert.equal(s.world.locations[0].id,"vaeldorn");assert.ok(s.world.npcs.length>=4);assert.equal(validateState(s),true)});
+
+test("new characters begin with a single practice sword and an expandable weapon inventory",()=>{
+ const state=freshGame();
+ assert.deepEqual(state.player.combat.inventory,["practice-sword"]);
+ assert.equal(state.player.combat.weapon.id,"practice-sword");
+ assert.equal(state.player.combat.weapon.weaponClass,"sword");
+ assert.deepEqual(weaponCatalog.map(item=>item.weaponClass),["sword","spear","dagger","staff","greatsword"]);
+ assert.ok(weaponCatalog.every(item=>item.loreStatus==="compatible-expansion"));
+ assert.equal(validateState(state),true);
+});
+
+test("players can purchase and equip a weapon class without losing prior equipment",()=>{
+ let state=freshGame();
+ const bought=act(state,{type:"weapon-buy",id:"training-spear",energy:0});
+ assert.equal(bought.ok,true);
+ assert.equal(bought.state.player.money,50-85);
+ assert.deepEqual(bought.state.player.combat.inventory,["practice-sword","training-spear"]);
+ const equipped=act(bought.state,{type:"weapon-equip",id:"training-spear",energy:0});
+ assert.equal(equipped.ok,true);
+ assert.equal(equipped.state.player.combat.weapon.id,"training-spear");
+ assert.equal(equipped.state.player.combat.weapon.weaponClass,"spear");
+ assert.equal(equipped.state.player.combat.weapon.condition,95);
+ assert.equal(validateState(equipped.state),true);
+});
+
+test("weapon purchases reject unknown, duplicate, and unaffordable items",()=>{
+ const state=freshGame();
+ const unknown=act(state,{type:"weapon-buy",id:"not-a-weapon",energy:0});
+ assert.equal(unknown.ok,false);
+ const duplicate=act(state,{type:"weapon-buy",id:"practice-sword",energy:0});
+ assert.equal(duplicate.ok,false);
+ state.player.money=10;
+ const unaffordable=act(state,{type:"weapon-buy",id:"training-spear",energy:0});
+ assert.equal(unaffordable.ok,false);
+ assert.equal(state.player.combat.inventory.length,1);
+});
+
+test("weapon training increases class-specific proficiency and wears the equipped item",()=>{
+ let state=freshGame();
+ state=act(state,{type:"weapon-buy",id:"training-spear",energy:0}).state;
+ state=act(state,{type:"weapon-equip",id:"training-spear",energy:0}).state;
+ const trained=act(state,{type:"training",track:"swordsmanship",focus:"technique",energy:12});
+ assert.equal(trained.ok,true);
+ assert.equal(trained.state.player.combat.proficiency.spear,1);
+ assert.equal(trained.state.player.combat.proficiency.practiceSword,0);
+ assert.equal(trained.state.player.combat.weapon.condition,94);
+ assert.equal(trained.state.player.combat.weaponConditions["training-spear"],94);
+ assert.equal(validateState(trained.state),true);
+});
+
+test("sparring uses the equipped weapon class proficiency and abstract weapon attributes",()=>{
+ let state=freshGame();
+ state=act(state,{type:"weapon-buy",id:"training-spear",energy:0}).state;
+ state=act(state,{type:"weapon-equip",id:"training-spear",energy:0}).state;
+ state.player.skills.swordsmanship=4;
+ state.player.training.swordsmanship.technique=3;
+ state.player.training.swordsmanship.footwork=2;
+ state.player.combat.proficiency.spear=2;
+ const result=act(state,{type:"spar",opponentId:"academy-initiate"});
+ assert.equal(result.ok,true);
+ assert.equal(result.state.player.combat.weapon.condition,90);
+ assert.equal(result.state.player.combat.proficiency.spear,4);
+ assert.equal(result.state.player.combat.proficiency.practiceSword,0);
+ assert.equal(validateState(result.state),true);
+});
+
+test("repair restores the equipped weapon using its own repair rate",()=>{
+ let state=freshGame();
+ state=act(state,{type:"weapon-buy",id:"training-spear",energy:0}).state;
+ state=act(state,{type:"weapon-equip",id:"training-spear",energy:0}).state;
+ state.player.combat.weapon.condition=80;
+ state.player.combat.weaponConditions["training-spear"]=80;
+ const result=act(state,{type:"repair-weapon",energy:0});
+ assert.equal(result.ok,true);
+ assert.equal(result.state.player.combat.weapon.condition,95);
+ assert.equal(result.state.player.money,50-85-4);
+ assert.equal(result.state.player.combat.weaponConditions["training-spear"],95);
+ assert.equal(validateState(result.state),true);
+});
+
+test("v10 saves migrate combat inventory while preserving equipped weapon condition and proficiency",()=>{
+ const old=freshGame();
+ old.version=10;
+ old.player.combat={swordStyle:"duelist-line",weapon:{id:"practice-sword",condition:62},proficiency:{practiceSword:9}};
+ const migrated=migrateSave(old);
+ assert.equal(migrated.version,11);
+ assert.deepEqual(migrated.player.combat.inventory,["practice-sword"]);
+ assert.equal(migrated.player.combat.weapon.id,"practice-sword");
+ assert.equal(migrated.player.combat.weapon.condition,62);
+ assert.equal(migrated.player.combat.proficiency.practiceSword,9);
+ assert.equal(migrated.player.combat.proficiency.spear,0);
+ assert.equal(validateState(migrated),true);
+});
+
+test("fresh game has valid v2 character, world, and wallet",()=>{const s=freshGame();assert.equal(s.version,11);assert.equal(s.player.age,16);assert.equal(s.player.money,50);assert.equal(s.player.location,"Vaeldorn");assert.equal(s.world.locations[0].id,"vaeldorn");assert.ok(s.world.npcs.length>=4);assert.equal(validateState(s),true)});
 test("actions improve skills and create chronicle entries",()=>{const s=freshGame();const r=act(s,{type:"study"});assert.equal(r.ok,true);assert.equal(r.state.player.skills.knowledge,2);assert.ok(r.state.world.chronicle.length);assert.equal(validateState(r.state),true)});
 test("energy guard blocks actions without mutating original state",()=>{const s=freshGame();s.player.energy=0;const r=act(s,{type:"study"});assert.equal(r.ok,false);assert.equal(r.state,s);assert.equal(s.player.skills.knowledge,1)});
 test("course enrollment charges tuition but credential requires three study sessions",()=>{let s=freshGame();let r=act(s,{type:"course",id:"foundations"});assert.equal(r.ok,true);s=r.state;assert.equal(s.player.money,42);assert.equal(s.player.credentials.length,0);for(let i=0;i<3;i++){r=act(s,{type:"study-course",id:"foundations",energy:0});assert.equal(r.ok,true);s=r.state}assert.ok(s.player.credentials.includes("Foundation Certificate"));assert.equal(s.player.skills.knowledge,6)});
@@ -270,8 +364,8 @@ test("event choice resolves pending event and applies outcome",()=>{const s=fres
 test("invalid negative wallet and calendar are rejected",()=>{const s=freshGame();s.player.money=-1;assert.throws(()=>validateState(s));const t=freshGame();t.player.month=99;assert.throws(()=>validateState(t))});
 test("advance is capped and invalid durations do not change save",()=>{const s=freshGame();const r=advanceTime(s,361);assert.equal(r.ok,false);assert.equal(r.state,s)});
 test("one year of time advances player and NPC age by one year",()=>{const s=freshGame();s.world.pendingEvent=null;const r=advanceTime(s,360);assert.equal(r.ok,true);assert.equal(r.state.player.age,17);assert.equal(r.state.player.year,1043);assert.equal(r.state.world.npcs[0].age,20)});
-test("save export/import round trips state and rejects tampering",()=>{const s=freshGame({name:"Test Adventurer"});const imported=importSave(exportSave(s));assert.equal(imported.player.name,"Test Adventurer");assert.equal(imported.version,10);imported.player.money=-10;assert.throws(()=>importSave(exportSave(imported)))});
-test("legacy v1 save migration upgrades fields and schema",()=>{const old=freshGame();old.version=1;delete old.player.courseProgress;delete old.player.jobPerformance;const migrated=migrateSave(old);assert.equal(migrated.version,10);assert.deepEqual(migrated.player.courseProgress,{});assert.equal(migrated.player.jobPerformance,0);assert.equal(validateState(migrated),true)});
+test("save export/import round trips state and rejects tampering",()=>{const s=freshGame({name:"Test Adventurer"});const imported=importSave(exportSave(s));assert.equal(imported.player.name,"Test Adventurer");assert.equal(imported.version,11);imported.player.money=-10;assert.throws(()=>importSave(exportSave(imported)))});
+test("legacy v1 save migration upgrades fields and schema",()=>{const old=freshGame();old.version=1;delete old.player.courseProgress;delete old.player.jobPerformance;const migrated=migrateSave(old);assert.equal(migrated.version,11);assert.deepEqual(migrated.player.courseProgress,{});assert.equal(migrated.player.jobPerformance,0);assert.equal(validateState(migrated),true)});
 test("business earns a bounded daily prototype income and records operation",()=>{let s=freshGame();s=act(s,{type:"business",energy:0}).state;const r=advanceTime(s,1);assert.equal(r.ok,true);assert.equal(r.state.player.money,15);assert.equal(r.state.player.business.daysOpen,1);assert.equal(r.state.player.business.lastDay.profit,7)});
 
 test("duplicate course enrollment is rejected without a second tuition charge",()=>{let s=freshGame();s=act(s,{type:"course",id:"foundations",energy:0}).state;const money=s.player.money;const r=act(s,{type:"course",id:"foundations",energy:0});assert.equal(r.ok,false);assert.equal(r.state,s);assert.equal(s.player.money,money)});
@@ -299,7 +393,7 @@ test("v2 save migration preserves player progress and safely replaces placeholde
  old.player.skills.magic=7;
  old.world.chronicle=[{id:"old-entry",date:"Spring 1, Year 1042",text:"A remembered day",kind:"personal"}];
  const migrated=migrateSave(old);
- assert.equal(migrated.version,10);
+ assert.equal(migrated.version,11);
  assert.equal(migrated.player.name,"Returning Player");
  assert.equal(migrated.player.money,321);
  assert.equal(migrated.player.skills.magic,7);
@@ -341,7 +435,7 @@ test("random event roll selects from the current location event pool",()=>{
 test("magic training improves control and theory independently with practice XP",()=>{let s=freshGame();let r=act(s,{type:"training",track:"magic",focus:"control"});assert.equal(r.ok,true);s=r.state;assert.equal(s.player.skills.magic,0);assert.equal(s.player.training.magic.control,1);assert.equal(s.player.training.magic.theory,0);assert.equal(s.player.training.magic.practiceXP,40);assert.equal(s.player.energy,73);r=act(s,{type:"training",track:"magic",focus:"theory"});assert.equal(r.ok,true);assert.equal(r.state.player.training.magic.sessions,2);assert.equal(r.state.player.training.magic.practiceXP,70);assert.equal(r.state.player.training.magic.dailySessions,2);assert.equal(validateState(r.state),true)});
 test("swordsmanship training tracks technique and footwork separately",()=>{const s=freshGame();const r=act(s,{type:"training",track:"swordsmanship",focus:"footwork"});assert.equal(r.ok,true);assert.equal(r.state.player.skills.swordsmanship,0);assert.equal(r.state.player.training.swordsmanship.footwork,1);assert.equal(r.state.player.training.swordsmanship.technique,0);assert.equal(r.state.player.training.swordsmanship.practiceXP,40);assert.equal(validateState(r.state),true)});
 test("combat training rejects invalid focus and respects fatigue guard",()=>{const s=freshGame();const bad=act(s,{type:"training",track:"swordsmanship",focus:"spellcasting"});assert.equal(bad.ok,false);const tired=freshGame();tired.player.energy=5;const blocked=act(tired,{type:"training",track:"magic",focus:"control"});assert.equal(blocked.ok,false);assert.equal(tired.player.training.magic.sessions,0)});
-test("v3 save migration adds swordsmanship and training without losing progress",()=>{const old=freshGame({name:"Returning Blade"});old.version=3;old.player.money=222;old.player.skills.magic=4;delete old.player.skills.swordsmanship;delete old.player.training;const migrated=migrateSave(old);assert.equal(migrated.version,10);assert.equal(migrated.player.money,222);assert.equal(migrated.player.skills.magic,4);assert.equal(migrated.player.skills.swordsmanship,0);assert.equal(migrated.player.training.magic.sessions,0);assert.equal(validateState(migrated),true)});
+test("v3 save migration adds swordsmanship and training without losing progress",()=>{const old=freshGame({name:"Returning Blade"});old.version=3;old.player.money=222;old.player.skills.magic=4;delete old.player.skills.swordsmanship;delete old.player.training;const migrated=migrateSave(old);assert.equal(migrated.version,11);assert.equal(migrated.player.money,222);assert.equal(migrated.player.skills.magic,4);assert.equal(migrated.player.skills.swordsmanship,0);assert.equal(migrated.player.training.magic.sessions,0);assert.equal(validateState(migrated),true)});
 
 test("local instructors charge their fee and improve only their taught focus",()=>{let s=freshGame();const teacher=trainingInstructors.find(item=>item.id==="sera-lume");const r=act(s,{type:"training",track:"magic",focus:"control",instructorId:teacher.id,energy:12});assert.equal(r.ok,true);assert.equal(r.state.player.money,50-teacher.fee);assert.equal(r.state.player.training.magic.control,teacher.quality);assert.equal(r.state.player.training.magic.theory,0);assert.ok(r.state.world.chronicle[0].text.includes(teacher.name));assert.equal(validateState(r.state),true)});
 test("instructors cannot be used outside their location or for another discipline",()=>{const s=freshGame();const teacher=trainingInstructors.find(item=>item.id==="tavian-orrel");const wrongPlace=act(s,{type:"training",track:"magic",focus:"theory",instructorId:teacher.id,energy:12});assert.equal(wrongPlace.ok,false);assert.equal(s.player.money,50);s.player.location="Highward Terrace";const wrongFocus=act(s,{type:"training",track:"magic",focus:"control",instructorId:teacher.id,energy:12});assert.equal(wrongFocus.ok,false)});
@@ -350,12 +444,12 @@ test("instructor lesson fails without sufficient fee and leaves original save un
 test("sword styles are recognized, selected, and marked as compatible expansions",()=>{const s=freshGame();assert.ok(swordStyles.some(style=>style.id==="balanced-form"));assert.ok(swordStyles.every(style=>style.loreStatus==="compatible-expansion"));const r=act(s,{type:"training",track:"swordsmanship",focus:"technique",styleId:"duelist-line"});assert.equal(r.ok,true);assert.equal(r.state.player.combat.swordStyle,"duelist-line");assert.equal(r.state.player.combat.weapon.condition,99);assert.equal(validateState(r.state),true)});
 test("sparring uses opponent difficulty, weapon condition, and proficiency",()=>{let s=freshGame();s.player.skills.swordsmanship=4;s.player.training.swordsmanship.technique=3;s.player.training.swordsmanship.footwork=2;s.player.combat.proficiency.practiceSword=2;const r=act(s,{type:"spar",opponentId:"academy-initiate"});assert.equal(r.ok,true);assert.equal(r.state.player.combat.weapon.condition,95);assert.equal(r.state.player.combat.proficiency.practiceSword,4);assert.equal(r.state.player.training.swordsmanship.technique,4);assert.equal(validateState(r.state),true)});
 test("sparring rejects broken equipment and unknown opponents without changing save",()=>{const s=freshGame();s.player.combat.weapon.condition=0;const broken=act(s,{type:"spar",opponentId:"academy-initiate"});assert.equal(broken.ok,false);assert.equal(broken.state,s);const unknown=act(s,{type:"spar",opponentId:"not-real"});assert.equal(unknown.ok,false);assert.equal(unknown.state,s)});
-test("v4 saves migrate with default sword style, practice weapon, and proficiency",()=>{const old=freshGame();old.version=4;delete old.player.combat;const migrated=migrateSave(old);assert.equal(migrated.version,10);assert.equal(migrated.player.combat.swordStyle,"balanced-form");assert.equal(migrated.player.combat.weapon.condition,100);assert.equal(validateState(migrated),true)});
+test("v4 saves migrate with default sword style, practice weapon, and proficiency",()=>{const old=freshGame();old.version=4;delete old.player.combat;const migrated=migrateSave(old);assert.equal(migrated.version,11);assert.equal(migrated.player.combat.swordStyle,"balanced-form");assert.equal(migrated.player.combat.weapon.condition,100);assert.equal(validateState(migrated),true)});
 
 test("practice weapon can be repaired for a condition-based fee",()=>{const s=freshGame();s.player.combat.weapon.condition=70;const r=act(s,{type:"repair-weapon",energy:0});assert.equal(r.ok,true);assert.equal(r.state.player.combat.weapon.condition,100);assert.equal(r.state.player.money,47);assert.ok(r.state.world.chronicle[0].text.includes("3 bronze"));assert.equal(validateState(r.state),true)});
 test("repair rejects full condition and insufficient funds without mutating state",()=>{const s=freshGame();const full=act(s,{type:"repair-weapon",energy:0});assert.equal(full.ok,false);const worn=freshGame();worn.player.combat.weapon.condition=10;worn.player.money=0;const poor=act(worn,{type:"repair-weapon",energy:0});assert.equal(poor.ok,false);assert.equal(poor.state,worn)});
 
-test("v5 saves migrate into the expanded finance and business schema",()=>{const old=freshGame();old.version=5;delete old.player.finance;const migrated=migrateSave(old);assert.equal(migrated.version,10);assert.deepEqual(migrated.player.finance,{savings:0,debt:0,lifetimeIncome:0,lifetimeExpenses:0});assert.equal(validateState(migrated),true)});
+test("v5 saves migrate into the expanded finance and business schema",()=>{const old=freshGame();old.version=5;delete old.player.finance;const migrated=migrateSave(old);assert.equal(migrated.version,11);assert.deepEqual(migrated.player.finance,{savings:0,debt:0,lifetimeIncome:0,lifetimeExpenses:0});assert.equal(validateState(migrated),true)});
 test("business has separate cash, stock, price, costs, and a daily profit-and-loss record",()=>{let s=freshGame();s=act(s,{type:"business",energy:0}).state;assert.equal(s.player.money,15);assert.equal(s.player.business.cash,20);assert.equal(s.player.business.inventory.goods,7);const r=advanceTime(s,1);assert.equal(r.ok,true);assert.equal(r.state.player.business.daysOpen,1);assert.equal(r.state.player.business.lastDay.unitsSold,4);assert.equal(r.state.player.business.lastDay.revenue,16);assert.equal(r.state.player.business.lastDay.costs,9);assert.equal(r.state.player.business.lastDay.profit,7);assert.equal(r.state.player.money,15)});
 test("business restocking uses business cash and rejects unaffordable orders",()=>{let s=freshGame();s=act(s,{type:"business",energy:0}).state;let r=act(s,{type:"business-restock",quantity:5,energy:0});assert.equal(r.ok,true);assert.equal(r.state.player.business.cash,10);assert.equal(r.state.player.business.inventory.goods,12);const poor={...r.state,player:{...r.state.player,business:{...r.state.player.business,cash:0}}};r=act(poor,{type:"business-restock",quantity:5,energy:0});assert.equal(r.ok,false)});
 test("owner investment moves money into business cash without creating profit",()=>{let s=freshGame();s=act(s,{type:"business",energy:0}).state;const r=act(s,{type:"business-invest",amount:5,energy:0});assert.equal(r.ok,true);assert.equal(r.state.player.money,10);assert.equal(r.state.player.business.cash,25);assert.equal(r.state.player.business.profitTotal,0)});
@@ -364,4 +458,4 @@ test("business payroll is a real daily expense and hiring is capped",()=>{let s=
 test("personal savings deposits and withdrawals preserve total wallet plus savings",()=>{let s=freshGame();let r=act(s,{type:"deposit",amount:20,energy:0});assert.equal(r.ok,true);assert.equal(r.state.player.money+r.state.player.finance.savings,50);r=act(r.state,{type:"withdraw",amount:5,energy:0});assert.equal(r.ok,true);assert.equal(r.state.player.money,35);assert.equal(r.state.player.finance.savings,15)});
 test("daily NPC simulation maintains activity and dated memory records",()=>{const s=freshGame();const r=advanceTime(s,1);assert.equal(r.ok,true);assert.ok(r.state.world.npcs.every(n=>typeof n.activity==="string"));assert.ok(r.state.world.npcs.every(n=>Array.isArray(n.memories)))});
 
-test("new character reset removes every supported legacy save key including v9",()=>{const original=globalThis.localStorage;const removed=[];globalThis.localStorage={removeItem:key=>removed.push(key)};try{resetGame();for(const key of ["everrealm-save-v9","everrealm-save-v9-backup","everrealm-save-v8","everrealm-save-v8-backup","everrealm-save-v7","everrealm-save-v7-backup","everrealm-save-v6","everrealm-save-v6-backup","everrealm-save-v5","everrealm-save-v4","everrealm-save-v3","everrealm-save-v2","everrealm-save-v1"])assert.ok(removed.includes(key),key+" should be cleared")}finally{if(original===undefined)delete globalThis.localStorage;else globalThis.localStorage=original}});
+test("new character reset removes every supported legacy save key including v10",()=>{const original=globalThis.localStorage;const removed=[];globalThis.localStorage={removeItem:key=>removed.push(key)};try{resetGame();for(const key of ["everrealm-save-v10","everrealm-save-v10-backup","everrealm-save-v9","everrealm-save-v9-backup","everrealm-save-v8","everrealm-save-v8-backup","everrealm-save-v7","everrealm-save-v7-backup","everrealm-save-v6","everrealm-save-v6-backup","everrealm-save-v5","everrealm-save-v4","everrealm-save-v3","everrealm-save-v2","everrealm-save-v1"])assert.ok(removed.includes(key),key+" should be cleared")}finally{if(original===undefined)delete globalThis.localStorage;else globalThis.localStorage=original}});
