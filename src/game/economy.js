@@ -33,7 +33,7 @@ export function validateBusiness(b){
  !Number.isFinite(b.unitCost)||b.unitCost<1||!Number.isFinite(b.referencePrice)||b.referencePrice<1||
  !Number.isFinite(b.baseDemand)||b.baseDemand<0||!Number.isFinite(b.fixedCosts)||b.fixedCosts<0||
  !Number.isFinite(b.dailyWages)||b.dailyWages<0||
- ![b.revenueTotal,b.costTotal,b.inventoryPurchasesTotal,b.ownerDrawTotal,b.debtRepaidTotal,b.profitTotal,b.unitsSold].every(value=>Number.isFinite(value)&&value>=0)||
+ ![b.revenueTotal,b.costTotal,b.inventoryPurchasesTotal,b.ownerDrawTotal,b.debtRepaidTotal,b.unitsSold].every(value=>Number.isFinite(value)&&value>=0)||!Number.isFinite(b.profitTotal)||
  !b.lastDay||![b.lastDay.revenue,b.lastDay.costs,b.lastDay.profit,b.lastDay.unitsSold,b.lastDay.demand,b.lastDay.cogs,b.lastDay.operatingCosts,b.lastDay.cashFlow].every(Number.isFinite))
   throw new Error("Invalid business ledger");
  return true;
