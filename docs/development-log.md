@@ -71,3 +71,16 @@
 - GitHub Actions run `50470900392` completed successfully: **109/109 tests passed**, 0 failures, and the Vite production build passed.
 - PR #12 remains open as a draft. Main remains at `c9b6f1aa940d7b82c93575a4c19680b5f3f07fda`; no merge or deployment has been performed.
 - Manual mobile/desktop playtesting remains outstanding.
+
+
+## 2026-12-19 — P1 employment and account requirement
+
+- Quinn confirmed the guest-first account system as an approved requirement; the Suggestions and Roadmap pages in the Development Command Center were updated. Design is confirmed; code implementation remains pending.
+- Began P1 shift-based employment on `release/p0-integrity-candidate`.
+- Added workplace assignments to all eight job records.
+- Added explicit four-hour work shifts, attendance/time/energy/workday checks, completed/missed shift tracking, and wage/experience rewards only on completed shifts.
+- Removed passive wage payouts from daily time advancement.
+- Upgraded save schema to v15 and added v14 migration plus v14 local-save recovery/reset compatibility.
+- Updated Career UI to show workplace, shift wage, attendance totals, and a work-shift action.
+- First CI run exposed three failures: stale v14 backup-key assertions, and the shift-window check was evaluating the post-action clock. Corrected both areas; a fresh verification run is still required.
+- PR #12 remains draft and unmerged; main and deployment remain untouched.
