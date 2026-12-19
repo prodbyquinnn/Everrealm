@@ -5,6 +5,17 @@ export const trainingInstructors = [
   {id:"mara-thorne",name:"Mara Thorne",title:"Footwork coach",track:"swordsmanship",focus:"footwork",location:"Highward Terrace",fee:6,quality:3,style:"Distance, balance, and movement drills",loreStatus:"compatible-expansion"}
 ];
 
+export const swordStyles = [
+ {id:"balanced-form",name:"Balanced Form",description:"A measured foundation built around guard, timing, and adaptable movement.",bonus:0,loreStatus:"compatible-expansion"},
+ {id:"duelist-line",name:"Duelist Line",description:"A precise style that rewards clean technique and controlled distance.",bonus:2,loreStatus:"compatible-expansion"},
+ {id:"guardian-stance",name:"Guardian Stance",description:"A defensive style focused on stability, patience, and protecting space.",bonus:1,loreStatus:"compatible-expansion"}
+];
+export const sparringOpponents = [
+ {id:"academy-initiate",name:"Academy Initiate",challenge:7,description:"A beginner partner who tests fundamentals.",loreStatus:"compatible-expansion"},
+ {id:"yard-veteran",name:"Training Yard Veteran",challenge:15,description:"An experienced practice partner who punishes careless technique.",loreStatus:"compatible-expansion"},
+ {id:"senior-duelist",name:"Senior Duelist",challenge:25,description:"A demanding opponent for students with a reliable foundation.",loreStatus:"compatible-expansion"}
+];
+
 export const seasons = ["Spring", "Summer", "Autumn", "Winter"];
 export const locations = [
   {
