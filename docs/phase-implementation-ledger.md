@@ -19,7 +19,7 @@
 |---|---|---|---|
 | 1 | Vision & repository foundation | Implemented | Master blueprint, standards, React/Vite base, 15-phase plan |
 | 2 | Core loop & application shell | Implemented | Responsive navigation, state-driven pages, action feedback, daily/monthly advance |
-| 3 | Character creation & profile | Implemented | First-run name/pronouns flow, character attributes, traits, profile |
+| 3 | Character creation & profile | Implemented prototype | First-run identity, attributes, traits, profile; random race and rare birth-status generation remain to implement |
 | 4 | Calendar, aging & clock | Implemented prototype | 30-day months, 3-month seasons, yearly player/NPC age-up, daily ordered updates, capped batch advance |
 | 5 | Activities, needs & skills | Implemented prototype | Study, fitness, crafting, social, exploration, magic, rest; energy/needs/skill feedback |
 | 6 | Education & qualifications | Implemented prototype | Eight course tracks, enrollment/tuition, three-session study progress, credential and skill awards |
@@ -30,7 +30,7 @@
 | 11 | Relationships, reputation & influence | Implemented prototype | Social actions, bond values, reputation, organization membership/influence |
 | 12 | World map & discovery | Implemented prototype | Eight locations, unlock/travel costs, regional descriptions |
 | 13 | Events, consequences & chronicle | Implemented prototype | Eight authored world events with data-driven choices/effects and action history |
-| 14 | Organizations, businesses & property | Implemented prototype | Joinable organizations, starter business with daily prototype income/monthly books, property purchase and comfort effect |
+| 14 | Organizations, businesses, property & social institutions | Implemented prototype | Joinable organizations, starter business, property purchase; deep operations, playable peoples, lineage, noble houses, titles, and social mobility remain to implement |
 | 15 | Integration, persistence & release candidate | Incomplete | All prototype systems wired into UI; local browser save/load, regression tests, CI added; balance, deeper simulation, cloud sync, accessibility audit, and successful CI still pending |
 
 ## How to play locally
@@ -116,3 +116,19 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 - [ ] Add instructor quality, training locations, styles, equipment condition, sparring, and mastery assessments in later slices.
 
 **Scope note:** The current slice is a foundation, not a complete combat system. It does not yet simulate live battles, assign F–SS ranks, or imply that training alone guarantees combat superiority.
+
+
+## New approved direction — playable races and nobility
+- [x] Approve random race identity for the initial playable birth.
+- [x] Approve regional discovery and relationships as ways to encounter other peoples and form mixed-ancestry families.
+- [x] Approve generational continuation as a child, with prior-character legacy preserved.
+- [x] Approve distinct, balanced race qualities and trade-offs, separate from culture and individual traits.
+- [x] Approve rare/random noble birth as one possible starting circumstance.
+- [x] Approve exceptional merit as a path to a bestowed title.
+- [x] Approve rare, voluntary royal/noble marriage offers after major accomplishments.
+- [ ] Confirm the canon race/people list and any existing inheritance rules before populating the race catalog.
+- [ ] Design and test race inheritance, generation transitions, and noble-status state models.
+- [ ] Implement merit recognition, title grants, royal relationship thresholds, offers, and political consequences.
+- [ ] Integrate births, race/heritage, titles, marriage choices, and succession into the dated chronicle.
+
+**Scope note:** This records approved design direction, not implemented gameplay. Do not invent canon races, royal houses, title laws, or inheritance rules. Distinguish confirmed canon from compatible game expansions and pending approvals.
