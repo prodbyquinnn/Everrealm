@@ -4,7 +4,7 @@
 **Source of truth:** this repository  
 **Current branch:** default branch  
 **Release state:** connected pre-alpha vertical slice; not yet release-certified  
-**Test integrity:** 13 automated engine regression tests are in CI. Latest run is pending at time of ledger update; earlier run surfaced two defects that were fixed in follow-up commits. Production build result remains pending.
+**Test integrity:** GitHub Actions run #16 on Node 22 completed successfully: npm install, all 13 engine regression tests, and Vite production build passed. Offline/installable web app support was added in later commits and awaits the next CI run.
 
 ## Phase ledger
 
@@ -36,7 +36,7 @@
 
 ## Prototype boundaries / known limitations
 - Single player; no multiplayer or server-authoritative account system.
-- Browser localStorage save with a last-known-good JSON backup, schema v1→v2 migration, and manual JSON export/import; no cloud backup or cross-device sync.
+- Browser localStorage save with a last-known-good JSON backup, schema v1→v2 migration, and manual JSON export/import; PWA manifest and lightweight offline shell/asset cache; no cloud backup or cross-device sync.
 - Time and NPC simulation are simplified discrete ticks, not a full persistent world server.
 - NPC schedules, memory, business operations, organization governance, school terms, and job promotions are starter simulations.
 - Business currently has a basic daily income and monthly bookkeeping loop; staff/customer/competition/costs and business risk are not complete.
@@ -54,7 +54,8 @@
 - [x] Local save/load is wired to state changes.
 - [x] 13 Node test cases cover fresh state, actions, energy guard, staged courses, wage, event lock/choice, state validation, time cap/year, save export/import/migration, and starter business.
 - [x] GitHub Actions workflow added to run tests and production build.
-- [ ] Latest GitHub Actions tests and production build pass. Previous run failed 2 tests (instant course completion expectation and random event interrupting long time advances); both were addressed in later commits. Latest CI run is in progress.
+- [x] GitHub Actions run #16 passed npm install, all 13 regression tests, and Vite production build on Node 22. A previous run failed 2 tests and a JSX build issue; fixes are included before the green run.
+- [ ] CI rerun confirms the later PWA manifest/service-worker changes.
 - [ ] Browser playtest completed on mobile and desktop.
 - [ ] Release-candidate balancing, accessibility, persistence recovery, and full integration review completed.
 
