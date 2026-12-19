@@ -207,6 +207,15 @@ test("engine business draws transfer cash to wallet without recording revenue",(
  assert.equal(r.state.player.business.profitTotal,0);
 });
 
+test("personal debt can be repaid without changing lifetime expense records",()=>{
+ let state=freshGame();state.player.money=10;state.player.finance.debt=8;state.player.finance.lifetimeExpenses=20;
+ const result=act(state,{type:"personal-debt-repay",amount:5,energy:0});
+ assert.equal(result.ok,true);assert.equal(result.state.player.money,5);
+ assert.equal(result.state.player.finance.debt,3);
+ assert.equal(result.state.player.finance.lifetimeExpenses,20);
+ assert.equal(act(result.state,{type:"personal-debt-repay",amount:4,energy:0}).ok,false);
+});
+
 test("owned property charges daily upkeep and records shortfalls as personal debt",()=>{
  let state=freshGame();state.player.properties=["room","cottage"];state.player.money=1;
  const result=advanceTime(state,1);
