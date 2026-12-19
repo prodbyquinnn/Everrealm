@@ -472,7 +472,7 @@ export const events = [
         "label": "Ask around and return it",
         "effect": {
           "reputation": 3,
-          "relationship": 1
+          "relationship": {"npcId":"rowan-vale","amount":1}
         },
         "result": "The grateful owner rewards your honesty with a kind word."
       },
@@ -494,7 +494,7 @@ export const events = [
         "label": "Join the study circle",
         "effect": {
           "knowledge": 2,
-          "relationship": 2,
+          "relationship": {"npcId":"nella-fen","amount":2},
           "energy": -8
         },
         "result": "You learn a useful technique and make new friends."
@@ -525,7 +525,7 @@ export const events = [
       {
         "label": "Enjoy the fair",
         "effect": {
-          "relationship": 2,
+          "relationship": {"npcId":"rowan-vale","amount":2},
           "energy": 4
         },
         "result": "You spend a cheerful evening among the townsfolk."
@@ -550,7 +550,7 @@ export const events = [
         "label": "Ask a tutor about it",
         "effect": {
           "knowledge": 1,
-          "relationship": 1
+          "relationship": {"npcId":"selene-arclight","amount":1}
         },
         "result": "A tutor explains the basics of the phenomenon."
       }
@@ -574,7 +574,7 @@ export const events = [
         "label": "Recommend a local courier",
         "effect": {
           "social": 1,
-          "relationship": 1
+          "relationship": {"npcId":"bastian-quill","amount":1}
         },
         "result": "You help a neighbor find work and build a little goodwill."
       }
@@ -590,7 +590,7 @@ export const events = [
         "effect": {
           "craft": 1,
           "mood": 5,
-          "relationship": 1
+          "relationship": {"npcId":"elira-moss","amount":1}
         },
         "result": "The garden survives the chill. The volunteers invite you back."
       },
@@ -637,7 +637,7 @@ export const events = [
         "label": "Help repair the cart",
         "effect": {
           "craft": 1,
-          "relationship": 2
+          "relationship": {"npcId":"orren-pike","amount":2}
         },
         "result": "The cart rolls again. The neighbor offers a future favor."
       },
@@ -657,7 +657,7 @@ export const events = [
     "text": "A few Vaeldorn residents have gathered in a quiet courtyard to exchange local news and practical advice.",
     "choices": [
       {"label":"Join the discussion","effect":{"social":1,"knowledge":1,"mood":3},"result":"You trade useful ideas with your neighbors and leave with a better sense of the city."},
-      {"label":"Offer refreshments","effect":{"money":-2,"relationship":2,"reputation":1},"result":"Your small gesture makes the gathering warmer, and several residents remember your kindness."}
+      {"label":"Offer refreshments","effect":{"money":-2,"relationship":{"npcId":"mira-thorne","amount":2},"reputation":1},"result":"Your small gesture makes the gathering warmer, and several residents remember your kindness."}
     ]
   },
 ];
