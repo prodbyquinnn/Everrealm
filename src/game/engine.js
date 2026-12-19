@@ -93,4 +93,4 @@ export function migrateSave(old){const s=freshGame(old.player||{});s.player={...
 export function exportSave(state){return JSON.stringify(state,null,2)}
 export function importSave(json){const parsed=JSON.parse(json);const migrated=parsed.version===1?migrateSave(parsed):parsed;validateState(migrated);return migrated}
 export function resetGame(){localStorage.removeItem(SAVE_KEY);localStorage.removeItem(SAVE_KEY+"-backup");localStorage.removeItem(LEGACY_SAVE_KEY);return freshGame()}
-export {courses,jobs,spells,locations};
+export {courses,jobs,spells,locations,events};
