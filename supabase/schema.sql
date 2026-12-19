@@ -1,5 +1,6 @@
 -- Everrealm guest-first cloud saves.
--- Apply this migration in the Supabase SQL editor after creating the project.
+-- This is the full one-time schema for a new Supabase project. The identical
+-- versioned migration is stored in supabase/migrations/ for repeatable setup.
 create table if not exists public.cloud_saves (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -96,19 +97,3 @@ drop trigger if exists cloud_save_backup_before_update on public.cloud_saves;
 create trigger cloud_save_backup_before_update
 before update on public.cloud_saves
 for each row execute function public.backup_cloud_save_before_update();
-
--- Keep updated_at reliable even for future clients that omit the timestamp.
-create or replace function public.touch_cloud_save_updated_at()
-returns trigger
-language plpgsql
-as $$
-begin
-  new.updated_at = now();
-  return new;
-end;
-$$;
-
-drop trigger if exists cloud_saves_touch_updated_at on public.cloud_saves;
-create trigger cloud_saves_touch_updated_at
-  before update on public.cloud_saves
-  for each row execute function public.touch_cloud_save_updated_at();
