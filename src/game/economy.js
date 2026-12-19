@@ -33,7 +33,7 @@ export function validateBusiness(b){
  !Number.isInteger(b.inventory?.goods)||b.inventory.goods<0||!Array.isArray(b.employees)||b.employees.length>3||b.employees.some((worker,index)=>!worker||worker.id!=="worker-"+(index+1)||worker.role!=="Shop assistant"||!Number.isInteger(worker.dailyWage)||worker.dailyWage<1||!Number.isInteger(worker.productivity)||worker.productivity<1||worker.productivity>3)||
  !Number.isFinite(b.unitCost)||b.unitCost<1||!Number.isFinite(b.referencePrice)||b.referencePrice<1||
  !Number.isFinite(b.baseDemand)||b.baseDemand<0||!Number.isFinite(b.fixedCosts)||b.fixedCosts<0||
- !Number.isFinite(b.dailyWages)||b.dailyWages<0||
+ !Number.isFinite(b.dailyWages)||b.dailyWages<0||b.dailyWages!==b.employees.reduce((total,worker)=>total+worker.dailyWage,0)||
  ![b.revenueTotal,b.costTotal,b.inventoryPurchasesTotal,b.ownerDrawTotal,b.debtRepaidTotal,b.unitsSold,b.loanPrincipalTotal??0,b.loanInterestTotal??0,b.loansTaken??0,b.taxesPaidTotal??0].every(value=>Number.isFinite(value)&&value>=0)||!Number.isFinite(b.profitTotal)||
  (b.supplierContract!==undefined&&b.supplierContract!==null&&(!Number.isFinite(b.supplierContract.unitCost)||b.supplierContract.unitCost<1||!Number.isInteger(b.supplierContract.remainingUnits)||b.supplierContract.remainingUnits<0||!Number.isInteger(b.supplierContract.daysRemaining)||b.supplierContract.daysRemaining<1))||
  !b.lastDay||![b.lastDay.revenue,b.lastDay.costs,b.lastDay.profit,b.lastDay.unitsSold,b.lastDay.demand,b.lastDay.cogs,b.lastDay.operatingCosts,b.lastDay.cashFlow].every(Number.isFinite))
