@@ -91,6 +91,7 @@ export function restockBusiness(b,quantity=5){
 
 export function signSupplierContract(b){
  if(b.supplierContract&&b.supplierContract.daysRemaining>0)return {ok:false,business:b,message:"A supplier agreement is already active."};
+ if(b.unitCost<=1)return {ok:false,business:b,message:"Your current supplier cost is already at the minimum. No further discount is available."};
  const fee=5;if(b.cash<fee)return {ok:false,business:b,message:"The supplier agreement requires a 5-bronze signing fee."};
  const next=structuredClone(b);next.cash-=fee;
  next.supplierContract={supplier:"Vaeldorn Factors' Association",unitCost:Math.max(1,next.unitCost-1),remainingUnits:50,daysRemaining:30,feePaid:fee};
