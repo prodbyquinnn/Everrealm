@@ -73,6 +73,13 @@
 3. Deepen simulation systems: NPC routines and social memories, career progression, course calendars, business operations, property upkeep, economy balance, and optional cloud persistence.
 Use CI results and playtest feedback to fix defects first, then deepen simulation systems: NPC routines and social memories, career progression, course calendars, business operations, property upkeep, economy balance, richer event chains, and optional cloud persistence.
 
+## Regional simulation correction and event pools
+- [x] Replace legacy NPC monthly destinations with the Vaeldorn regional location catalog.
+- [x] Scope random and scheduled events to the player's current location.
+- [x] Add an original Vaeldorn courtyard event as a local starter event.
+- [x] Add regression tests for event eligibility, NPC movement boundaries, and event-roll selection.
+- [ ] Expand each district with multiple event chains and location-specific activity modifiers.
+
 ## Vaeldorn playable region implementation
 - [x] Replace generic Asterfall map and starter content with a Vaeldorn regional setting.
 - [x] Add seven original local districts/settlements, each labeled as compatible expansion.
