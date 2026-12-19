@@ -321,3 +321,21 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 - [ ] Add more varied social events and long-term relationship consequences; tune through manual playtesting.
 
 **Scope note:** This is the first tested social-graph slice. It tracks the player's relationship quality with individual NPCs and institutional standing, but it is not yet a full NPC-to-NPC graph or a broad reputation simulation. Influence is earned through relationships and organization membership, not wealth.
+
+
+## Phase 12 slice — regional routes and landmark discovery (2026-12-19)
+
+- [x] Add a data-driven local route graph connecting the existing Vaeldorn districts.
+- [x] Require travel to follow a directly mapped route; players can move through connected districts to reach farther locations.
+- [x] Track visited locations separately from unlocked destinations.
+- [x] Add two compatible-expansion landmarks to each of the eight existing local districts.
+- [x] Make exploration reveal one previously undiscovered local landmark using the persisted seeded RNG.
+- [x] Record discoveries in the persistent world state and chronicle; repeated exploration cannot award the same discovery or repeat exploration skill gains after the local catalog is complete.
+- [x] Add regional map, known-road, local-progress, and discovered-landmark UI.
+- [x] Upgrade saves to v13 and migrate v12 relationship/social progress plus default map state.
+- [x] Add regression tests for deterministic discoveries, route navigation, duplicate prevention, and v12 migration.
+- [ ] Add larger regional maps and more regions only after canon and world-map scope are confirmed.
+- [ ] Add travel costs, journey time, hazards, services, and local event hooks as separate tested systems.
+- [ ] Tune route costs and exploration pacing through mobile/desktop playtesting.
+
+**Scope note:** This is a Vaeldorn-only map and discovery slice. The route graph and landmarks are compatible Everrealm expansions, not new manhwa canon kingdoms or institutions. It does not yet implement continent-scale navigation, travel hazards, or a full exploration encounter system.
