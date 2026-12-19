@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {freshGame,act,advanceTime,validateState,exportSave,importSave,migrateSave,resetGame,courses,jobs,getEventsForLocation,trainingInstructors,swordStyles,sparringOpponents,weaponCatalog,calculateWeaponSparContribution,calculateSparScore} from "./engine.js";
+import {freshGame,act,advanceTime,validateState,exportSave,importSave,migrateSave,resetGame,courses,jobs,getEventsForLocation,trainingInstructors,swordStyles,sparringOpponents,weaponCatalog,calculateWeaponSparContribution,calculateSparScore,getWeaponMastery} from "./engine.js";
 import {createBusiness,operateBusinessDay,restockBusiness,drawBusiness,repayBusinessDebt,formatCurrency} from "./economy.js";
 
 
@@ -342,11 +342,20 @@ test("spar score is pure, includes shared skill and class proficiency, and limit
  state.player.combat.proficiency.practiceSword=5;
  state.player.combat.swordStyle="duelist-line";
  const sword=state.player.combat.weapon;
- assert.equal(calculateSparScore(state.player,sword),4*3+3*2+2+5+2+2);
+ assert.ok(Math.abs(calculateSparScore(state.player,sword)-(4*3+3*2+2+Math.sqrt(5)+0.5+2+2))<1e-9);
  const spear=weaponCatalog.find(item=>item.weaponClass==="spear");
  state.player.combat.proficiency.spear=5;
- assert.equal(calculateSparScore(state.player,spear),4*3+3*2+2+5+3);
+ assert.ok(Math.abs(calculateSparScore(state.player,spear)-(4*3+3*2+2+Math.sqrt(5)+0.5+3))<1e-9);
+ const staff=weaponCatalog.find(item=>item.weaponClass==="staff");
+ state.player.skills.magic=6;
+ state.player.combat.proficiency.staff=5;
+ assert.ok(Math.abs(calculateSparScore(state.player,staff)-(4*3+3*2+2+Math.sqrt(5)+0.5+2+1.5))<1e-9);
  assert.equal(state.player.combat.weapon.condition,100);
+ assert.deepEqual(getWeaponMastery(0).tier,"Untrained");
+ assert.deepEqual(getWeaponMastery(5).tier,"Novice");
+ assert.deepEqual(getWeaponMastery(15).tier,"Adept");
+ assert.deepEqual(getWeaponMastery(35).tier,"Expert");
+ assert.deepEqual(getWeaponMastery(70).tier,"Master");
 });
 
 test("sparring uses the equipped weapon class proficiency and abstract weapon attributes",()=>{
