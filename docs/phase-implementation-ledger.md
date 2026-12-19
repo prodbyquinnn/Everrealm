@@ -166,3 +166,11 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 - [ ] Add security tests for replay, duplicate redemption, expired codes, cap exhaustion, privilege escalation, clock manipulation, and invalid reward payloads.
 
 **Scope note:** The current static GitHub Pages/localStorage build is not anti-cheat secure. Client-side validation is a correctness check only. Never expose real code rewards or claim tamper resistance until authoritative backend services exist.
+
+
+## Latest Phase 8 verification — 2026-12-19
+- [x] GitHub Actions validation passed on commit `1d1b52b45a258c5f8d9fb01ba2f8a4121dfa9e62`.
+- [x] All 39 Node regression tests passed, including sword-style selection, controlled sparring outcomes, broken-equipment rejection, and v4-to-v5 save migration.
+- [x] Vite production build passed (1.33 seconds in the workflow log).
+- [x] GitHub Pages build and deployment workflow completed successfully for the same commit.
+- [ ] Mobile and desktop browser playtests remain outstanding.
