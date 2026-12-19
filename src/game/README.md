@@ -21,7 +21,7 @@
 
 ## Persistence and recovery
 - Current saves use browser localStorage, with a second last-known-good backup key.
-- Save files can be exported/imported as JSON. Imports are schema-validated and v1 imports migrate.
+- Save files can be exported/imported as JSON. Imports are schema-validated and legacy v1-v9 saves migrate to the current schema.
 - Browser storage is local to one device/browser and may be cleared. No cloud sync, account system, or encrypted remote storage is implemented.
 - Reset is explicit in the UI and asks for confirmation. Import replaces current local state only after validation.
 
