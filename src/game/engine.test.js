@@ -838,3 +838,51 @@ test("personal savings deposits and withdrawals preserve total wallet plus savin
 test("daily NPC simulation maintains activity and dated memory records",()=>{const s=freshGame();const r=advanceTime(s,1);assert.equal(r.ok,true);assert.ok(r.state.world.npcs.every(n=>typeof n.activity==="string"));assert.ok(r.state.world.npcs.every(n=>Array.isArray(n.memories)))});
 
 test("new character reset removes every supported legacy save key including v10",()=>{const original=globalThis.localStorage;const removed=[];globalThis.localStorage={removeItem:key=>removed.push(key)};try{resetGame();for(const key of ["everrealm-save-v15","everrealm-save-v15-backup","everrealm-save-v10","everrealm-save-v10-backup","everrealm-save-v9","everrealm-save-v9-backup","everrealm-save-v8","everrealm-save-v8-backup","everrealm-save-v7","everrealm-save-v7-backup","everrealm-save-v6","everrealm-save-v6-backup","everrealm-save-v5","everrealm-save-v4","everrealm-save-v3","everrealm-save-v2","everrealm-save-v1"])assert.ok(removed.includes(key),key+" should be cleared")}finally{if(original===undefined)delete globalThis.localStorage;else globalThis.localStorage=original}});
+
+
+test("caller-supplied energy cannot reduce the engine cost of progression actions",()=>{
+ const tired=freshGame();tired.player.energy=11;
+ const blocked=act(tired,{type:"training",track:"magic",focus:"control",energy:0});
+ assert.equal(blocked.ok,false);
+ assert.equal(tired.player.energy,11);
+ const ready=freshGame();ready.player.energy=20;
+ const trained=act(ready,{type:"training",track:"magic",focus:"control",energy:0});
+ assert.equal(trained.ok,true);
+ assert.equal(trained.state.player.energy,8);
+ const social=freshGame();social.player.energy=7;
+ const npc=social.world.npcs[0];social.player.location=npc.location;
+ assert.equal(act(social,{type:"social",npc:npc.id,energy:0}).ok,false);
+});
+
+test("partial legacy NPC schedules are completed from generated defaults",()=>{
+ const old=freshGame({seed:123});old.version=16;
+ old.world.npcs[0].schedule={morning:"Working at the workshop"};
+ const migrated=migrateSave(old);
+ assert.equal(migrated.world.npcs[0].schedule.morning,"Working at the workshop");
+ assert.equal(typeof migrated.world.npcs[0].schedule.afternoon,"string");
+ assert.equal(typeof migrated.world.npcs[0].schedule.evening,"string");
+ assert.equal(validateState(migrated),true);
+});
+
+test("save validation rejects unknown weapon conditions and malformed relationship entries",()=>{
+ const extraWeapon=freshGame();
+ extraWeapon.player.combat.weaponConditions["ghost-sword"]=50;
+ assert.throws(()=>validateState(extraWeapon),/combat equipment/);
+ const badRelationship=freshGame();
+ badRelationship.player.relationships["mira-thorne"]=200;
+ assert.throws(()=>validateState(badRelationship),/relationship records/);
+ const badKey=freshGame();
+ badKey.player.relationships["unknown-person"]=10;
+ assert.throws(()=>validateState(badKey),/relationship records/);
+ const member=freshGame();
+ member.player.relationships[member.world.organizations[0].id]=1;
+ assert.equal(validateState(member),true);
+});
+
+test("save validation requires catalog salary for an owned job",()=>{
+ const state=freshGame(),catalogJob=jobs[0];
+ state.player.job={...catalogJob,completedShifts:0,missedShifts:0,lastShiftDay:-1};
+ assert.equal(validateState(state),true);
+ state.player.job.salary+=1;
+ assert.throws(()=>validateState(state),/employment record/);
+});
