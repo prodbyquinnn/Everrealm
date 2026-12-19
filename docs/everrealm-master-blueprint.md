@@ -39,6 +39,9 @@ Everrealm is a persistent fantasy life-simulation RPG: a world that keeps moving
 - Canon characters retain their established motivations, relationships, and continuity; simulation cannot silently rewrite major canon facts.
 - Structured anchors are maintained in `src/game/canon.js`; see `docs/manhwa-canon.md`.
 
+## Creative Director's approved core direction
+The primary fantasy is anime-inspired reincarnation into a living magic-and-swordsmanship world. Deep asset/business simulation, generational bloodlines, optional personal storylines, and a world chronicle are core pillars. See `docs/creative-direction.md`.
+
 ## Game pillars
 ### Living world
 NPCs have identities, needs, goals, jobs, relationships, finances, and histories. The world and its people advance in coordinated simulation steps and respond to meaningful events.
@@ -49,20 +52,26 @@ Support multiple viable paths: education, work, magic, business, exploration, fa
 ### Consequential progression
 Skills, qualifications, reputation, wealth, influence, relationships, and decisions unlock opportunities or create lasting effects. Progress should be understandable, earned, and recoverable after setbacks where appropriate.
 
-### Deep economy
-Build toward employment, salaries, promotions, business ownership, staff, pricing, costs, competition, savings, recurring income/expenses, property, investments, loans, and NPC-run economic activity. Keep the economy internally consistent and auditable.
+### Deep economy, business, and assets
+A connected financial simulation covering ownership, startup capital, staff, inventory, suppliers, demand, pricing, competition, operating costs, cash flow, profit/loss, debt, property upkeep, investments, savings, liquidity, and net worth. Extreme wealth is possible but rare and earned through long-term decisions.
 
 ### Education
 Institutions, courses, qualifications, academic performance, teachers/mentors, friendships/rivalries, scholarships, career links, and recovery paths after failure.
 
-### Magic
-Disciplines, aptitude, training, spells, mastery, discoveries, institutions, mentors, equipment, and practical applications beyond combat.
+### Magic and swordsmanship
+Primary gameplay pillars. Deep disciplines, aptitude, training methods, techniques, styles, mentors, equipment, mastery, practical applications, and meaningful progression gates. Exceptional power must be difficult but achievable over a long life or lineage.
 
 ### Social life and organizations
 Relationships evolve through actions and history. Organizations may include businesses, guilds, magical associations, academic societies, trade groups, political bodies, and community institutions, each with members, goals, resources, reputation, and leadership.
 
-### World events and history
-Personal, local, and world-scale events should offer meaningful choices, consequences, and persistent chronicle records. Wealth and influence are separate measures.
+### Bloodlines, legacy, and reincarnation
+Fictional inherited traits, generational variation, family lineage, succession, inheritance of assets and obligations, and optional reincarnation. Training improves learned abilities; it does not automatically rewrite inherited genetics.
+
+### Optional personal storyline
+A player-driven story emerges from background, decisions, relationships, skills, location, and consequences. It can be disabled or ignored and must not overwrite protected canon events.
+
+### World timeline and chronicle
+Track years, seasons, months, and days. Record personal, family, business, regional, kingdom, and canon events with dates and consequences. Clearly distinguish canon from alternate history.
 
 ## UX standards
 - Distinct, cohesive fantasy visual identity; no generic unfinished admin-dashboard feel.
