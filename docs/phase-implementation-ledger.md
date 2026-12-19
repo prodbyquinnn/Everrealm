@@ -2,10 +2,10 @@
 
 **Build target:** browser-playable fantasy life-simulation RPG  
 **Source of truth:** this repository  
-**Current integration candidate:** `release/p0-integrity-candidate`, containing the cumulative work from draft PRs #7–#11 plus the first P0 integrity corrections.  
+**Current integration candidate:** `release/p0-integrity-candidate`, containing the cumulative work from draft PRs #7–#11, P0 integrity corrections, and the completed P1 vertical slices below.  
 **Deployed source:** `main` remains unchanged at save schema v10 until the candidate is reviewed and explicitly merged.  
 **Release state:** pre-alpha integration candidate; not release-certified.  
-**Latest candidate verification:** GitHub Actions run `50470503392` on commit `244bcf80b50ce3fff8fcb547f5f3359260f286f2` passed **108/108 tests** and the Vite production build. Historical test counts below describe earlier snapshots.
+**Latest code verification:** GitHub Actions run `50472712044` on candidate code commit `c87f1423171542df13acc070cdddbc65d395bde0` passed **129/129 tests**, 0 failures, and the Vite production build. Documentation-only commits followed; re-run full CI on the final documentation head before any merge. Historical test counts below describe earlier snapshots.
 
 ## P0 integrity work in progress
 - [x] Create a single integration candidate from the cumulative PR #7–#11 stack without changing main.
@@ -372,57 +372,40 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 **Scope note:** P0 integrity fixes are implemented and automated checks pass on the draft release candidate. This is not a merge or deployment approval. Main remains unchanged. Shift-based employment, useful worker output, practical spell casting that consumes mana, and a more flexible business-price control remain separate design/implementation work; they are not silently treated as fixed by this P0 pass.
 
 
-## P1 — Shift-based employment (2026-12-19)
+## P1 — Completed vertical slices (2026-12-19)
 
-- [x] Replace passive daily wages with an explicit four-hour `work-shift` action.
-- [x] Give every job a named workplace and require the player to be physically present.
-- [x] Require shifts to begin between 8:00 and 10:00 AM on the five scheduled workdays in the seven-day cycle.
-- [x] Require sufficient energy and consume four hours plus additional work energy.
-- [x] Pay wages and award career experience only after a completed shift.
-- [x] Track completed shifts, missed shifts, and the last completed shift day.
-- [x] Record missed scheduled shifts without paying wages; apply a performance penalty.
-- [x] Upgrade save schema to v16; migrate v1-v15 saves, including v14 job shifts and v15 business worker records; preserve v15 local-save loading/reset compatibility.
-- [x] Add regression coverage for completed shifts, passive wage prevention, location/time/workday/energy restrictions, duplicate shifts, and v14 migration.
-- [x] Verify candidate head `b696bb7b82489be8a5fe0162903d09b016d70e23`: 113/113 tests, 0 failures, production build passed (Actions run `50472118370`).
-- [ ] Re-verify the combined v16 + productive-worker candidate and complete manual mobile/desktop testing.
+| Milestone | Implementation status | Automated verification | Remaining release gate |
+|---|---|---|---|
+| 1. Shift-based employment | Implemented: workplace attendance, four-hour shifts, start-window/workday/energy checks, wages and experience only after completed work, missed-shift tracking and performance impact. | Included in candidate test suite. | Manual mobile/desktop playtest and balance review. |
+| 2. Productive business workers | Implemented: workers add service capacity, fulfill otherwise-unserved customer demand, carry payroll costs, and are visible in the Business UI. Legacy workers are normalized during migration. | Direct economy and engine-level next-day output tests included. | Manual business-economy playtest and balance review. |
+| 3. Practical spellcasting | Implemented: mana pool scales with magic skill; rest/day/sleep recovery; casting checks learned spell, skill, mana, energy, time, and target presence; all eight starter spells have gameplay effects. | Cast success/failure, mana cost, recovery, effect, and v16→v17 migration tests included. | Manual magic/UI playtest and balance review. Official F–SS rank assessments remain future work. |
+| 4. Flexible business pricing | Implemented: editable 1–1,000 bronze UI input; engine enforces bounds and existing price elasticity changes demand. | Boundary and rejection tests included. | Manual mobile form and economy balance review. |
+| 5. Guest-first accounts and cloud saves | Client implementation complete: no forced signup, local guest play, passwordless email link, optional Google/Apple OAuth, guest-save copy into a new cloud slot, list/load/update/delete, RLS schema, and stale-update conflict protection. | Cloud payload/version/guest-safe tests included. | **Activation pending:** create/configure Supabase project, apply schema, enable providers and redirect URLs, add public URL/anon key to build environment, then test real email/OAuth and cross-device sync. |
 
-**Status:** Shift-based employment is implemented and CI-tested on the earlier v15 checkpoint. The combined v16/worker candidate requires fresh CI before it can be marked tested. Manual mobile/desktop testing remains outstanding.
+### Account and cloud-save security boundaries
 
-## Confirmed requirement — Guest-first account system
+- Guest play remains available without an account or network connection.
+- Linking a guest world inserts a new cloud slot; it never overwrites an existing account save.
+- The Supabase `cloud_saves` table is protected by row-level security and ties every row to `auth.uid()`.
+- Save payloads retain their game schema version and use the normal migration/validation path when loaded.
+- Updating an existing cloud slot uses its last-seen `updated_at` timestamp as an optimistic concurrency guard. A stale client cannot silently replace a newer version.
+- Everrealm stores no player passwords. Supabase Auth handles email verification and optional OAuth.
+- Cloud persistence is not server-authoritative anti-cheat. Redeem codes, competitive balances, multiplayer, and valuable online progression still need trusted server-side game rules.
+- Full account deletion and a complete privacy/retention workflow remain future work. Users can sign out and delete individual cloud save slots in the current UI.
 
-- [x] Quinn confirmed the design as approved on 2026-12-19.
-- [ ] Guest-first entry with no forced registration and local-first progress.
-- [ ] Lossless guest-to-account linking; preserve guest progress as a separate cloud save slot rather than overwrite an existing account save.
-- [ ] Provider-backed authentication (Google/Apple and email magic link intended); no plaintext password storage.
-- [ ] Cloud save sync, versioned migrations, rolling backups, restore, and explicit conflict resolution.
-- [ ] Account verification/recovery, rate limiting, optional 2FA, device/session controls, and sensitive-change alerts.
-- [ ] Data minimization, export, and deletion controls.
+### Optional sound-effects side task
 
-**Constraint:** Secure authentication and cloud persistence require a configured trusted backend/provider. Do not fake account identity with localStorage or claim the feature is implemented until a real backend is configured and tested.
+- [x] Add short synthesized action feedback sounds for successful actions, spell casts, travel, and rejected actions.
+- [x] Add a visible mute/unmute control and persist the preference locally.
+- [x] Use browser Web Audio synthesis rather than external audio assets, keeping the feature small and respecting browser user-gesture audio rules.
 
+### Current verification and release gate
 
-## P1 — Productive business staffing (2026-12-19)
+- [x] GitHub Actions run `50472712044` passed **129/129 tests**, 0 failures, and Vite production build on code commit `c87f1423171542df13acc070cdddbc65d395bde0`.
+- [x] Guest-first account client, Supabase schema, optional SFX, and all four other P1 system slices are present in the candidate.
+- [ ] Re-run CI against the final documentation-updated candidate head.
+- [ ] Complete manual iPhone/mobile and desktop browser playtests, including real Supabase provider setup and two-device cloud-save conflict testing.
+- [ ] Run DeepSeek's independent full-project review only after the above milestones are complete; then triage and fix valid findings.
+- [ ] Keep PR #12 draft and unmerged until Quinn explicitly approves merge/deployment.
 
-- [x] Give hired workers measurable service productivity rather than payroll-only cost.
-- [x] Increase daily service capacity based on worker productivity, allowing the business to fulfill more customer demand.
-- [x] Record demand, service capacity, units sold, unserved demand, worker productivity, operating costs, and cash flow in the daily business ledger.
-- [x] Display worker roles, productivity, wages, service capacity, and fulfilled demand in the business UI.
-- [x] Normalize legacy worker records during save migration, including productivity defaults and payroll reconciliation.
-- [x] Upgrade schema to v16 so existing v15 saves with workers migrate safely.
-- [ ] Verify the combined v16 candidate with GitHub Actions and manual business-economy playtesting.
-
-**Status:** Implemented in the candidate; verification pending. The migration was deliberately upgraded to v16 because the new worker validation would otherwise reject existing v15 saves that lack productivity fields.
-
-
-## P1 — Mana resource foundation (2026-12-19)
-
-- [x] Add a maximum mana pool derived from magic skill.
-- [x] Regenerate mana through rest, daily recovery, and full recovery after sleep.
-- [x] Add persisted light-effect duration and protective ward charges to player state.
-- [x] Upgrade save schema to v17 and migrate v16 saves with safe mana/effect defaults while preserving existing progression.
-- [x] Add v16-to-v17 migration regression coverage.
-- [ ] Implement actual spell-casting actions that spend mana and apply each spell's defined effect.
-- [ ] Add UI for current/max mana, available spells, casting requirements, and active effects.
-- [ ] Verify the complete v17 candidate with CI and manual playtesting.
-
-**Status:** Mana resource and persistence foundation added to the candidate. This is not yet a complete spell-casting system; no claim is made that spells can already be cast.
+**Release truth:** PR #12 remains a draft integration candidate. Main and the deployed site are unchanged. The five P1 implementation slices are code-complete in the candidate, but account activation and manual playtesting remain external gates.
