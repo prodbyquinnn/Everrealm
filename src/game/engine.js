@@ -1,6 +1,6 @@
 import { seasons, locations, courses, jobs, spells, npcSeed, events, organizations, trainingInstructors, swordStyles, sparringOpponents, weaponCatalog } from "./content.js";
 import { canon } from "./canon.js";
-import { BUSINESS_STARTUP_COST, createBusiness, validateBusiness, operateBusinessDay, restockBusiness, investBusiness, changeBusinessPrice, drawBusiness, repayBusinessDebt, hireBusinessWorker, dismissBusinessWorker, formatCurrency } from "./economy.js";
+import { BUSINESS_STARTUP_COST, createBusiness, validateBusiness, operateBusinessDay, restockBusiness, investBusiness, changeBusinessPrice, drawBusiness, repayBusinessDebt, hireBusinessWorker, dismissBusinessWorker, signSupplierContract, takeBusinessLoan, calculateBusinessValuation, propertyUpkeepCost, formatCurrency } from "./economy.js";
 
 export const SAVE_KEY = "everrealm-save-v11";
 export const LEGACY_SAVE_KEY = "everrealm-save-v1";
@@ -42,7 +42,7 @@ function migrateNpcRecord(npc,day){
  migrated.activity=typeof npc.activity==="string"&&npc.activity!=="At home"?npc.activity:migrated.schedule.afternoon;
  return migrated;
 }
-const ACTION_MINUTES = {study:90,"study-course":120,train:60,craft:90,social:60,explore:180,training:90,"repair-weapon":30,spar:60,magic:60,rest:60,course:30,apply:30,spell:30,travel:60,buy:15,event:15,"event-roll":15,join:30,business:120,"business-invest":15,"business-restock":30,"business-price":15,"business-hire":30,"business-fire":30,"business-draw":10,"business-repay":10,"weapon-buy":30,"weapon-equip":15,deposit:10,withdraw:10,property:60};
+const ACTION_MINUTES = {study:90,"study-course":120,train:60,craft:90,social:60,explore:180,training:90,"repair-weapon":30,spar:60,magic:60,rest:60,course:30,apply:30,spell:30,travel:60,buy:15,event:15,"event-roll":15,join:30,business:120,"business-invest":15,"business-restock":30,"business-price":15,"business-hire":30,"business-fire":30,"business-draw":10,"business-repay":10,"business-supplier":15,"business-loan":10,"weapon-buy":30,"weapon-equip":15,deposit:10,withdraw:10,property:60};
 const makeId = state => "log-"+state.world.stats.days+"-"+state.world.stats.actions+"-"+state.world.chronicle.length;
 const log = (state,text,kind="personal") => {
   state.world.chronicle.unshift({id:makeId(state),date:dateLabel(state),text,kind});
@@ -271,6 +271,8 @@ export function act(state,action){
  case "business-price":{if(!p.business)return fail(state,"You do not own a business.");const r=changeBusinessPrice(p.business,action.price);if(!r.ok)return fail(state,r.message);p.business=r.business;log(s,r.message,"economy");break}
  case "business-draw":{if(!p.business)return fail(state,"You do not own a business.");const amount=action.amount;const r=drawBusiness(p.business,amount);if(!r.ok)return fail(state,r.message);p.business=r.business;p.money+=amount;log(s,r.message,"economy");break}
  case "business-repay":{if(!p.business)return fail(state,"You do not own a business.");const r=repayBusinessDebt(p.business,action.amount);if(!r.ok)return fail(state,r.message);p.business=r.business;log(s,r.message,"economy");break}
+ case "business-supplier":{if(!p.business)return fail(state,"You do not own a business.");const r=signSupplierContract(p.business);if(!r.ok)return fail(state,r.message);p.business=r.business;log(s,r.message,"economy");break}
+ case "business-loan":{if(!p.business)return fail(state,"You do not own a business.");const r=takeBusinessLoan(p.business,action.amount);if(!r.ok)return fail(state,r.message);p.business=r.business;log(s,r.message,"economy");break}
  case "business-hire":{if(!p.business)return fail(state,"You do not own a business.");const r=hireBusinessWorker(p.business);if(!r.ok)return fail(state,r.message);p.business=r.business;log(s,r.message,"economy");break}
  case "business-fire":{if(!p.business)return fail(state,"You do not own a business.");const r=dismissBusinessWorker(p.business);if(!r.ok)return fail(state,r.message);p.business=r.business;log(s,r.message,"economy");break}
  case "deposit":{const amount=action.amount;if(!Number.isInteger(amount)||amount<1||amount>p.money)return fail(state,"Deposit must be a whole-coin amount within your wallet.");p.money-=amount;p.finance.savings+=amount;log(s,"Deposited "+formatCurrency(amount)+" into personal savings.","economy");break}
@@ -285,7 +287,9 @@ function dailyUpdate(state){
  const p=state.player,w=state.world,nextDay=w.stats.days+1;
  p.energy=clamp(p.energy+14);p.health=clamp(p.health+2);p.mood=clamp(p.mood-1);p.needs.rest=clamp(p.needs.rest+5);
  if(p.job){p.money+=p.job.salary;p.finance.lifetimeIncome+=p.job.salary;p.experience++;p.jobPerformance++;if(p.jobPerformance>=30){p.jobPerformance=0;p.reputation=clamp(p.reputation+2);log(state,"A monthly review at "+p.job.employer+" improved your reputation.","career")}}
- if(p.business){p.business=operateBusinessDay(p.business,p.reputation);if(p.business.lastDay.unitsSold>0||p.business.lastDay.profit!==0)log(state,"Business day: sold "+p.business.lastDay.unitsSold+" units, revenue "+formatCurrency(p.business.lastDay.revenue)+", costs "+formatCurrency(p.business.lastDay.costs)+", net "+formatCurrency(p.business.lastDay.profit)+".","economy")}
+ if(p.business){p.business=operateBusinessDay(p.business,p.reputation,nextDay);if(p.business.lastDay.unitsSold>0||p.business.lastDay.profit!==0)log(state,"Business day: sold "+p.business.lastDay.unitsSold+" units, revenue "+formatCurrency(p.business.lastDay.revenue)+", costs "+formatCurrency(p.business.lastDay.costs)+", net "+formatCurrency(p.business.lastDay.profit)+".","economy")}
+ const propertyUpkeep=p.properties.reduce((total,id)=>total+propertyUpkeepCost(id),0);
+ if(propertyUpkeep>0){const paid=Math.min(p.money,propertyUpkeep),shortfall=propertyUpkeep-paid;p.money-=paid;p.finance.lifetimeExpenses+=propertyUpkeep;if(shortfall>0)p.finance.debt+=shortfall;log(state,"Property upkeep: "+formatCurrency(propertyUpkeep)+(shortfall>0?"; "+formatCurrency(shortfall)+" added to personal debt.":" paid from your wallet."),"economy")}
  for(const n of w.npcs){
   const schedule=buildNpcSchedule(n,nextDay),activity=schedule.afternoon;
   n.schedule=schedule;
