@@ -12,9 +12,5 @@ jobs:
         with:
           node-version: 22
       - run: npm install
-        env:
-          NODE_OPTIONS: --trace-deprecation
-      - name: Identify transitive punycode dependency
-        run: npm ls punycode --all || true
       - run: npm test
       - run: npm run build
