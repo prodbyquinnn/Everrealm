@@ -183,3 +183,31 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 - [x] Vite production build passed.
 - [x] GitHub Pages deployment completed successfully for the same commit.
 - [ ] Manual mobile and desktop browser playtests remain outstanding.
+
+## Phase 9 implementation slice — business operations and personal finance (2026-12-19)
+- [x] Add a dedicated business ledger with separate business cash, stock, unit cost, selling price, demand, operating costs, payroll, debt, cumulative revenue/cost/profit, and daily P&L.
+- [x] Add owner investment, stock replenishment, price changes, worker hiring/dismissal, and business cash affordability checks.
+- [x] Add separate personal savings with wallet-to-savings deposits and withdrawals.
+- [x] Add save schema v6 and migrate v1-v5 saves, including conversion of the old simple business record.
+- [x] Surface business operations and personal savings in the Economy and Business screens.
+- [x] Add regression coverage for ledger calculations, inventory, investment, payroll, pricing, savings, and v5 migration.
+- [ ] Expand into suppliers, contracts, property operating expenses, loans/repayment, market cycles, valuation, taxes, and diversified ownership.
+- [ ] Manual mobile and desktop playtests remain outstanding.
+
+**Scope note:** This is a deeper single-venture prototype, not yet the full multi-company economic simulation. The local browser save remains editable and is not anti-cheat secure. Business and finance state is client-side only.
+
+## Phase 10 implementation slice — NPC daily activity and memory (2026-12-19)
+- [x] Give each NPC a daily activity state derived from their job category and a repeating weekly/daily routine.
+- [x] Record dated activity/location memories when their routine changes, with bounded memory history.
+- [x] Preserve NPC age, wealth, skill, and regional movement simulation.
+- [x] Add regression coverage for routine activity and dated memory records.
+- [ ] Add schedules with time-of-day blocks, personal goals, needs, household ties, job performance, dynamic travel, and relationship-aware reactions.
+- [ ] Add NPC economic decisions and richer long-term memory retrieval.
+
+**Scope note:** Current NPC routines are deterministic daily activity labels, not yet a full autonomous agent or hour-by-hour simulation. Names, jobs, routines, and locations remain compatible game expansions unless explicitly approved as canon.
+
+## Development verification notes
+- Branch: `development/phases-8-to-10`.
+- Gameplay code has been committed to the development branch; the latest validation run is pending at the time of this ledger entry.
+- The first CI pass exposed incorrect expectations in legacy migration and business arithmetic tests. Those expectations were corrected against the actual ledger model; the corrected run must pass before merge.
+- Phase 8 remains in progress: magic/sword progression, instructors, styles, practice-sword repair, and controlled sparring exist. Weapon inventory/classes, practical magic disciplines, mastery assessments, and fuller encounter behavior remain incomplete.

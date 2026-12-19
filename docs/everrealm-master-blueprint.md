@@ -123,6 +123,12 @@ Track years, seasons, months, and days. Record personal, family, business, regio
 - Recovery point or reviewable commit
 - Short report: completed, verified, remaining
 
+## Latest development progress — 2026-12-19
+- Phase 9 has a working local business ledger with stock, pricing, operating costs, payroll, daily profit/loss, and owner investment, plus personal savings.
+- Phase 10 has first-pass NPC daily routines and bounded dated activity memories. These are foundations, not complete autonomous NPC simulation.
+- Save schema is v6 with migration support for v1-v5.
+- Phase 8 remains in progress; see `docs/phase-implementation-ledger.md` for verified and remaining slices.
+
 ## Current project status
 - Canon-first foundation added for The Sovereign of Shadows. Existing Asterfall-era catalogs are legacy prototype content and are explicitly non-canon until migrated or approved.
 - Existing GitHub React/Vite scaffold is an initial placeholder and will be reshaped into this fresh design.
