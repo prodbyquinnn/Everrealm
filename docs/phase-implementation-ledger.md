@@ -422,3 +422,17 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 - [ ] Send the current full candidate to DeepSeek for final independent code review; fix valid findings and rerun CI before release approval.
 
 **Review distinction:** DeepSeek can review the source and schema now. Its review does not replace real browser testing or live Supabase authentication/cloud-save verification.
+
+
+## 2026-12-19 — DeepSeek final review remediation (verification pending)
+
+- Reviewed DeepSeek's read-only audit against the exact reviewed commit `ed06bd496e4f15d82748e17b11137aabd32ada45`.
+- Disconfirmed the reported v11–v16 migration blocker: `migrateSave` at that exact commit already accepts versions 1–16 and upgrades to v17. Keep a v16 regression fixture; do not patch a nonexistent guard defect.
+- Fixed caller-controlled action energy: `act()` now derives costs from an engine-owned action map, preserving intentionally free actions while preventing `energy: 0` from bypassing training, sparring, work shifts, or other costed actions.
+- Fixed partial NPC schedule migration by filling each missing time slot from generated defaults.
+- Tightened save validation for catalog job salary, unknown weapon-condition keys, and relationship-map entries while preserving organization membership flags.
+- Prevented paying a supplier-contract fee when the current unit cost is already at the minimum and no discount can be delivered.
+- Added five regression tests covering these cases.
+- Changes committed to `release/p0-integrity-candidate`; latest remediation commit `942496e92b3ca025439bfa1ecc996c1ef742b55e`.
+- Fresh CI has not yet been observed for this commit. Do not report the new tests or production build as passing until GitHub Actions validates this exact head.
+- Main and deployed Pages remain untouched; PR #12 remains draft/unmerged.
