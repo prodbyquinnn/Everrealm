@@ -30,7 +30,7 @@ export const createBusiness = (ownerName="Traveling Goods") => ({
 export function validateBusiness(b){
  if(!b||typeof b.name!=="string"||!b.name.trim()||!Number.isFinite(b.cash)||b.cash<0||!Number.isFinite(b.debt)||b.debt<0||
  !Number.isInteger(b.daysOpen)||b.daysOpen<0||!Number.isInteger(b.price)||b.price<1||b.price>1000||
- !Number.isInteger(b.inventory?.goods)||b.inventory.goods<0||!Array.isArray(b.employees)||
+ !Number.isInteger(b.inventory?.goods)||b.inventory.goods<0||!Array.isArray(b.employees)||b.employees.length>3||b.employees.some((worker,index)=>!worker||worker.id!=="worker-"+(index+1)||worker.role!=="Shop assistant"||!Number.isInteger(worker.dailyWage)||worker.dailyWage<1||!Number.isInteger(worker.productivity)||worker.productivity<1||worker.productivity>3)||
  !Number.isFinite(b.unitCost)||b.unitCost<1||!Number.isFinite(b.referencePrice)||b.referencePrice<1||
  !Number.isFinite(b.baseDemand)||b.baseDemand<0||!Number.isFinite(b.fixedCosts)||b.fixedCosts<0||
  !Number.isFinite(b.dailyWages)||b.dailyWages<0||
@@ -58,7 +58,10 @@ export function operateBusinessDay(b,reputation=0,worldDay=b.daysOpen+1){
  const priceFactor=Math.max(0.1,Math.min(1.5,1.5-0.5*priceRatio));
  const reputationFactor=1+Math.min(0.5,Math.max(0,reputation)/100);
  const demand=Math.max(0,Math.floor(next.baseDemand*priceFactor*reputationFactor*market.factor));
- const sold=Math.min(next.inventory.goods,demand);
+ const ownerCapacity=Math.max(1,Math.floor(next.baseDemand*0.75));
+ const workerProductivity=next.employees.reduce((total,worker)=>total+worker.productivity,0);
+ const serviceCapacity=ownerCapacity+workerProductivity;
+ const sold=Math.min(next.inventory.goods,demand,serviceCapacity);
  const revenue=sold*next.price,cogs=sold*next.unitCost;
  const operating=next.fixedCosts+next.dailyWages,preTaxCosts=cogs+operating;
  const operatingProfit=revenue-preTaxCosts,tax=Math.floor(Math.max(0,operatingProfit)*0.05);
@@ -69,7 +72,7 @@ export function operateBusinessDay(b,reputation=0,worldDay=b.daysOpen+1){
  next.daysOpen++;
  next.revenueTotal+=revenue;next.costTotal+=costs;next.profitTotal+=net;next.unitsSold+=sold;
  next.taxesPaidTotal=(next.taxesPaidTotal||0)+tax;
- next.lastDay={revenue,costs,profit:net,unitsSold:sold,demand,cogs,operatingCosts:operating,tax,cashFlow,marketFactor:market.factor,marketPhase:market.phase};
+ next.lastDay={revenue,costs,profit:net,unitsSold:sold,demand,serviceCapacity,unservedDemand:Math.max(0,demand-sold),workerProductivity,cogs,operatingCosts:operating,tax,cashFlow,marketFactor:market.factor,marketPhase:market.phase};
  if(next.supplierContract){next.supplierContract.daysRemaining--;if(next.supplierContract.daysRemaining<=0)next.supplierContract=null}
  validateBusiness(next);
  return next;
@@ -145,8 +148,8 @@ export function repayBusinessDebt(b,amount){
 export function hireBusinessWorker(b){
  if(b.employees.length>=3)return {ok:false,business:b,message:"This small venture can support at most three workers."};
  const next=structuredClone(b);const id="worker-"+(next.employees.length+1);
- next.employees.push({id,role:"Shop assistant",dailyWage:2});next.dailyWages+=2;
- validateBusiness(next);return {ok:true,business:next,message:"Hired a shop assistant at 2 bronze per day."};
+ next.employees.push({id,role:"Shop assistant",dailyWage:2,productivity:1});next.dailyWages+=2;
+ validateBusiness(next);return {ok:true,business:next,message:"Hired a shop assistant at 2 bronze per day. Each assistant adds one unit of daily service capacity, up to the stall's three-worker limit."};
 }
 
 export function dismissBusinessWorker(b){
