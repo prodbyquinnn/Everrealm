@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {freshGame,act,advanceTime,validateState,exportSave,importSave,migrateSave,resetGame,courses,jobs,getEventsForLocation,trainingInstructors,swordStyles,sparringOpponents,weaponCatalog,calculateWeaponSparContribution,calculateSparScore,getWeaponMastery} from "./engine.js";
-import {createBusiness,operateBusinessDay,restockBusiness,drawBusiness,repayBusinessDebt,formatCurrency} from "./economy.js";
+import {createBusiness,operateBusinessDay,restockBusiness,drawBusiness,repayBusinessDebt,signSupplierContract,takeBusinessLoan,calculateBusinessValuation,getMarketCycle,formatCurrency} from "./economy.js";
 
 
 test("meaningful activities consume in-game time",()=>{
@@ -142,6 +142,40 @@ test("business cash flow separates inventory purchases from cost of goods sold",
  assert.equal(restocked.business.costTotal,0);
 });
 
+test("market cycles alter demand deterministically without changing base prices",()=>{
+ const business=createBusiness();
+ assert.deepEqual(getMarketCycle(1),{phase:"Steady",factor:1});
+ assert.deepEqual(getMarketCycle(3),{phase:"Strong",factor:1.1});
+ assert.deepEqual(getMarketCycle(7),{phase:"Recovering",factor:0.95});
+ const steady=operateBusinessDay(business,0,1);
+ const soft=operateBusinessDay({...business,inventory:{goods:20}},0,7);
+ assert.equal(steady.lastDay.marketFactor,1);
+ assert.equal(soft.lastDay.marketPhase,"Recovering");
+ assert.ok(soft.lastDay.demand<=steady.lastDay.demand);
+});
+
+test("supplier agreements provide a capped discounted restock rate",()=>{
+ let business=createBusiness();
+ const signed=signSupplierContract(business);
+ assert.equal(signed.ok,true);business=signed.business;
+ assert.equal(business.cash,15);assert.equal(business.supplierContract.unitCost,1);
+ const restocked=restockBusiness(business,5);
+ assert.equal(restocked.ok,true);assert.equal(restocked.business.cash,10);
+ assert.equal(restocked.business.inventory.goods,12);
+ assert.equal(restocked.business.supplierContract.remainingUnits,45);
+ const expired=operateBusinessDay({...restocked.business,supplierContract:{...restocked.business.supplierContract,daysRemaining:1}},0,1);
+ assert.equal(expired.supplierContract,null);
+});
+
+test("business loans record principal and fixed interest separately",()=>{
+ const loan=takeBusinessLoan(createBusiness(),100);
+ assert.equal(loan.ok,true);assert.equal(loan.business.cash,120);
+ assert.equal(loan.business.debt,110);assert.equal(loan.business.loanPrincipalTotal,100);
+ assert.equal(loan.business.loanInterestTotal,10);assert.equal(loan.business.loansTaken,1);
+ assert.equal(takeBusinessLoan(createBusiness(),1001).ok,false);
+ assert.equal(calculateBusinessValuation(createBusiness()),34);
+});
+
 test("owner draws preserve a working-capital reserve and do not create profit",()=>{
  const base=createBusiness();
  const drawn=drawBusiness(base,5);
@@ -171,6 +205,14 @@ test("engine business draws transfer cash to wallet without recording revenue",(
  assert.equal(r.state.player.business.cash,15);
  assert.equal(r.state.player.business.ownerDrawTotal,5);
  assert.equal(r.state.player.business.profitTotal,0);
+});
+
+test("owned property charges daily upkeep and records shortfalls as personal debt",()=>{
+ let state=freshGame();state.player.properties=["room","cottage"];state.player.money=1;
+ const result=advanceTime(state,1);
+ assert.equal(result.ok,true);assert.equal(result.state.player.money,0);
+ assert.equal(result.state.player.finance.debt,2);
+ assert.equal(result.state.player.finance.lifetimeExpenses,3);
 });
 
 test("engine debt repayment reduces business cash and debt",()=>{
