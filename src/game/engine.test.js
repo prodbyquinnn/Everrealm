@@ -439,11 +439,12 @@ test("relationship milestones create influence once and regional reputation is s
  const state=freshGame(),npc=state.world.npcs.find(item=>item.id==="mira-thorne");state.player.location=npc.location;
  state.player.relationshipDetails[npc.id].bond=24;
  state.player.relationshipDetails[npc.id].milestones=[];
+ const region=getPlayerRegion(state),beforeRegion=state.player.regionalReputation[region]??5;
  const beforeMoney=state.player.money,beforeInfluence=state.player.influence;
  const result=act(state,{type:"social",npc:npc.id,approach:"talk"});
  assert.equal(result.ok,true);assert.equal(result.state.player.influence,beforeInfluence+1);
  assert.equal(result.state.player.money,beforeMoney);
- assert.equal(result.state.player.regionalReputation["Kingdom of Vaeldorn"],6);
+ assert.equal(result.state.player.regionalReputation[region],beforeRegion+1);
  const again=act(result.state,{type:"social",npc:npc.id,approach:"talk"});
  assert.equal(again.state.player.influence,beforeInfluence+1);
 });
