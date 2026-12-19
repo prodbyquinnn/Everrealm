@@ -7,13 +7,13 @@
 - `App.jsx`: responsive player UI and action dispatch. UI renders state and requests transitions; the engine owns core rules.
 
 ## State and progression
-- Save schema v13. Legacy v1-v12 saves are migrated into the current player/world structure, including a default morning clock value, practice-progression fields, preserved business ledgers, seeded world randomness, individualized NPC routines, and weapon-class inventory.
+- Save schema v14. Legacy v1-v13 saves are migrated into the current player/world structure, including a default morning clock value, practice-progression fields, preserved business ledgers, seeded world randomness, individualized NPC routines, and weapon-class inventory.
 - Calendar: 30 days/month, 3 months/season, 4 seasons/year, 360 days/year.
 - Player and NPC ages advance at year rollover. NPC wealth/skills and locations update on weekly/monthly intervals.
 - Courses charge tuition on enrollment and require three dedicated study sessions before credentials and course skill awards.
 - Jobs pay a daily wage, track experience and performance, and provide a monthly reputation review.
 - Starter business earns a modest daily prototype amount and reconciles books monthly. It is not yet a full market/staff simulation.
-- Events are choice-based and recorded in the chronicle. Time cannot start advancing while an event is already waiting for a player choice.
+- Events are choice-based and recorded in the chronicle. Relationship effects name their NPC target, unaffordable costs are rejected, resolved one-time events are recorded, and event searching is limited to once per in-game day. Time cannot start advancing while an event is already waiting for a player choice.
 - Meaningful actions consume scheduled in-game minutes; the player starts at 8:00 AM, can act until 10:00 PM, and sleeps to advance the world to the next day. Sleep is available after 7:00 PM or when exhausted. Action transitions validate time, energy, wallet rules, and state invariants.
 - Magic and weapon training accumulate practice XP rather than granting an automatic skill level per click. Daily practice returns diminish, instructors improve XP yield, and skill thresholds rise with current skill. Controlled sparring also contributes to weapon-specific proficiency.
 - The weapon catalog includes sword, spear, dagger, staff, and greatsword classes. Players can purchase, equip, train with, and repair owned weapons. Proficiency is tracked separately by weapon class; equipment condition and abstract class attributes affect training and sparring.
@@ -22,8 +22,8 @@
 - All player-facing money is denominated in bronze, silver, and gold. Stored balances remain integer bronze units; 5 bronze = 1 silver and 500 bronze = 1 gold.
 
 ## Persistence and recovery
-- Current saves use browser localStorage, with a second last-known-good backup key.
-- Save files can be exported/imported as JSON. Imports are schema-validated and legacy v1-v12 saves migrate.
+- Current saves use browser localStorage. Before replacing a valid current save, the previous save is rotated into the backup key.
+- Save files can be exported/imported as JSON. Imports are schema-validated and legacy v1-v13 saves migrate.
 - Browser storage is local to one device/browser and may be cleared. No cloud sync, account system, or encrypted remote storage is implemented.
 - Reset is explicit in the UI and asks for confirmation. Import replaces current local state only after validation.
 
