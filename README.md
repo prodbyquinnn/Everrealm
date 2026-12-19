@@ -1,18 +1,39 @@
 # Everrealm
 
-**Everrealm is a persistent fantasy life-simulation RPG in development.** The goal is a living world where NPCs, careers, relationships, magic, education, and the economy evolve over time, while the player can shape many different kinds of lives.
+**Everrealm is a browser-playable fantasy life-simulation RPG pre-alpha.** Build a life through learning, work, magic, friendships, travel, trade, and discovery in a world that advances with your choices.
 
-## Project
+## Play / develop
 - Repository: https://github.com/prodbyquinnn/Everrealm
-- Browser app baseline: React + Vite
-- Development roadmap: [15-phase rebuild](docs/15-phase-rebuild.md)
-- Product and engineering standards: [Master Blueprint](docs/everrealm-master-blueprint.md)
+- Stack: React + Vite
+- Requirements: Node.js 20+
+- Setup: `npm install`
+- Local play: `npm run dev` then open the Vite URL
+- Engine tests: `npm test`
+- Full validation: `npm run check` (tests + production build)
+- Save system: browser localStorage on the current device/browser; no cloud sync yet
 
-## Development integrity
-- The original Base44 game is kept untouched.
-- The current interface is a starter preview, not a claim of complete gameplay.
-- Features are reported as implemented and tested only after verification.
-- Never commit secrets, API keys, or private player data.
+## Current playable systems
+- Character creation and profile
+- Days, months, seasons, years, and aging
+- Daily actions, energy/health/mood, and skill progression
+- Education courses and credentials
+- Job applications, daily wages, experience, and work reviews
+- Magic practice and gated spellbook
+- NPC social actions, bonds, reputation, and influence
+- Locations, travel unlocks, and discovery
+- Choice-driven world events and chronicle
+- Market purchases, starter business, organizations, and property
 
-## Vision
-Build a coherent, expandable, polished fantasy world simulation with meaningful life paths, persistent consequences, and a deep connected set of systems.
+This is a functional prototype across the 15 planned phases, not a fully balanced or release-certified simulation. Deep NPC schedules/memory, business operations, property upkeep, cloud saves, multiplayer, and full browser playtesting remain future work.
+
+## Documentation
+- [15-phase roadmap](docs/15-phase-rebuild.md)
+- [Master product and engineering blueprint](docs/everrealm-master-blueprint.md)
+- [Phase implementation ledger, acceptance checks, and known limitations](docs/phase-implementation-ledger.md)
+- [Game systems overview](src/game/README.md)
+
+## Integrity
+- The original Base44 project remains untouched.
+- GitHub is the source of truth.
+- Never commit secrets, API keys, service-role credentials, or private player data.
+- Feature status and test results are documented honestly.
