@@ -303,3 +303,21 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 - [ ] Balance weapon prices, durability, repair economics, and combat scoring through manual playtests.
 
 **Scope note:** Weapon attributes are abstract game values. This is a compatible Everrealm expansion, not a claim about manhwa canon weapon styles or institutions. The sparring model remains a foundation, not the full combat system.
+
+
+## Phase 11 slice — relationship quality, regional reputation, and influence (2026-12-19)
+
+- [x] Separate NPC relationship bond from familiarity, trust, and respect.
+- [x] Add recognizable relationship stages from Stranger through Trusted Friend.
+- [x] Add distinct Talk, Listen, and Encourage interactions; repeated same-day interactions have diminishing bond and quality gains.
+- [x] Record shared moments, interaction dates, and NPC reactions in bounded memories.
+- [x] Award influence at relationship milestones, independently of player wealth.
+- [x] Track reputation by region alongside global reputation.
+- [x] Record organization standing separately from membership and global reputation.
+- [x] Upgrade saves to v12 and preserve v11 relationship values during migration.
+- [x] Add regression tests for interaction dimensions, diminishing returns, influence milestones, regional reputation, organization standing, and v11 migration.
+- [ ] Expand organization participation into contribution, role, and responsibility systems.
+- [ ] Add richer NPC-to-NPC social ties and reputation propagation through networks.
+- [ ] Add more varied social events and long-term relationship consequences; tune through manual playtesting.
+
+**Scope note:** This is the first tested social-graph slice. It tracks the player's relationship quality with individual NPCs and institutional standing, but it is not yet a full NPC-to-NPC graph or a broad reputation simulation. Influence is earned through relationships and organization membership, not wealth.
