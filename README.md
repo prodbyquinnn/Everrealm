@@ -27,7 +27,7 @@
 - Days, months, seasons, years, and aging
 - Daily actions, energy/health/mood, and skill progression
 - Education courses and credentials
-- Job applications, daily wages, experience, and work reviews (wage-to-shift integration remains unfinished)
+- Job applications, workplace-specific four-hour shifts, attendance, missed-shift tracking, and wages only after completed shifts
 - Five abstract weapon classes with inventory, equipment condition, repairs, and class mastery
 - Business operations including supplier agreements, loans, market cycles, worker payroll, and property upkeep
 - Magic practice and gated spellbook
