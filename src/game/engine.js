@@ -35,11 +35,36 @@ export function getEventsForLocation(locationName) {
  return events.filter(event=>!eventLocations[event.id]||eventLocations[event.id].includes(location.id));
 }
 
+
+function npcActivityAt(npc,minutes){
+ const hour=Math.floor(minutes/60),job=npc.job.toLowerCase();
+ if(hour<6||hour>=21)return "Resting at home";
+ if(job.includes("physician"))return hour<8?"Preparing remedies":hour<12?"Seeing patients":hour<16?"Assisting at the healing house":hour<19?"Studying treatment cases":"Updating patient records";
+ if(job.includes("market")||job.includes("merchant"))return hour<7?"Opening the market stall":hour<10?"Arranging stock":hour<16?"Serving market customers":hour<19?"Closing accounts":"Resting after market hours";
+ if(job.includes("mana")||job.includes("tutor"))return hour<8?"Preparing lesson notes":hour<12?"Teaching mana studies":hour<16?"Researching mana theory":hour<19?"Mentoring apprentices":"Reviewing lesson records";
+ if(job.includes("watch")||job.includes("officer"))return hour<9?"Taking the morning watch":hour<13?"Patrolling the ward":hour<17?"Standing at the crossing":hour<20?"Completing the evening patrol":"Resting between shifts";
+ if(job.includes("herb")||job.includes("grower"))return hour<7?"Watering herb beds":hour<11?"Harvesting medicinal plants":hour<15?"Preparing healing herbs":hour<19?"Tending the garden":"Sorting dried herbs";
+ if(job.includes("caravan")||job.includes("planner"))return hour<8?"Reviewing route maps":hour<12?"Meeting caravan masters":hour<16?"Inspecting freight schedules":hour<19?"Updating route plans":"Resting after the day's work";
+ if(job.includes("student"))return hour<8?"Preparing for lessons":hour<12?"Attending lectures":hour<16?"Studying in the library":hour<19?"Joining a study circle":"Completing evening assignments";
+ if(job.includes("workshop")||job.includes("artisan"))return hour<7?"Preparing the workshop":hour<12?"Crafting commissioned work":hour<16?"Testing mechanisms":hour<19?"Repairing tools and equipment":"Securing the workshop";
+ return hour<8?"Starting the day":hour<12?"Working on daily duties":hour<16?"Handling local business":hour<19?"Finishing daily tasks":"Spending the evening at home";
+}
+function updateNpcRoutines(state){
+ const minute=state.player.timeOfDay;
+ for(const npc of state.world.npcs){
+  const activity=npcActivityAt(npc,minute);
+  if(npc.activity!==activity){
+   npc.activity=activity;
+   npc.memories=(npc.memories||[]).concat([{day:state.world.stats.days,time:minute,activity,location:npc.location}]).slice(-20);
+  }
+ }
+}
+
 export function freshGame(character={}) {
  return {
   version:SAVE_VERSION,
   player:{name:character.name?.trim()||"Arielle Veyne",pronouns:character.pronouns||"they/them",age:16,year:1042,season:0,month:1,day:1,timeOfDay:8*60,location:"Vaeldorn",occupation:"Unemployed",education:"No qualifications yet",magic:"Unawakened",money:50,health:100,energy:85,mood:75,focus:70,reputation:5,influence:0,needs:{rest:70,social:50,learning:50},skills:{knowledge:1,magic:0,swordsmanship:0,business:1,craft:0,exploration:0,social:1,fitness:1},training:freshTraining(),combat:{swordStyle:"balanced-form",weapon:{id:"practice-sword",condition:100},proficiency:{practiceSword:0}},traits:["Curious","Determined"],courses:[],courseProgress:{},credentials:[],job:null,experience:0,jobPerformance:0,spellbook:[],properties:[],business:null,finance:{savings:0,debt:0,lifetimeIncome:0,lifetimeExpenses:0},relationships:{}},
-  world:{rng:{state:createRandomSeed(character.seed)},setting:{title:canon.title,canonAuthority:"approved-story-bible",timelineMode:"canon-respectful"},locations:locations.map(item=>({...item})),npcs:npcSeed.map(item=>({...item,traits:[...item.traits],ageDays:0,activity:"At home",memories:[]})),organizations:organizations.map(item=>({...item})),market:{food:4,books:8,herbs:5,materials:10},events:[],pendingEvent:null,chronicle:[],stats:{actions:0,days:0,years:0,events:0}},
+  world:{rng:{state:createRandomSeed(character.seed)},setting:{title:canon.title,canonAuthority:"approved-story-bible",timelineMode:"canon-respectful"},locations:locations.map(item=>({...item})),npcs:npcSeed.map(item=>({...item,traits:[...item.traits],ageDays:0,activity:npcActivityAt(item,8*60),memories:[]})),organizations:organizations.map(item=>({...item})),market:{food:4,books:8,herbs:5,materials:10},events:[],pendingEvent:null,chronicle:[],stats:{actions:0,days:0,years:0,events:0}},
   settings:{autosave:true,compact:false}
  };
 }
@@ -193,6 +218,7 @@ export function act(state,action){
  case "advance":return advanceTime(s,action.days||1);
  default:return fail(state,"Unknown action.");
  }
+ updateNpcRoutines(s);
  p.health=clamp(p.health);p.energy=clamp(p.energy);p.focus=clamp(p.focus);p.mood=clamp(p.mood);p.reputation=clamp(p.reputation);validateState(s);return {state:s,ok:true,message:"Action completed."};
 }
 function dailyUpdate(state){
@@ -200,9 +226,10 @@ function dailyUpdate(state){
  p.energy=clamp(p.energy+14);p.health=clamp(p.health+2);p.mood=clamp(p.mood-1);p.needs.rest=clamp(p.needs.rest+5);
  if(p.job){p.money+=p.job.salary;p.finance.lifetimeIncome+=p.job.salary;p.experience++;p.jobPerformance++;if(p.jobPerformance>=30){p.jobPerformance=0;p.reputation=clamp(p.reputation+2);log(state,`A monthly review at ${p.job.employer} improved your reputation.`,"career")}}
  if(p.business){p.business=operateBusinessDay(p.business,p.reputation);if(p.business.lastDay.unitsSold>0||p.business.lastDay.profit!==0)log(state,"Business day: sold "+p.business.lastDay.unitsSold+" units, revenue "+formatCurrency(p.business.lastDay.revenue)+", costs "+formatCurrency(p.business.lastDay.costs)+", net "+formatCurrency(p.business.lastDay.profit)+".","economy") }
- for(const n of w.npcs){const weekday=(w.stats.days+1)%7,phase=(w.stats.days+1)%4;const activity=n.job.toLowerCase().includes("student")?(phase===0?"Attending lessons":phase===1?"Studying in the library":"Socializing near campus"):n.job.toLowerCase().includes("merchant")?(phase===0?"Buying supplies":phase===1?"Selling goods":"Meeting customers"):weekday===0||weekday===6?"Resting or visiting friends":phase===0?"Working":"Handling personal errands";if(n.activity!==activity){n.activity=activity;n.memories=(n.memories||[]).concat([{day:w.stats.days+1,activity,location:n.location}]).slice(-20)}n.ageDays=(n.ageDays||0)+1;if(n.ageDays>=360){n.age++;n.ageDays=0;log(state,`${n.name} celebrated another birthday.`,"world")}if((w.stats.days+1)%7===0){n.wealth=Math.max(0,n.wealth+(n.job.includes("student")?0:2));if(n.goal&&n.memories?.length>0)n.skill=Math.min(20,n.skill+1)}if((w.stats.days+1)%30===0){const regionalPlaces=locations.map(place=>place.name);n.location=regionalPlaces[(Math.floor((w.stats.days+1)/30)+n.skill)%regionalPlaces.length]}}
+ for(const n of w.npcs){n.ageDays=(n.ageDays||0)+1;if(n.ageDays>=360){n.age++;n.ageDays=0;log(state,`${n.name} celebrated another birthday.`,"world")}if((w.stats.days+1)%7===0){n.wealth=Math.max(0,n.wealth+(n.job.includes("student")?0:2));if(n.goal&&n.memories?.length>0)n.skill=Math.min(20,n.skill+1)}if((w.stats.days+1)%30===0){const regionalPlaces=locations.map(place=>place.name);n.location=regionalPlaces[(Math.floor((w.stats.days+1)/30)+n.skill)%regionalPlaces.length]}}
  w.stats.days++;
  p.timeOfDay=DAY_START_MINUTES;
+ updateNpcRoutines(state);
  p.day++;if(p.day>30){p.day=1;p.month++;if(p.month>3){p.month=1;p.season=(p.season+1)%4;if(p.season===0){p.age++;p.year++;w.stats.years++;log(state,`A new year begins. You are now ${p.age}.`,"milestone")}}}
  if(!w.pendingEvent&&nextRandom(state)<.08){const pool=getEventsForLocation(p.location);if(pool.length){const ev=pool[Math.floor(nextRandom(state)*pool.length)];w.pendingEvent=ev.id;log(state,`A local event is unfolding: ${ev.title}.`,"event")}}
 }
