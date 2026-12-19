@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {freshGame,act,advanceTime,validateState,exportSave,importSave,migrateSave,resetGame,courses,jobs,getEventsForLocation,trainingInstructors,swordStyles,sparringOpponents,weaponCatalog,calculateWeaponSparContribution,calculateSparScore,getWeaponMastery,getMagicDisciplineProgress} from "./engine.js";
+import {freshGame,act,advanceTime,validateState,exportSave,importSave,migrateSave,resetGame,courses,jobs,getEventsForLocation,trainingInstructors,swordStyles,sparringOpponents,weaponCatalog,calculateWeaponSparContribution,calculateSparScore,getWeaponMastery,getMagicDisciplineProgress,getNpcHousehold} from "./engine.js";
 import {createBusiness,operateBusinessDay,restockBusiness,drawBusiness,repayBusinessDebt,signSupplierContract,takeBusinessLoan,calculateBusinessValuation,getMarketCycle,formatCurrency} from "./economy.js";
 
 
@@ -140,6 +140,15 @@ test("business cash flow separates inventory purchases from cost of goods sold",
  assert.equal(restocked.business.inventory.goods,12);
  assert.equal(restocked.business.inventoryPurchasesTotal,10);
  assert.equal(restocked.business.costTotal,0);
+});
+
+test("profitable business operations pay a transparent five-percent operating tax",()=>{
+ const business={...createBusiness(),cash:500,inventory:{goods:100},baseDemand:100};
+ const result=operateBusinessDay(business,0,3);
+ assert.equal(result.lastDay.tax,9);
+ assert.equal(result.taxesPaidTotal,9);
+ assert.equal(result.lastDay.profit,190);
+ assert.equal(result.costTotal,210);
 });
 
 test("market cycles alter demand deterministically without changing base prices",()=>{
@@ -289,6 +298,13 @@ test("NPCs receive distinct daily schedules and retain schedule memories",()=>{
  const after=r.state.world.npcs[0].schedule;
  assert.notDeepEqual(after,before);
  assert.ok(r.state.world.npcs[0].memories.some(memory=>memory.schedule));
+});
+
+test("NPC households group only the residents assigned to a shared residence",()=>{
+ const state=freshGame(),mira=getNpcHousehold("mira-thorne",state.world.npcs);
+ assert.equal(mira.name,"Highward Collegiate Lodging");
+ assert.deepEqual(mira.members,["Mira Thorne","Selene Arclight","Nella Fen"]);
+ assert.equal(getNpcHousehold("rowan-vale",state.world.npcs),null);
 });
 
 test("NPC needs and work performance evolve from their daily routines",()=>{
