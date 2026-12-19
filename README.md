@@ -14,6 +14,8 @@
 - PWA: installable web manifest and lightweight offline shell / asset caching
 
 ## World foundation
+- Original local lore is permitted when compatible with the manhwa and clearly labeled separately from established canon.
+- The first playable region is Vaeldorn, with original local districts, institutions, businesses, residents, and events.
 - Set in **The Sovereign of Shadows** universe, with the manhwa and approved story bible as canon authority.
 - Structured canon anchors for Vaeldorn, Dravak, Noxhaven, the Shadow Dominion, and established character facts.
 - Unknown lore is held for Creative Director approval instead of being invented.
