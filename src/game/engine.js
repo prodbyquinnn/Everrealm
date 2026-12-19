@@ -53,6 +53,24 @@ export const totalSkill = state => Object.values(state.player.skills).reduce((su
 export const getCourse = id => courses.find(item=>item.id===id);
 export const getJob = id => jobs.find(item=>item.id===id);
 
+/** Pure, data-driven weapon contribution used by the sparring score. */
+export function calculateWeaponSparContribution(weapon) {
+ const weights=weapon?.combatScore||{powerWeight:1.5,speedWeight:0.5};
+ return (Number(weapon?.power)||0)*weights.powerWeight+(Number(weapon?.speed)||0)*weights.speedWeight;
+}
+
+/** Pure sparring score. General swordsmanship remains shared across weapon classes. */
+export function calculateSparScore(player,weapon=player?.combat?.weapon) {
+ if(!player||!weapon)return 0;
+ const style=swordStyles.find(item=>item.id===player.combat?.swordStyle);
+ const styleBonus=weapon.weaponClass==="sword"?(style?.bonus||0):0;
+ const proficiency=player.combat?.proficiency?.[weapon.proficiencyKey]||0;
+ return (player.skills?.swordsmanship||0)*3+
+  (player.training?.swordsmanship?.technique||0)*2+
+  (player.training?.swordsmanship?.footwork||0)+proficiency+styleBonus+
+  calculateWeaponSparContribution(weapon);
+}
+
 const eventLocations = {
  "lost-purse":["bellmarket"], "study-circle":["highward"], "market-festival":["bellmarket"],
  "strange-glimmer":["kizuana-road","gloamwood"], "guild-request":["stonewake","bellmarket"],
@@ -212,10 +230,7 @@ export function act(state,action){
   if(!opponent)return fail(state,"Choose a valid sparring partner.");
   const weapon=p.combat.weapon;
   if(weapon.condition<5)return fail(state,"Your equipped weapon needs repair before sparring.");
-  const style=swordStyles.find(item=>item.id===p.combat.swordStyle);
-  const styleBonus=weapon.weaponClass==="sword"?(style?.bonus||0):0;
-  const proficiency=p.combat.proficiency[weapon.proficiencyKey]||0;
-  const score=p.skills.swordsmanship*3+p.training.swordsmanship.technique*2+p.training.swordsmanship.footwork+proficiency+styleBonus+weapon.power+weapon.speed;
+  const score=calculateSparScore(p,weapon);
   weapon.condition=Math.max(0,weapon.condition-5);p.combat.weaponConditions[weapon.id]=weapon.condition;
   if(score>=opponent.challenge){const progress=awardPractice(s,"swordsmanship",50);p.training.swordsmanship.technique++;p.combat.proficiency[weapon.proficiencyKey]+=2;p.reputation=clamp(p.reputation+1);log(s,"Completed a successful controlled sparring session against "+opponent.name+" with "+weapon.name+". +"+progress.gainedXP+" practice XP; "+progress.remainingXP+"/"+progress.nextThreshold+" toward the next skill level.","combat");}
   else{const progress=awardPractice(s,"swordsmanship",20);p.health=clamp(p.health-3);p.training.swordsmanship.footwork++;log(s,"Lost the practice exchange against "+opponent.name+" using "+weapon.name+". Reviewed footwork and timing; +"+progress.gainedXP+" practice XP. No serious injury occurred.","combat");}
