@@ -586,7 +586,7 @@ export const events = [
         "result": "A nearby artisan fixes it quickly, and the neighbor appreciates your help."
       }
     ]
-  }
+  },
   {
     "id": "courtyard-conversation",
     "title": "A conversation in the old courtyard",
