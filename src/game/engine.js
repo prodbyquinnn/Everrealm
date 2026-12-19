@@ -75,7 +75,7 @@ function advanceCourse(player,id){
  return `${course.name} progress: ${player.courseProgress[id]}/3 study sessions.`;
 }
 export function act(state,action){
- const s=clone(state),p=s.player,cost=action.energy??8;
+ const s=clone(state),p=s.player,cost=action.energy??(action.type==="training"?12:8);
  if(s.world.pendingEvent&&action.type!=="event")return fail(state,"Resolve the active event before taking another action.");
  if(p.energy<cost)return fail(state,"You're too tired for that. Rest first.");
  p.energy=clamp(p.energy-cost);p.focus=clamp(p.focus+2);s.world.stats.actions++;
