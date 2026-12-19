@@ -10,7 +10,7 @@
 - Local play: `npm run dev` then open the Vite URL
 - Engine tests: `npm test`
 - Full validation: `npm run check` (tests + production build)
-- Save system: browser localStorage, JSON export/import, schema v1→v17 migration, and a rotating previous-valid-save backup; no cloud sync or secure account backend yet
+- Save system: guest-first local browser saves, JSON export/import, schema v1→v17 migration, and rotating previous-valid-save backup. The candidate also includes passwordless email/optional Google-Apple sign-in and separate cloud save slots through Supabase; live account activation awaits project credentials/provider setup.
 - PWA: installable web manifest and lightweight offline shell / asset caching
 
 ## World foundation
@@ -29,8 +29,8 @@
 - Education courses and credentials
 - Job applications, workplace-specific four-hour shifts, attendance, missed-shift tracking, and wages only after completed shifts
 - Five abstract weapon classes with inventory, equipment condition, repairs, and class mastery
-- Business operations including supplier agreements, loans, market cycles, productive workers, service capacity, payroll, and property upkeep
-- Magic practice and gated spellbook
+- Business operations including supplier agreements, loans, market cycles, productive workers, service capacity, flexible 1–1,000 bronze pricing, payroll, and property upkeep
+- Magic practice, mana recovery, and practical mana-cost spellcasting with light, mend, whisper, ward, nature, focus, and warmth effects
 - NPC social actions with familiarity, trust, respect, relationship stages, regional reputation, organization standing, and influence
 - Locations, travel unlocks, and discovery
 - Choice-driven world events and chronicle
@@ -38,7 +38,7 @@
 
 The project is a functional pre-alpha, not a fully balanced or release-certified simulation. The current integration candidate contains work from draft PRs #7–#11 plus P0 integrity fixes; main remains the deployed source until the candidate is reviewed and explicitly merged. Deeper NPC-to-NPC social networks, full business ownership, advanced combat encounters, cloud saves, multiplayer, and full browser playtesting remain future work. Check GitHub Actions for the current branch validation status.
 
-## Documentation
+## Accounts and cloud saves\n- Guest play never requires registration.\n- Guest-to-account linking copies progress into a new cloud slot without overwriting existing account saves.\n- See [account setup and security boundaries](docs/account-system.md).\n- Cloud activation requires the project's Supabase URL/key, database schema, and provider/redirect configuration.\n\n## Documentation
 - [15-phase roadmap](docs/15-phase-rebuild.md)
 - [Master product and engineering blueprint](docs/everrealm-master-blueprint.md)
 - [Phase implementation ledger, acceptance checks, and known limitations](docs/phase-implementation-ledger.md)
