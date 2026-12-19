@@ -34,7 +34,7 @@ return <div className="app-shell"><aside className="sidebar"><div className="bra
 <div className="path-row"><span>Control</span><b>{p.training.magic.control}</b></div><div className="path-row"><span>Theory</span><b>{p.training.magic.theory}</b></div>
 </Panel>
 <Panel title="Swordsmanship" icon={Shield}>
-<p className="panel-copy">Build a foundation through disciplined forms and footwork. Advanced styles, instructors, equipment, and sparring will be layered onto this track.</p>
+<p className="panel-copy">Build proficiency across weapon classes through disciplined technique, footwork, equipment care, and controlled sparring.</p>
 <div className="skill-row"><span>Swordsmanship</span><div className="bar"><i style={{width:Math.min(100,p.skills.swordsmanship*10)+"%"}}/></div><b>Lv. {p.skills.swordsmanship}</b></div>
 <p className="panel-copy">Training sessions: {p.training.swordsmanship.sessions}</p><p className="panel-copy">Mastery progress: {p.training.swordsmanship.practiceXP}/{100+p.skills.swordsmanship*25} XP · {p.training.swordsmanship.lastTrainingDay===game.world.stats.days?p.training.swordsmanship.dailySessions:0} sessions today</p>
 <div className="path-row"><span>Equipped weapon</span><b>{p.combat.weapon.name}</b></div>
