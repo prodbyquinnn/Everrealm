@@ -103,14 +103,15 @@ export async function loadCloudSave(user, slotId) {
   return importSave(JSON.stringify(data.save_data));
 }
 
-export async function updateCloudSave(user, slotId, game) {
+export async function updateCloudSave(user, slotId, game, expectedUpdatedAt) {
   if (!user?.id || !slotId) throw new Error("Choose a cloud save after signing in.");
+  if (!expectedUpdatedAt) throw new Error("Refresh the cloud save list before updating a slot.");
   const client = requireCloud();
   const payload = createCloudSavePayload(game);
   const { data, error } = await client.from("cloud_saves").update({
     ...payload,
     updated_at: new Date().toISOString()
-  }).eq("id", slotId).eq("user_id", user.id)
+  }).eq("id", slotId).eq("user_id", user.id).eq("updated_at", expectedUpdatedAt)
     .select("id,slot_name,save_version,updated_at").single();
   if (error) throw error;
   return data;
