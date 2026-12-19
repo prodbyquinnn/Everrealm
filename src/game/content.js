@@ -267,6 +267,7 @@ export const spells = [
 export const npcSeed = [
   {
     "id": "mira-thorne",
+    "householdId": "highward-collegiate-lodging",
     "name": "Mira Thorne",
     "age": 19,
     "job": "Apprentice physician",
@@ -299,6 +300,7 @@ export const npcSeed = [
   },
   {
     "id": "selene-arclight",
+    "householdId": "highward-collegiate-lodging",
     "name": "Selene Arclight",
     "age": 20,
     "job": "Mana studies tutor",
@@ -315,6 +317,7 @@ export const npcSeed = [
   },
   {
     "id": "tomas-reed",
+    "householdId": "stonewake-wayfarers-lodge",
     "name": "Tomas Reed",
     "age": 28,
     "job": "Road watch officer",
@@ -347,6 +350,7 @@ export const npcSeed = [
   },
   {
     "id": "bastian-quill",
+    "householdId": "stonewake-wayfarers-lodge",
     "name": "Bastian Quill",
     "age": 31,
     "job": "Caravan route planner",
@@ -363,6 +367,7 @@ export const npcSeed = [
   },
   {
     "id": "nella-fen",
+    "householdId": "highward-collegiate-lodging",
     "name": "Nella Fen",
     "age": 17,
     "job": "Lecture hall student",
@@ -393,6 +398,10 @@ export const npcSeed = [
     "skill": 6,
     "loreStatus": "compatible-expansion"
   }
+];
+export const npcHouseholds = [
+ {id:"highward-collegiate-lodging",name:"Highward Collegiate Lodging",type:"Shared residence",loreStatus:"compatible-expansion"},
+ {id:"stonewake-wayfarers-lodge",name:"Stonewake Wayfarers' Lodge",type:"Shared residence",loreStatus:"compatible-expansion"}
 ];
 export const organizations = [
   {
