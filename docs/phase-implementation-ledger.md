@@ -88,3 +88,18 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 - [x] Upgrade saves to schema v3, preserving player progression and chronicle while migrating legacy placeholder worlds.
 - [x] Add regression tests for new-world setup, travel, lore labels, and v2 migration.
 - [ ] Add location-specific activity effects, schedules, and regional event pools.
+
+
+## Creative Director direction checkpoint
+- [x] Record anime-inspired reincarnation fantasy as the primary product identity.
+- [x] Set magic and swordsmanship as primary gameplay pillars.
+- [x] Specify deep, consequence-driven business, asset, investment, and wealth simulation.
+- [x] Specify fictional bloodline traits, inheritance, variation, and generational legacy.
+- [x] Specify optional branching personal storylines.
+- [x] Specify a dated world timeline and chronicle across personal and world events.
+- [ ] Implement the redesigned core loop and magic/swordsmanship training vertical slice.
+- [ ] Replace the starter passive business prototype with an auditable operating business model.
+- [ ] Design and test the lineage/inheritance state model before exposing it in player UI.
+- [ ] Integrate optional story flags and timeline event scopes into the chronicle.
+
+**Important:** This checkpoint records approved direction, not completed gameplay. Existing magic, business, NPC, and chronicle features remain starter prototypes until redesigned and tested against the new specification.
