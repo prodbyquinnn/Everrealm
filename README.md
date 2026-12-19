@@ -13,9 +13,15 @@
 - Save system: browser localStorage with backup, JSON export/import, and v1→v2 migration; no cloud sync yet
 - PWA: installable web manifest and lightweight offline shell / asset caching
 
+## World foundation
+- Set in **The Sovereign of Shadows** universe, with the manhwa and approved story bible as canon authority.
+- Structured canon anchors for Vaeldorn, Dravak, Noxhaven, the Shadow Dominion, and established character facts.
+- Unknown lore is held for Creative Director approval instead of being invented.
+- [Manhwa canon reference](docs/manhwa-canon.md)
+
 ## Current playable systems
 - Character creation and profile
-- Eight locations, eight courses, eight jobs, eight spells, eight NPCs, and eight choice events
+- Legacy placeholder catalog: eight locations, eight courses, eight jobs, eight spells, eight NPCs, and eight choice events. These entries are not manhwa canon and are pending replacement or approval.
 - Days, months, seasons, years, and aging
 - Daily actions, energy/health/mood, and skill progression
 - Education courses and credentials
