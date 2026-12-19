@@ -2,6 +2,60 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {freshGame,act,advanceTime,validateState,exportSave,importSave,migrateSave,resetGame,courses,jobs,getEventsForLocation,trainingInstructors,swordStyles,sparringOpponents} from "./engine.js";
 
+
+test("meaningful activities consume in-game time",()=>{
+ const s=freshGame();
+ assert.equal(s.player.timeOfDay,480);
+ const r=act(s,{type:"study"});
+ assert.equal(r.ok,true);
+ assert.equal(r.state.player.timeOfDay,570);
+ assert.equal(s.player.timeOfDay,480);
+});
+
+test("long activities cannot begin when they would run past the daily cutoff",()=>{
+ const s=freshGame();
+ s.player.timeOfDay=21*60;
+ const r=act(s,{type:"study"});
+ assert.equal(r.ok,false);
+ assert.equal(r.state,s);
+ assert.equal(s.player.timeOfDay,21*60);
+});
+
+test("sleep is unavailable before evening unless the player is exhausted",()=>{
+ const s=freshGame();
+ const early=act(s,{type:"sleep",energy:0});
+ assert.equal(early.ok,false);
+ s.player.energy=10;
+ const exhausted=act(s,{type:"sleep",energy:0});
+ assert.equal(exhausted.ok,true);
+ assert.equal(exhausted.state.player.day,2);
+ assert.equal(exhausted.state.player.timeOfDay,420);
+ assert.ok(exhausted.state.player.energy>10);
+});
+
+test("sleep advances one simulated day and restores energy",()=>{
+ const s=freshGame();
+ s.player.timeOfDay=19*60;
+ s.player.energy=20;
+ const r=act(s,{type:"sleep",energy:0});
+ assert.equal(r.ok,true);
+ assert.equal(r.state.world.stats.days,1);
+ assert.equal(r.state.player.day,2);
+ assert.equal(r.state.player.timeOfDay,420);
+ assert.ok(r.state.player.energy>20);
+ assert.equal(validateState(r.state),true);
+});
+
+test("v6 saves migrate to v7 with a safe morning start time",()=>{
+ const old=freshGame();
+ old.version=6;
+ delete old.player.timeOfDay;
+ const migrated=migrateSave(old);
+ assert.equal(migrated.version,7);
+ assert.equal(migrated.player.timeOfDay,480);
+ assert.equal(validateState(migrated),true);
+});
+
 test("fresh game has valid v2 character, world, and wallet",()=>{const s=freshGame();assert.equal(s.version,6);assert.equal(s.player.age,16);assert.equal(s.player.money,50);assert.equal(s.player.location,"Vaeldorn");assert.equal(s.world.locations[0].id,"vaeldorn");assert.ok(s.world.npcs.length>=4);assert.equal(validateState(s),true)});
 test("actions improve skills and create chronicle entries",()=>{const s=freshGame();const r=act(s,{type:"study"});assert.equal(r.ok,true);assert.equal(r.state.player.skills.knowledge,2);assert.ok(r.state.world.chronicle.length);assert.equal(validateState(r.state),true)});
 test("energy guard blocks actions without mutating original state",()=>{const s=freshGame();s.player.energy=0;const r=act(s,{type:"study"});assert.equal(r.ok,false);assert.equal(r.state,s);assert.equal(s.player.skills.knowledge,1)});
