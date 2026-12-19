@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {freshGame,act,advanceTime,validateState,exportSave,importSave,migrateSave,resetGame,courses,jobs,getEventsForLocation,trainingInstructors,swordStyles,sparringOpponents,weaponCatalog,calculateWeaponSparContribution,calculateSparScore,getWeaponMastery,getMagicDisciplineProgress,getNpcHousehold,getRelationshipStage,getRelationshipDetails,getPlayerRegion,getOrganizationStanding,getLocationProgress,getLocationRoutes,locationDiscoveries,locationRoutes,saveGame} from "./engine.js";
-import {createBusiness,operateBusinessDay,restockBusiness,drawBusiness,repayBusinessDebt,signSupplierContract,takeBusinessLoan,calculateBusinessValuation,getMarketCycle,formatCurrency} from "./economy.js";
+import {createBusiness,operateBusinessDay,restockBusiness,drawBusiness,repayBusinessDebt,signSupplierContract,takeBusinessLoan,calculateBusinessValuation,getMarketCycle,formatCurrency,validateBusiness} from "./economy.js";
 
 
 test("meaningful activities consume in-game time",()=>{
