@@ -214,22 +214,36 @@ export function act(state,action){
  case "train":skillUp(p,"fitness");p.health=clamp(p.health+2);log(s,"Completed training. Fitness improved.");break;
  case "craft":skillUp(p,"craft");log(s,"Practiced a craft and refined your technique.");break;
  case "social":{
+  const n=s.world.npcs.find(item=>item.id===action.npc),approach=action.approach||"talk";
+  if(!["talk","listen","encourage"].includes(approach))return fail(state,"Choose a valid way to connect.");
+  if(action.npc&&!n)return fail(state,"That person could not be found.");
   skillUp(p,"social");p.needs.social=clamp(p.needs.social+18);
-  const n=s.world.npcs.find(item=>item.id===action.npc);
   if(n){
    n.needs=n.needs||{rest:70,social:50,learning:50};
-   const warmTraits=["Kind","Gentle","Witty","Loyal","Reliable"];
-   const traitBonus=n.traits.some(trait=>warmTraits.includes(trait))?1:0;
-   const familiarityBonus=n.relationship>=50?2:n.relationship>=20?1:0;
-   const needBonus=n.needs.social<35?1:0;
-   const bondGain=3+traitBonus+familiarityBonus+needBonus;
-   n.relationship=clamp(n.relationship+bondGain);n.needs.social=clamp(n.needs.social+18);
-   if(n.traits.includes("Curious"))n.needs.learning=clamp(n.needs.learning+5);
-   p.relationships[n.id]=n.relationship;
-   const reaction=n.relationship>=50?"welcomed your familiar company":n.relationship>=20?"seemed comfortable talking with you":"appreciated the conversation";
-   n.memories=(n.memories||[]).concat([{day:s.world.stats.days,playerAction:"Talked",bond:n.relationship,reaction}]).slice(-12);
-   log(s,"Spent time with "+n.name+". They "+reaction+". Your bond increased by "+bondGain+".","social");
-  }else log(s,"Spent time connecting with the community.","social");
+   const record=p.relationshipDetails[n.id]||(p.relationshipDetails[n.id]=makeRelationshipRecord(n,n.relationship));
+   const interactionsToday=record.lastInteractionDay===s.world.stats.days?record.interactionsToday:0;
+   const baseGain=approach==="talk"?4:3,bondGain=Math.max(1,baseGain-Math.min(3,interactionsToday));
+   const traits=n.traits||[];
+   const dimension=approach==="talk"?"familiarity":approach==="listen"?"trust":"respect";
+   const traitBonus=approach==="talk"&&traits.includes("Witty")?1:approach==="listen"&&traits.some(trait=>["Kind","Gentle","Loyal","Reliable"].includes(trait))?1:approach==="encourage"&&traits.some(trait=>["Driven","Determined","Steady","Practical"].includes(trait))?1:0;
+   const needBonus=n.needs.social<35?1:0,dimensionGain=Math.max(1,2+traitBonus+needBonus-Math.min(2,interactionsToday));
+   const previousStage=getRelationshipStage(record.bond);
+   record.bond=clamp(record.bond+bondGain);record[dimension]=clamp(record[dimension]+dimensionGain);
+   record.sharedMoments++;record.lastInteractionDay=s.world.stats.days;record.interactionsToday=interactionsToday+1;
+   const earnedMilestones=[25,50,75].filter(level=>record.bond>=level&&!record.milestones.includes(level));
+   if(earnedMilestones.length){record.milestones.push(...earnedMilestones);p.influence=clamp(p.influence+earnedMilestones.length)}
+   n.relationship=record.bond;n.needs.social=clamp(n.needs.social+18);
+   if(traits.includes("Curious")&&approach==="talk")n.needs.learning=clamp(n.needs.learning+5);
+   p.relationships[n.id]=record.bond;
+   const region=getPlayerRegion(s);
+   if(p.regionalReputationDay!==s.world.stats.days){p.regionalReputation[region]=clamp((p.regionalReputation[region]??5)+1);p.regionalReputationDay=s.world.stats.days}
+   const stage=getRelationshipStage(record.bond);
+   const reactions={talk:"shared stories and learned a little more about you",listen:"felt heard and became more comfortable trusting you",encourage:"appreciated your support and respected your effort"};
+   const reaction=reactions[approach];
+   n.memories=(n.memories||[]).concat([{day:s.world.stats.days,playerAction:approach==="talk"?"Talked":approach==="listen"?"Listened":"Encouraged",bond:record.bond,relationshipStage:stage,reaction}]).slice(-12);
+   log(s,"You "+(approach==="talk"?"talked with ":approach==="listen"?"listened to ":"encouraged ")+n.name+". They "+reaction+". "+dimension[0].toUpperCase()+dimension.slice(1)+" +"+dimensionGain+"; bond +"+bondGain+".","social");
+   if(previousStage!==stage)log(s,n.name+" now considers you a "+stage.toLowerCase()+".","social");
+  }else log(s,"Spent time connecting with the local community.","social");
   break;
  }
  case "explore":skillUp(p,"exploration");p.reputation=clamp(p.reputation+1);log(s,`Explored ${p.location} and discovered a little more of the area.`,"discovery");break;
