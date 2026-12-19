@@ -587,4 +587,13 @@ export const events = [
       }
     ]
   }
+  {
+    "id": "courtyard-conversation",
+    "title": "A conversation in the old courtyard",
+    "text": "A few Vaeldorn residents have gathered in a quiet courtyard to exchange local news and practical advice.",
+    "choices": [
+      {"label":"Join the discussion","effect":{"social":1,"knowledge":1,"mood":3},"result":"You trade useful ideas with your neighbors and leave with a better sense of the city."},
+      {"label":"Offer refreshments","effect":{"money":-2,"relationship":2,"reputation":1},"result":"Your small gesture makes the gathering warmer, and several residents remember your kindness."}
+    ]
+  },
 ];
