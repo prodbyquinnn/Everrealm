@@ -286,6 +286,16 @@ test("players can purchase and equip a weapon class without losing prior equipme
  assert.equal(validateState(equipped.state),true);
 });
 
+
+test("starting funds can unlock an alternate weapon class",()=>{
+ const state=freshGame();
+ const result=act(state,{type:"weapon-buy",id:"apprentice-dagger",energy:0});
+ assert.equal(result.ok,true);
+ assert.equal(result.state.player.money,5);
+ assert.ok(result.state.player.combat.inventory.includes("apprentice-dagger"));
+ assert.equal(result.state.player.combat.weapon.id,"practice-sword");
+ assert.equal(validateState(result.state),true);
+});
 test("weapon purchases reject unknown, duplicate, and unaffordable items",()=>{
  const state=freshGame();
  const unknown=act(state,{type:"weapon-buy",id:"not-a-weapon",energy:0});
@@ -333,7 +343,7 @@ test("repair restores the equipped weapon using its own repair rate",()=>{
  let state=freshGame();
  state=act(state,{type:"weapon-buy",id:"training-spear",energy:0}).state;
  state=act(state,{type:"weapon-equip",id:"training-spear",energy:0}).state;
- state.player.combat.weapon.condition=80;
+ state.player.combat.weapon.condition=80;state.player.combat.weaponConditions["training-spear"]=80;
  state.player.combat.weaponConditions["training-spear"]=80;
  const result=act(state,{type:"repair-weapon",energy:0});
  assert.equal(result.ok,true);
@@ -449,7 +459,7 @@ test("sparring uses opponent difficulty, weapon condition, and proficiency",()=>
 test("sparring rejects broken equipment and unknown opponents without changing save",()=>{const s=freshGame();s.player.combat.weapon.condition=0;const broken=act(s,{type:"spar",opponentId:"academy-initiate"});assert.equal(broken.ok,false);assert.equal(broken.state,s);const unknown=act(s,{type:"spar",opponentId:"not-real"});assert.equal(unknown.ok,false);assert.equal(unknown.state,s)});
 test("v4 saves migrate with default sword style, practice weapon, and proficiency",()=>{const old=freshGame();old.version=4;delete old.player.combat;const migrated=migrateSave(old);assert.equal(migrated.version,11);assert.equal(migrated.player.combat.swordStyle,"balanced-form");assert.equal(migrated.player.combat.weapon.condition,100);assert.equal(validateState(migrated),true)});
 
-test("practice weapon can be repaired for a condition-based fee",()=>{const s=freshGame();s.player.combat.weapon.condition=70;const r=act(s,{type:"repair-weapon",energy:0});assert.equal(r.ok,true);assert.equal(r.state.player.combat.weapon.condition,100);assert.equal(r.state.player.money,47);assert.ok(r.state.world.chronicle[0].text.includes("3 bronze"));assert.equal(validateState(r.state),true)});
+test("practice weapon can be repaired for a condition-based fee",()=>{const s=freshGame();s.player.combat.weapon.condition=70;s.player.combat.weaponConditions["practice-sword"]=70;const r=act(s,{type:"repair-weapon",energy:0});assert.equal(r.ok,true);assert.equal(r.state.player.combat.weapon.condition,100);assert.equal(r.state.player.money,47);assert.ok(r.state.world.chronicle[0].text.includes("3 bronze"));assert.equal(validateState(r.state),true)});
 test("repair rejects full condition and insufficient funds without mutating state",()=>{const s=freshGame();const full=act(s,{type:"repair-weapon",energy:0});assert.equal(full.ok,false);const worn=freshGame();worn.player.combat.weapon.condition=10;worn.player.money=0;const poor=act(worn,{type:"repair-weapon",energy:0});assert.equal(poor.ok,false);assert.equal(poor.state,worn)});
 
 test("v5 saves migrate into the expanded finance and business schema",()=>{const old=freshGame();old.version=5;delete old.player.finance;const migrated=migrateSave(old);assert.equal(migrated.version,11);assert.deepEqual(migrated.player.finance,{savings:0,debt:0,lifetimeIncome:0,lifetimeExpenses:0});assert.equal(validateState(migrated),true)});
