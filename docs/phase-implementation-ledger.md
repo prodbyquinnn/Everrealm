@@ -282,3 +282,18 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 - [ ] Add a visible event log/replay inspection tool and verify long-run deterministic simulation behavior.
 
 **Scope note:** The seeded generator makes simulation outcomes reproducible for a saved state; it is not cryptographic security or anti-cheat. Log entry IDs may still use browser UUIDs and do not affect gameplay outcomes.
+
+
+## Foundation overhaul — Phase 5: time-aware NPC routines (2026-12-19)
+
+- [x] Replace broad shared NPC activity labels with distinct schedules based on each character's occupation.
+- [x] Update NPC activity when the in-game clock advances, not only at the end of a day.
+- [x] Record dated and time-stamped activity changes in each NPC's bounded memory.
+- [x] Initialize NPCs with plausible activity for the starting world time.
+- [x] Preserve daily age, wealth, skill, and regional movement updates.
+- [x] Add regression tests for all eight current NPC roles, schedule transitions, evening rest, and memory bounds.
+- [ ] Add individual goals that can progress from routines, with meaningful outcomes and resource costs.
+- [ ] Add household ties, relationships between NPCs, and reactive schedules for festivals, weather, danger, and player reputation.
+- [ ] Add actual schedule destinations and interactions rather than activity labels alone.
+
+**Scope note:** These are deterministic occupation-based routines for the current NPC cast, not autonomous agents. They use the shared world clock and are a foundation for richer behavior.
