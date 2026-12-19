@@ -3,6 +3,9 @@
 ## Goal
 Build a new, original Everrealm: a browser-playable fantasy life-simulation RPG with a living world, meaningful life paths, connected systems, and persistent consequences. This is a fresh design, not a forced recreation of the old Base44 build. The Base44 project remains untouched.
 
+## Creative direction
+The primary experience is anime-inspired reincarnation fantasy with magic and swordsmanship at the center. Deep asset/business simulation, fictional bloodline inheritance, optional branching personal stories, and a dated world chronicle are core pillars. See `docs/creative-direction.md`.
+
 ## Phase gates
 Every phase must deliver a tangible artifact, check/test, honest report, and update to feature status and known issues.
 
@@ -13,13 +16,13 @@ Every phase must deliver a tangible artifact, check/test, honest report, and upd
 5. **Life activities, needs, and skills** — meaningful actions, time/energy costs, recovery, skill progression and feedback.
 6. **Education and qualifications** — institutions, courses, performance, credentials, mentors, recovery paths.
 7. **Career and employment** — job paths, applications, qualifications, experience, salary, promotions.
-8. **Magic disciplines and mastery** — aptitude, training, spell/discovery progression, practical non-combat uses.
-9. **Economy and personal finance** — currency, transactions, income/expenses, savings, validation and balance.
+8. **Magic and swordsmanship mastery** — aptitude, disciplines, styles, techniques, instructors, training methods, equipment, progression gates, and practical uses. This is a primary gameplay pillar.
+9. **Economy, assets, and personal finance** — auditable ledgers, liquidity, income/expenses, property, equipment, savings, debt, investments, and long-term net worth.
 10. **NPC profiles, routines, and memory** — simulated identities, goals, schedules, careers, finances, and history.
 11. **Relationships, reputation, and influence** — social graph, relationship changes, reputation networks, influence separate from wealth.
 12. **World map, locations, and discovery** — locations, travel/exploration, regional identity and unlocks.
-13. **Events, consequences, and chronicle** — personal/local/world events, meaningful choices, persistent records.
-14. **Organizations, businesses, property, and ownership** — guilds, societies, player/NPC businesses, property, leadership and expansion.
+13. **Optional personal story, world events, and chronicle** — branching player-driven storylines, personal/local/world events, and a dated year/month/day timeline with meaningful consequences.
+14. **Businesses, bloodlines, and generational legacy** — deep business operations and asset ownership, fictional inherited traits, family succession, inheritance, and optional reincarnation, delivered in tested vertical slices.
 15. **Integration and release candidate** — persistence, save/load, connected systems, balancing, accessibility, mobile polish, test pass and release report.
 
 ## Technical baseline
