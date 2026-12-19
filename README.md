@@ -10,7 +10,7 @@
 - Local play: `npm run dev` then open the Vite URL
 - Engine tests: `npm test`
 - Full validation: `npm run check` (tests + production build)
-- Save system: browser localStorage with backup, JSON export/import, and v1→v2 migration; no cloud sync yet
+- Save system: browser localStorage, JSON export/import, schema v1→v14 migration, and a rotating previous-valid-save backup; no cloud sync yet
 - PWA: installable web manifest and lightweight offline shell / asset caching
 
 ## World foundation
@@ -27,14 +27,16 @@
 - Days, months, seasons, years, and aging
 - Daily actions, energy/health/mood, and skill progression
 - Education courses and credentials
-- Job applications, daily wages, experience, and work reviews
+- Job applications, daily wages, experience, and work reviews (wage-to-shift integration remains unfinished)
+- Five abstract weapon classes with inventory, equipment condition, repairs, and class mastery
+- Business operations including supplier agreements, loans, market cycles, worker payroll, and property upkeep
 - Magic practice and gated spellbook
 - NPC social actions with familiarity, trust, respect, relationship stages, regional reputation, organization standing, and influence
 - Locations, travel unlocks, and discovery
 - Choice-driven world events and chronicle
 - Market purchases, starter business, organizations, and property
 
-The project is a functional pre-alpha across the 15 planned phases, not a fully balanced or release-certified simulation. Deeper NPC-to-NPC social networks, full business ownership, advanced combat encounters, cloud saves, multiplayer, and full browser playtesting remain future work. Check GitHub Actions for the current branch validation status.
+The project is a functional pre-alpha, not a fully balanced or release-certified simulation. The current integration candidate contains work from draft PRs #7–#11 plus P0 integrity fixes; main remains the deployed source until the candidate is reviewed and explicitly merged. Deeper NPC-to-NPC social networks, full business ownership, advanced combat encounters, cloud saves, multiplayer, and full browser playtesting remain future work. Check GitHub Actions for the current branch validation status.
 
 ## Documentation
 - [15-phase roadmap](docs/15-phase-rebuild.md)
