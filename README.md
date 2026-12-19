@@ -10,7 +10,7 @@
 - Local play: `npm run dev` then open the Vite URL
 - Engine tests: `npm test`
 - Full validation: `npm run check` (tests + production build)
-- Save system: browser localStorage, JSON export/import, schema v1→v14 migration, and a rotating previous-valid-save backup; no cloud sync yet
+- Save system: browser localStorage, JSON export/import, schema v1→v15 migration, and a rotating previous-valid-save backup; no cloud sync or secure account backend yet
 - PWA: installable web manifest and lightweight offline shell / asset caching
 
 ## World foundation
