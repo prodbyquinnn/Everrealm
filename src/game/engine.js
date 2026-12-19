@@ -2,9 +2,9 @@ import { seasons, locations, locationDiscoveries, locationRoutes, courses, jobs,
 import { canon } from "./canon.js";
 import { BUSINESS_STARTUP_COST, createBusiness, validateBusiness, operateBusinessDay, restockBusiness, investBusiness, changeBusinessPrice, drawBusiness, repayBusinessDebt, hireBusinessWorker, dismissBusinessWorker, signSupplierContract, takeBusinessLoan, propertyUpkeepCost, formatCurrency } from "./economy.js";
 
-export const SAVE_KEY = "everrealm-save-v14";
+export const SAVE_KEY = "everrealm-save-v15";
 export const LEGACY_SAVE_KEY = "everrealm-save-v1";
-export const SAVE_VERSION = 14;
+export const SAVE_VERSION = 15;
 const freshTraining = () => ({magic:{control:0,theory:0,sessions:0,practiceXP:0,dailySessions:0,lastTrainingDay:-1},swordsmanship:{technique:0,footwork:0,sessions:0,practiceXP:0,dailySessions:0,lastTrainingDay:-1}});
 const clone = value => JSON.parse(JSON.stringify(value));
 const clamp = (value,min=0,max=100) => Math.max(min,Math.min(max,value));
@@ -42,7 +42,7 @@ function migrateNpcRecord(npc,day){
  migrated.activity=typeof npc.activity==="string"&&npc.activity!=="At home"?npc.activity:migrated.schedule.afternoon;
  return migrated;
 }
-const ACTION_MINUTES = {study:90,"study-course":120,train:60,craft:90,social:60,explore:180,training:90,"repair-weapon":30,spar:60,magic:60,rest:60,course:30,apply:30,spell:30,travel:60,buy:15,event:15,"event-roll":15,join:30,business:120,"business-invest":15,"business-restock":30,"business-price":15,"business-hire":30,"business-fire":30,"business-draw":10,"business-repay":10,"business-supplier":15,"business-loan":10,"personal-debt-repay":10,"weapon-buy":30,"weapon-equip":15,deposit:10,withdraw:10,property:60};
+const ACTION_MINUTES = {study:90,"study-course":120,train:60,craft:90,social:60,explore:180,training:90,"repair-weapon":30,spar:60,magic:60,rest:60,course:30,apply:30,spell:30,travel:60,buy:15,event:15,"event-roll":15,join:30,business:120,"business-invest":15,"business-restock":30,"business-price":15,"business-hire":30,"business-fire":30,"business-draw":10,"business-repay":10,"business-supplier":15,"business-loan":10,"personal-debt-repay":10,"weapon-buy":30,"weapon-equip":15,deposit:10,withdraw:10,property:60,"work-shift":240};
 const makeRelationshipRecord=(npc,bond=npc?.relationship||0)=>({bond:clamp(bond),familiarity:clamp(Math.floor(bond*0.6)),trust:clamp(Math.floor(bond*0.45)),respect:clamp(Math.floor(bond*0.45)),sharedMoments:0,lastInteractionDay:-1,interactionsToday:0,milestones:[25,50,75].filter(level=>bond>=level)});
 export function getRelationshipStage(bond=0){return bond>=90?"Trusted friend":bond>=75?"Close friend":bond>=50?"Friend":bond>=25?"Familiar":bond>=10?"Acquaintance":"Stranger"}
 export function getRelationshipDetails(player,npc){const stored=player?.relationshipDetails?.[npc?.id]||{},bond=Number.isFinite(stored.bond)?stored.bond:Number.isFinite(player?.relationships?.[npc?.id])?player.relationships[npc.id]:npc?.relationship||0;return {...makeRelationshipRecord(npc,bond),...stored,bond,stage:getRelationshipStage(bond)}}
