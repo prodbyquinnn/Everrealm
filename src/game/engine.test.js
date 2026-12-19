@@ -409,6 +409,24 @@ test("regional routes connect the local map and prevent unmapped direct travel",
  assert.equal(second.ok,true);assert.equal(second.state.player.location,"Stonewake Crossing");
 });
 
+test("v13 migration adds P0 event-integrity defaults without losing world progress",()=>{
+ const old=freshGame();old.version=13;
+ delete old.world.completedEvents;delete old.world.eventCooldowns;delete old.world.eventRollDay;delete old.world.eventRollsToday;
+ old.world.pendingEvent="lost-purse";
+ old.world.discoveries=[{id:"bellmarket-hidden-arch",locationId:"bellmarket",name:"Hidden Arch"}];
+ old.player.properties=["room"];
+ const migrated=migrateSave(old);
+ assert.equal(migrated.version,14);
+ assert.equal(migrated.world.pendingEvent,"lost-purse");
+ assert.deepEqual(migrated.world.completedEvents,[]);
+ assert.deepEqual(migrated.world.eventCooldowns,{});
+ assert.equal(migrated.world.eventRollDay,-1);
+ assert.equal(migrated.world.eventRollsToday,0);
+ assert.deepEqual(migrated.world.discoveries,old.world.discoveries);
+ assert.deepEqual(migrated.player.properties,["room"]);
+ assert.equal(validateState(migrated),true);
+});
+
 test("v12 migration adds visited-location and discovery defaults without losing Phase 11 progress",()=>{
  const old=freshGame();old.version=12;delete old.world.visitedLocations;delete old.world.discoveries;
  old.player.relationshipDetails["mira-thorne"].trust=28;
