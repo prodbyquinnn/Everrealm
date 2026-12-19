@@ -15,6 +15,7 @@
 
 ## Current playable systems
 - Character creation and profile
+- Eight locations, eight courses, eight jobs, eight spells, eight NPCs, and eight choice events
 - Days, months, seasons, years, and aging
 - Daily actions, energy/health/mood, and skill progression
 - Education courses and credentials
@@ -31,6 +32,7 @@ GitHub Actions Node 22 validation has passed: npm install, 13 engine tests, and 
 - [15-phase roadmap](docs/15-phase-rebuild.md)
 - [Master product and engineering blueprint](docs/everrealm-master-blueprint.md)
 - [Phase implementation ledger, acceptance checks, and known limitations](docs/phase-implementation-ledger.md)
+- [Development log and verification record](docs/development-log.md)
 - [Game systems overview](src/game/README.md)
 
 ## Integrity
