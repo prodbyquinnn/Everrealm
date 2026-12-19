@@ -4,7 +4,7 @@
 **Source of truth:** this repository  
 **Current branch:** default branch  
 **Release state:** connected pre-alpha vertical slice; not yet release-certified  
-**Test integrity:** automated test suite and GitHub Actions workflow added. No local npm install/build has been run from this chat. CI outcome must be checked before calling the build verified.
+**Test integrity:** 13 automated engine regression tests are in CI. Latest run is pending at time of ledger update; earlier run surfaced two defects that were fixed in follow-up commits. Production build result remains pending.
 
 ## Phase ledger
 
@@ -13,17 +13,17 @@
 | 1 | Vision & repository foundation | Implemented | Master blueprint, standards, React/Vite base, 15-phase plan |
 | 2 | Core loop & application shell | Implemented | Responsive navigation, state-driven pages, action feedback, daily/monthly advance |
 | 3 | Character creation & profile | Implemented | First-run name/pronouns flow, character attributes, traits, profile |
-| 4 | Calendar, aging & clock | Implemented prototype | Days/months/seasons/years, age-up, ordered daily income/needs/NPC updates |
+| 4 | Calendar, aging & clock | Implemented prototype | 30-day months, 3-month seasons, yearly player/NPC age-up, daily ordered updates, capped batch advance |
 | 5 | Activities, needs & skills | Implemented prototype | Study, fitness, crafting, social, exploration, magic, rest; energy/needs/skill feedback |
-| 6 | Education & qualifications | Implemented prototype | Course catalog, tuition, skill boosts, credentials |
+| 6 | Education & qualifications | Implemented prototype | Course enrollment/tuition, three-session study progress, credential and skill award |
 | 7 | Career & employment | Implemented prototype | Job board, skill requirements, employment, wages, experience, reviews |
 | 8 | Magic & mastery | Implemented prototype | Magic training, discipline gates, spellbook, utility spell descriptions |
 | 9 | Economy & personal finance | Implemented prototype | Wallet, purchases, tuition, travel costs, daily wage, validation |
-| 10 | NPC profiles, routines & memory | Implemented prototype | Seeded named NPCs with goals, traits, jobs, wealth, skills; simulation updates |
+| 10 | NPC profiles, routines & memory | Implemented prototype | Seeded named NPCs, goals, traits, jobs, wealth, skills, day counters, basic periodic location/wealth progression, limited social memory |
 | 11 | Relationships, reputation & influence | Implemented prototype | Social actions, bond values, reputation, organization membership/influence |
 | 12 | World map & discovery | Implemented prototype | Location catalog, unlock/travel costs, regional descriptions |
 | 13 | Events, consequences & chronicle | Implemented prototype | Random world events, choices/effects, action history |
-| 14 | Organizations, businesses & property | Implemented prototype | Joinable organizations, starter business ownership, property purchases |
+| 14 | Organizations, businesses & property | Implemented prototype | Joinable organizations, starter business with daily prototype income/monthly books, property purchase and comfort effect |
 | 15 | Integration, persistence & release candidate | Incomplete | All prototype systems wired into UI; local browser save/load, regression tests, CI added; balance, deeper simulation, cloud sync, accessibility audit, and successful CI still pending |
 
 ## How to play locally
@@ -36,14 +36,14 @@
 
 ## Prototype boundaries / known limitations
 - Single player; no multiplayer or server-authoritative account system.
-- LocalStorage save only; no cloud backup or cross-device sync.
+- Browser localStorage save with a last-known-good JSON backup, schema v1→v2 migration, and manual JSON export/import; no cloud backup or cross-device sync.
 - Time and NPC simulation are simplified discrete ticks, not a full persistent world server.
 - NPC schedules, memory, business operations, organization governance, school terms, and job promotions are starter simulations.
-- Business currently creates an ownership record; detailed staff/customer/operating loops are not complete.
+- Business currently has a basic daily income and monthly bookkeeping loop; staff/customer/competition/costs and business risk are not complete.
 - Property is a purchase record; housing needs, rent, maintenance, and construction are not yet simulated.
 - Economy uses one coin denomination and initial fixed prices.
 - Event catalog and choices are hand-authored; world-event variety and event pacing need balancing.
-- Character attributes and actions need tuning, accessibility review, mobile browser playtest, and a full release pass.
+- Character attributes and actions need tuning, accessibility review, mobile browser playtest, and a full release pass. NPC routines and memories are lightweight prototypes, not autonomous agents.
 - No cloud service credentials are included or required for local play.
 
 ## Acceptance / verification
@@ -52,9 +52,9 @@
 - [x] Core action transitions validate health, energy, mood, focus, reputation, age, and wallet.
 - [x] Time advance is blocked while a choice event is unresolved.
 - [x] Local save/load is wired to state changes.
-- [x] Node test cases added for fresh state, study, energy guard, tuition, wage, event lock, and wallet validation.
+- [x] 13 Node test cases cover fresh state, actions, energy guard, staged courses, wage, event lock/choice, state validation, time cap/year, save export/import/migration, and starter business.
 - [x] GitHub Actions workflow added to run tests and production build.
-- [ ] Successful GitHub Actions result confirmed. First run failed before install/test/build because setup-node npm caching requires a lockfile; workflow cache setting was removed in a follow-up commit. Rerun result is not yet visible.
+- [ ] Latest GitHub Actions tests and production build pass. Previous run failed 2 tests (instant course completion expectation and random event interrupting long time advances); both were addressed in later commits. Latest CI run is in progress.
 - [ ] Browser playtest completed on mobile and desktop.
 - [ ] Release-candidate balancing, accessibility, persistence recovery, and full integration review completed.
 
