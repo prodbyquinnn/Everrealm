@@ -15,14 +15,14 @@
 | 3 | Character creation & profile | Implemented | First-run name/pronouns flow, character attributes, traits, profile |
 | 4 | Calendar, aging & clock | Implemented prototype | 30-day months, 3-month seasons, yearly player/NPC age-up, daily ordered updates, capped batch advance |
 | 5 | Activities, needs & skills | Implemented prototype | Study, fitness, crafting, social, exploration, magic, rest; energy/needs/skill feedback |
-| 6 | Education & qualifications | Implemented prototype | Course enrollment/tuition, three-session study progress, credential and skill award |
-| 7 | Career & employment | Implemented prototype | Job board, skill requirements, employment, wages, experience, reviews |
-| 8 | Magic & mastery | Implemented prototype | Magic training, discipline gates, spellbook, utility spell descriptions |
+| 6 | Education & qualifications | Implemented prototype | Eight course tracks, enrollment/tuition, three-session study progress, credential and skill awards |
+| 7 | Career & employment | Implemented prototype | Eight job paths, skill requirements, employment, wages, experience, reviews |
+| 8 | Magic & mastery | Implemented prototype | Eight utility spells, magic training, discipline gates, spellbook |
 | 9 | Economy & personal finance | Implemented prototype | Wallet, purchases, tuition, travel costs, daily wage, validation |
-| 10 | NPC profiles, routines & memory | Implemented prototype | Seeded named NPCs, goals, traits, jobs, wealth, skills, day counters, basic periodic location/wealth progression, limited social memory |
+| 10 | NPC profiles, routines & memory | Implemented prototype | Eight named NPCs, goals, traits, jobs, wealth, skills, day counters, basic periodic location/wealth progression, limited social memory |
 | 11 | Relationships, reputation & influence | Implemented prototype | Social actions, bond values, reputation, organization membership/influence |
-| 12 | World map & discovery | Implemented prototype | Location catalog, unlock/travel costs, regional descriptions |
-| 13 | Events, consequences & chronicle | Implemented prototype | Random world events, choices/effects, action history |
+| 12 | World map & discovery | Implemented prototype | Eight locations, unlock/travel costs, regional descriptions |
+| 13 | Events, consequences & chronicle | Implemented prototype | Eight authored world events with data-driven choices/effects and action history |
 | 14 | Organizations, businesses & property | Implemented prototype | Joinable organizations, starter business with daily prototype income/monthly books, property purchase and comfort effect |
 | 15 | Integration, persistence & release candidate | Incomplete | All prototype systems wired into UI; local browser save/load, regression tests, CI added; balance, deeper simulation, cloud sync, accessibility audit, and successful CI still pending |
 
@@ -52,10 +52,11 @@
 - [x] Core action transitions validate health, energy, mood, focus, reputation, age, and wallet.
 - [x] Time advance is blocked while a choice event is unresolved.
 - [x] Local save/load is wired to state changes.
-- [x] 13 Node test cases cover fresh state, actions, energy guard, staged courses, wage, event lock/choice, state validation, time cap/year, save export/import/migration, and starter business.
+- [x] 18 Node test cases cover fresh state, actions, energy guard, staged courses, wage, event lock/choice, state validation, time cap/year, save export/import/migration, and starter business.
 - [x] GitHub Actions workflow added to run tests and production build.
 - [x] GitHub Actions run #16 passed npm install, all 13 regression tests, and Vite production build on Node 22. A previous run failed 2 tests and a JSX build issue; fixes are included before the green run.
-- [ ] CI rerun confirms the later PWA manifest/service-worker changes.
+- [x] CI run #21 passed after PWA manifest and service-worker integration.
+- [ ] Latest CI rerun confirms expanded catalogs and stricter state validation.
 - [ ] Browser playtest completed on mobile and desktop.
 - [ ] Release-candidate balancing, accessibility, persistence recovery, and full integration review completed.
 
