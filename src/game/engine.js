@@ -100,7 +100,8 @@ export function validateState(state){
  if(!w.locations.some(location=>location.id==="vaeldorn"&&location.name==="Vaeldorn"&&location.unlocked))throw new Error("Canon starting region is missing");
  if(w.npcs.some(npc=>typeof npc.name!=="string"||!Number.isFinite(npc.age)||npc.age<0||!Number.isFinite(npc.wealth)||npc.wealth<0||!Number.isFinite(npc.relationship)||npc.relationship<0||npc.relationship>100||!Number.isInteger(npc.routineSeed)||npc.routineSeed<1||npc.routineSeed>0xffffffff||!Number.isFinite(npc.goalProgress)||npc.goalProgress<0||npc.goalProgress>100||!["active","completed"].includes(npc.goalStatus)||!npc.schedule||!["morning","afternoon","evening"].every(slot=>typeof npc.schedule[slot]==="string")))throw new Error("Invalid NPC record");
  if(w.organizations.some(org=>!Number.isFinite(org.members)||org.members<0||!Number.isFinite(org.treasury)||org.treasury<0))throw new Error("Invalid organization data");
- if(!w.market||Object.values(w.market).some(price=>!Number.isFinite(price)||price<1))throw new Error("Invalid market prices");\n validateLivingLedger(w.livingLedger);
+ if(!w.market||Object.values(w.market).some(price=>!Number.isFinite(price)||price<1))throw new Error("Invalid market prices");
+ validateLivingLedger(w.livingLedger);
  if(w.pendingEvent&&!events.some(event=>event.id===w.pendingEvent))throw new Error("Unknown pending event");
  if(!w.stats||Object.values(w.stats).some(value=>!Number.isInteger(value)||value<0))throw new Error("Invalid simulation counters");
  return true;
