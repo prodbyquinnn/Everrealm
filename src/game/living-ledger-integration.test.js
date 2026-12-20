@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {freshGame,advanceTime,migrateSave,validateState,SAVE_VERSION} from "./engine.js";
+import {freshGame,act,advanceTime,migrateSave,validateState,SAVE_VERSION} from "./engine.js";
 import {kingdomCatalog,goodsCatalog} from "./living-ledger.js";
 
 test("new Everrealm saves include a valid twelve-kingdom Living Ledger",()=>{
