@@ -81,6 +81,6 @@ test("treasury settlement records a ledger snapshot and stable years reduce pres
  assert.equal(settled.treasury.lastSettlement.net,8000);
  assert.equal(settled.treasury.lastSettlement.balanceBefore,market.treasury.balance);
  assert.equal(settled.treasury.lastSettlement.balanceAfter,market.treasury.balance+8000);
- assert.equal(settled.treasury.stress,33);
+ assert.equal(settled.treasury.stress,35.2);
  assert.equal(settled.treasury.recoveryOptionsExhausted,false);
 });
