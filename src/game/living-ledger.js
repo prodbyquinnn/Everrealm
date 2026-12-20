@@ -104,7 +104,7 @@ export function applyKingdomShock(market,shock){
  if(shock.type==="harvest-failure"){for(const id of ["grain","bread","vegetables"]){next.goods[id].supply=Math.max(1,next.goods[id].supply*0.65)}next.treasury.stress=clamp(next.treasury.stress+12,0,100)}
  else if(shock.type==="blockade"){next.routes.active=false;next.routes.risk=clamp(next.routes.risk+30,0,100);for(const row of Object.values(next.goods))row.supply=Math.max(1,row.supply*0.8);next.treasury.stress=clamp(next.treasury.stress+15,0,100)}
  else if(shock.type==="dungeon-break"){for(const id of ["mana-crystal","iron-ore","iron-ingot"]){next.goods[id].supply*=3}next.routes.risk=clamp(next.routes.risk+20,0,100);next.treasury.stress=clamp(next.treasury.stress+8,0,100)}
- else if(shock.type==="war"){next.routes.risk=clamp(next.routes.risk+25,0,100);next.treasury.stress=clamp(next.treasury.stress+20,0,100);for(const id of ["iron-ore","iron-ingot","grain","timber"]){next.goods[id].demand*=1.6}}
+ else if(shock.type==="war"){next.routes.risk=clamp(next.routes.risk+25,0,100);next.treasury.stress=clamp(next.treasury.stress+20,0,100);for(const id of ["iron-ore","iron-ingot","grain","timber"]){next.goods[id].demand=clamp(next.goods[id].demand*1.6,0,HOUSEHOLD_DEMAND_MAX)}}
  else throw new Error("Unknown kingdom shock.");
  const shockId="shock-"+next.month+"-"+(next.shocks.length+1);next.shocks.push({id:shockId,type:shock.type,month:next.month,status:"active"});next.shocks=next.shocks.slice(-24);next.activeShocks.push({id:shockId,type:shock.type,startedMonth:next.month,monthsActive:0,status:"active"});next.activeShocks=next.activeShocks.slice(-12);return next;
 }
@@ -160,7 +160,7 @@ export function simulateMarketMonth(market){
   next.seed=nextRandom(next.seed);const side=(next.seed%2)===0?"buy":"sell";
   next.seed=nextRandom(next.seed);const quantity=1+(next.seed%4);
   const row=next.goods[good.id];
-  if(side==="buy"){row.supply=Math.max(1,row.supply-quantity);row.demand+=quantity}else{row.supply+=quantity;row.demand=Math.max(0,row.demand-quantity)}
+  if(side==="buy"){row.supply=Math.max(1,row.supply-quantity);row.demand=clamp(row.demand+quantity,0,HOUSEHOLD_DEMAND_MAX)}else{row.supply+=quantity;row.demand=Math.max(0,row.demand-quantity)}
   row.monthlyTrades+=quantity;next.npcMarket.tradeVolume+=quantity;
   npcTrades.push({actor:["farmers","craft guild","merchant caravan","mana broker","household buyers","toolmakers"][order%6],goodId:good.id,side,quantity});
  }
@@ -176,7 +176,7 @@ export function simulateMarketMonth(market){
   next.seed=nextRandom(next.seed);
   const demandShift=((next.seed%7)-3)*0.01;
   row.supply=Math.max(1,row.supply*(1+supplyShift));
-  row.demand=Math.max(0,row.demand*(1+demandShift));
+  row.demand=clamp(row.demand*(1+demandShift),0,HOUSEHOLD_DEMAND_MAX);
   row.monthlyTrades=0;
  }
  next.treasury.stress=Math.max(0,next.treasury.stress-0.1);
@@ -195,7 +195,7 @@ export function tradeGoods(market,goodId,quantity,side="buy"){
  next.goods[goodId].monthlyTrades+=quantity;
  if(side==="buy")next.goods[goodId].supply=Math.max(1,next.goods[goodId].supply-quantity);
  else next.goods[goodId].supply+=quantity;
- next.goods[goodId].demand=side==="buy"?Math.max(0,next.goods[goodId].demand+quantity):Math.max(0,next.goods[goodId].demand-quantity);
+ next.goods[goodId].demand=clamp(side==="buy"?next.goods[goodId].demand+quantity:next.goods[goodId].demand-quantity,0,HOUSEHOLD_DEMAND_MAX);
  return {ok:true,market:next,unitPrice:spreadPrice,total,message:(side==="buy"?"Bought ":"Sold ")+quantity+" "+good.name+" at "+spreadPrice+" bronze each."};
 }
 export const TREASURY_CRITICAL_BALANCE = 1000;
