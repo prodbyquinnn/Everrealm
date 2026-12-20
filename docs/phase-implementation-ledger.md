@@ -286,3 +286,21 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 - [ ] Tune travel frequencies and goal completion pacing through manual playtesting.
 
 **Scope note:** NPCs now have distinct deterministic daily activity schedules and long-term goal progress, but they are not autonomous agents with full decision-making or hour-by-hour path simulation.
+
+
+## Living Ledger — Phase 1 regional economy foundation (2026-12-20)
+
+- [x] Add a deterministic market foundation for 12 kingdom regions, keeping Vaeldorn, Dravak, and Noxhaven as named canon anchors and the other nine kingdom names pending approval.
+- [x] Add 25 goods across food, materials, tools, luxuries, and mana goods.
+- [x] Implement demand/supply pricing with 0.6 exponent and 0.25×–4× base-price bounds.
+- [x] Limit monthly price movement to 10%; preserve deterministic per-market seeded updates.
+- [x] Add trade spread and market-depth functions to prevent frictionless buy/sell loops.
+- [x] Add seeded world shock primitives for harvest failure, blockade, war, and dungeon break.
+- [x] Add Treasury Stress, gradual recovery, settlement pressure, and debasement eligibility requiring stress >=80, critically low treasury, and exhausted recovery options.
+- [x] Integrate ledger into game state, validation, v10→v11 migration, and 30-day monthly simulation ticks while preserving the existing starter shop market.
+- [x] Add a Living Ledger overview and Vaeldorn regional price catalog to the Economy screen.
+- [x] Add unit and integration tests for market count/catalog, formula clamps, deterministic month tick, spread/depth, shocks, treasury eligibility, settlement, and migration.
+- [ ] Verify new tests and production build in GitHub Actions; manual mobile/desktop playtest remains outstanding.
+- [ ] Next: connect NPC buyer/seller actors, player inventory/trading, regional route logistics, market events and chronicle notices, credit/interest, taxes/upkeep, and calibrated multi-year simulation.
+
+**Scope note:** This is a connected regional-market foundation, not the full Living Ledger. Player market trades are not yet wired into wallet/inventory UI; kingdom actors and credit/debt remain future slices. The old starter market and business system are preserved.
