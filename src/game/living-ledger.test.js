@@ -1,6 +1,33 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {calculateMarketPrice,createLivingLedger,createRegionalMarket,validateLivingLedger,simulateMarketMonth,tradeGoods,applyKingdomShock,addTreasuryStress,debasementEligible,goodsCatalog,kingdomCatalog,settleTreasury,assessTreasuryCrisis,applyFiscalRecovery,resolveKingdomShock} from "./living-ledger.js";
+import {calculateMarketPrice,createLivingLedger,createRegionalMarket,validateLivingLedger,simulateMarketMonth,simulateHouseholdDemand,HOUSEHOLD_DEMAND_MAX,tradeGoods,applyKingdomShock,addTreasuryStress,debasementEligible,goodsCatalog,kingdomCatalog,settleTreasury,assessTreasuryCrisis,applyFiscalRecovery,resolveKingdomShock} from "./living-ledger.js";
+
+test("household demand is budget-limited and does not create or transfer money",()=>{
+ const market=createRegionalMarket("vaeldorn",321);
+ for(const row of Object.values(market.goods))row.price=1000;
+ const beforeTreasury=market.treasury.balance;
+ const beforeSupply=Object.fromEntries(Object.entries(market.goods).map(([id,row])=>[id,row.supply]));
+ const modeled=simulateHouseholdDemand(market);
+ const summary=modeled.householdDemand.lastSummary;
+ assert.ok(summary.requestedValue>summary.budgetCeiling);
+ assert.ok(summary.affordableValue<=summary.budgetCeiling);
+ assert.ok(summary.affordableUnits<summary.requestedUnits);
+ assert.equal(modeled.treasury.balance,beforeTreasury);
+ assert.deepEqual(Object.fromEntries(Object.entries(modeled.goods).map(([id,row])=>[id,row.supply])),beforeSupply);
+ assert.equal(modeled.npcMarket.cash,undefined);
+ assert.equal(market.treasury.balance,beforeTreasury);
+});
+
+test("monthly markets incorporate bounded household demand into prices deterministically",()=>{
+ const first=createRegionalMarket("dravak",654),second=createRegionalMarket("dravak",654);
+ const a=simulateMarketMonth(first),b=simulateMarketMonth(second);
+ assert.deepEqual(a,b);
+ assert.equal(a.householdDemand.lastSimulatedMonth,1);
+ assert.ok(a.householdDemand.lastSummary.budgetCeiling>0);
+ assert.ok(a.householdDemand.lastSummary.affordableValue<=a.householdDemand.lastSummary.budgetCeiling);
+ for(const row of Object.values(a.goods))assert.ok(row.demand>=0&&row.demand<=HOUSEHOLD_DEMAND_MAX);
+ assert.equal(first.householdDemand.lastSimulatedMonth,0);
+});
 
 test("Living Ledger creates twelve kingdom markets and twenty-five regional goods",()=>{
  const ledger=createLivingLedger(42);
