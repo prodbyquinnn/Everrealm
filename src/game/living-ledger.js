@@ -129,9 +129,9 @@ function nextShockId(market,type){
 export function applyKingdomShock(market,shock){
  let next=structuredClone(market);
  if(shock.type==="harvest-failure"){for(const id of ["grain","bread","vegetables"]){next.goods[id].supply=Math.max(1,next.goods[id].supply*0.65)}next.treasury.stress=clamp(next.treasury.stress+12,0,100)}
- else if(shock.type==="blockade"){next.routes.active=false;next.routes.risk=clamp(next.routes.risk+30,0,100);for(const row of Object.values(next.goods))row.supply=Math.max(1,row.supply*0.8);next.treasury.stress=clamp(next.treasury.stress+15,0,100)}
- else if(shock.type==="dungeon-break"){for(const id of ["mana-crystal","iron-ore","iron-ingot"]){next.goods[id].supply*=3}next.routes.risk=clamp(next.routes.risk+20,0,100);next.treasury.stress=clamp(next.treasury.stress+8,0,100)}
- else if(shock.type==="war"){next.routes.risk=clamp(next.routes.risk+25,0,100);next.treasury.stress=clamp(next.treasury.stress+20,0,100);for(const id of ["iron-ore","iron-ingot","grain","timber"]){next.goods[id].demand=clamp(next.goods[id].demand*1.6,0,HOUSEHOLD_DEMAND_MAX)}}
+ else if(shock.type==="blockade"){next.routes.risk=clamp(Math.max(next.routes.risk+30,75),0,100);next.routes.active=false;for(const row of Object.values(next.goods))row.supply=Math.max(1,row.supply*0.8);next.treasury.stress=clamp(next.treasury.stress+15,0,100)}
+ else if(shock.type==="dungeon-break"){for(const id of ["mana-crystal","iron-ore","iron-ingot"]){next.goods[id].supply*=3}next.routes.risk=clamp(next.routes.risk+20,0,100);next.routes.active=next.routes.risk<70;next.treasury.stress=clamp(next.treasury.stress+8,0,100)}
+ else if(shock.type==="war"){next.routes.risk=clamp(next.routes.risk+25,0,100);next.routes.active=next.routes.risk<70;next.treasury.stress=clamp(next.treasury.stress+20,0,100);for(const id of ["iron-ore","iron-ingot","grain","timber"]){next.goods[id].demand=clamp(next.goods[id].demand*1.6,0,HOUSEHOLD_DEMAND_MAX)}}
  else throw new Error("Unknown kingdom shock.");
  const shockId=nextShockId(next,shock.type);
  next.shocks.push({id:shockId,type:shock.type,month:next.month,status:"active"});next.shocks=next.shocks.slice(-24);
@@ -260,7 +260,7 @@ export function simulateMarketMonth(market){
  }
  next.treasury.stress=Math.max(0,next.treasury.stress-0.1);
  next.routes.risk=Math.max(0,next.routes.risk-2);
- if(next.routes.risk<70)next.routes.active=true;
+ next.routes.active=next.routes.risk<70;
  const laborMarket=simulateMageLabor(next);
  next.mageLabor=laborMarket.mageLabor;
  return next;
@@ -340,7 +340,7 @@ export function resolveKingdomShock(market,shockId,{recovery="stabilize"}={}){
  const history=next.shocks.find(item=>item.id===shockId);if(history)history.status="recovered";
  if(recovery==="relief"){next.treasury.stress=Math.max(0,next.treasury.stress-5);for(const id of ["grain","bread","vegetables","fish","meat"]){next.goods[id].supply=Math.max(1,next.goods[id].supply*1.1)}}
  if(recovery==="reopen-routes"){next.routes.risk=Math.max(0,next.routes.risk-15);next.routes.active=next.routes.risk<70;next.treasury.stress=Math.max(0,next.treasury.stress-3)}
- if(recovery==="stabilize"){next.routes.risk=Math.max(0,next.routes.risk-8);next.treasury.stress=Math.max(0,next.treasury.stress-2)}
+ if(recovery==="stabilize"){next.routes.risk=Math.max(0,next.routes.risk-8);next.routes.active=next.routes.risk<70;next.treasury.stress=Math.max(0,next.treasury.stress-2)}
  next.shocks.push({type:"shock-recovery",id:shockId,recovery,month:next.month});next.shocks=next.shocks.slice(-24);
  appendRegionalEvent(next,"shock-recovery",{shockType:shock.type,recovery,affectedSystems:["regional-market","treasury","trade-routes","household-demand"]},shockId+"-recovery");
  return {ok:true,market:next,message:"Regional shock recovery recorded: "+recovery+"."};
