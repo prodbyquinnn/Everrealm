@@ -49,7 +49,7 @@ const PROPERTY_CATALOG = [
  {id:"room",name:"Market-side room",cost:40},
  {id:"cottage",name:"Garden cottage",cost:90}
 ];
-const makeId = state => "log-"+state.world.stats.days+"-"+state.world.stats.actions+"-"+state.world.chronicle.length;
+const makeId = state => {const base="log-"+state.world.stats.days+"-"+state.world.stats.actions+"-"+state.world.chronicle.length;let id=base,suffix=1;while(state.world.chronicle.some(entry=>entry.id===id)){id=base+"-"+suffix++;}return id;};
 const log = (state,text,kind="personal") => {
   state.world.chronicle.unshift({id:makeId(state),date:dateLabel(state),text,kind});
   state.world.chronicle=state.world.chronicle.slice(0,100);
