@@ -1,46 +1,184 @@
 # Everrealm — 100-Phase Development Roadmap
 
-**Status:** approved roadmap structure; phase completion must be evidence-based.  
+**Strategy:** Claude Independent Full-Game Audit & Expansion Masterplan, approved by Quinn on 2026-12-20.  
+**Explicit exclusion:** No 3D map. Keep map presentation compatible with the existing 2D/text-first, phone-first game.  
 **Development branch:** `development/100-phase-sprint-1-10`  
-**Rule:** This roadmap reorganizes work; it does not erase earlier progress, approved canon, or existing feature standards. Existing implementation must be audited and mapped, not blindly rebuilt.
+**Master rule:** This roadmap reorganizes and sequences work. It does not erase earlier progress, approved canon, launch goals, or feature standards. Existing implementation must be audited and mapped, not blindly rebuilt.
 
-## Era structure
+## Creative Director decisions and non-negotiable scope
 
-- **Phases 1–14 — Backend and foundation:** simulation data, persistence, safe migration, deterministic systems, account/backend groundwork, test infrastructure.
-- **Phases 15–30 — Main systems:** core RPG loop, player progression, world and kingdom systems, combat/magic, economy, NPCs, relationships, and core UX.
-- **Phases 31–45 — System expansion and side features:** deeper spell content, crafting, guilds, dungeon/quest systems, business expansion, lineage and optional story systems.
-- **Phases 46–70 — Extreme fixes, UI, optimization, polish, and remaining systems:** performance, responsive UI, accessibility, balance, content integration, save recovery, error handling, player feedback.
-- **Phases 71–100 — Localization, final code fixes, release readiness, publication:** translations, final QA, platform checks, launch materials, release candidate, publication, post-launch support.
+- Preserve all previously approved Everrealm systems, canon, gameplay pillars, and standards.
+- Twelve kingdoms remain in scope. Only Vaeldorn, Dravak, and Noxhaven are named canon anchors in the current code. The other nine identities remain pending Creative Director approval.
+- Launch magic target remains **12 distinct magic types, each with 6–11 spells**. A two-school prototype is an engineering vertical slice only, never a reduction in launch scope.
+- Preserve the highest-rank spell-creation goal. Build a controlled, balanceable SS spell blueprint/workshop system.
+- Preserve player freedom to combine lifestyles and professions; do not lock the player into a single class or permanent career path.
+- Preserve canon-character identities and protected continuity. Simulation must not silently rewrite canon ages, relationships, deaths, milestones, or political outcomes.
+- **No 3D map.** Map UX improvements may use 2D, regional, node-based, or text-first presentation.
+- Defer, do not silently delete: real-time combat, runtime LLM-generated NPC dialogue, full-detail simulation of every NPC in all kingdoms, premature multiplayer economy, and advanced online competition. Reconsider only when foundations justify them.
+- Account/cloud-save implementation remains subject to trusted server authority and external provider configuration. Client-only identity is never represented as secure authentication.
+- Never mark work verified without exact-head CI or equivalent repeatable evidence. Manual phone/desktop playtesting remains a separate gate.
+- Main remains protected. No merge, deploy, or publication is authorized by this roadmap.
 
-## Sprint 1 — Phases 1–10: Living Ledger economy foundation
+## Development eras
 
-| Phase | Deliverable | Acceptance evidence | Status |
+- **Phases 1–14 — Backend and simulation foundation:** critical integrity, deterministic world simulation, event/state architecture, storage/migrations, and test infrastructure.
+- **Phases 15–30 — Main systems:** NPC life, households, world presence, economy integration, magic, player progression, careers, businesses, property, and core UX.
+- **Phases 31–45 — System expansion and side features:** deeper magic, equipment, combat, dungeons, guilds, politics, FX, credit, crafting, and advanced business/trade.
+- **Phases 46–70 — Fixes, UI, optimization, polish, and remaining systems:** responsive UX, accessibility, audio, balance, performance, content integration, save recovery, and systemic QA.
+- **Phases 71–100 — Localization, final fixes, release readiness, publication:** localization, final verification, security/integration tests, release candidate, launch, and post-launch monitoring.
+
+## Phase status snapshot — 2026-12-20
+
+| Phase | Deliverable | Status | Evidence / next action |
 |---|---|---|---|
-| 1 | Twelve-kingdom/25-good seeded Living Ledger foundation, regional market data, pricing clamps, bounded monthly movement, local player trade, NPC trade records | Determinism, schema validation, trade spread, price clamp, and month tick tests | Implemented on predecessor branch; CI passed |
-| 2 | Treasury stress bands, critically-low reserve flag, recovery exhaustion gate, debasement eligibility assessment, fiscal recovery actions, settlement snapshot | Crisis-state tests, recovery input validation, stress/balance math, debasement gate tests | Verified: 88/88 tests + production build passed on commit `1c8838a` (Actions runs 50673788913 and 50673784649) |
-| 3 | Regional shock lifecycle: apply shock, record cause, preserve effects in market state, define safe recovery/reset rules | Each supported shock has scoped effects, bounded history, deterministic replay and invalid-shock tests | Implemented; latest CI pending |
-| 4 | NPC market actor profiles and decision constraints, with actor-level budget, preferred goods, and monthly trade limits | Repeatable seeded actors, affordability/stock limits, no infinite budget, audit trail tests | Planned |
-| 5 | Mana goods demand/supply and mage labor market link | Mana prices/wages respond to scarcity and rank while capped; trade and balance tests | Planned |
-| 6 | Kingdom coin confidence/fineness and foreign exchange foundations | Canonical bronze/silver/gold math, bounded exchange rates/fees, deterministic confidence effects, conversion tests | Planned |
-| 7 | Credit and lending simulation | Risk/asset/reputation-based limits, lender liquidity, repayment/default outcomes, exploit and validation tests | Planned |
-| 8 | Economic shocks integrated with kingdom treasury, trade routes, regional supply and chronicle explanations | Shock causality and region scoping, seeded replay, warning/chronicle tests | Planned |
-| 9 | Player-facing regional market and treasury information UI | Clear prices, trend, scarcity, rumors/warnings, no raw hidden-state dump; mobile/desktop layout review | Planned |
-| 10 | Multi-year economy simulation QA and calibration report | Seeded multi-year runs, commoner survival and price/wealth metrics, exploit checks, tests/build pass, known limitations recorded | Planned |
+| 1 | Twelve-kingdom / 25-good seeded Living Ledger foundation, regional markets, pricing clamps, player trade, NPC trade records | Implemented; predecessor-branch CI passed | Map existing implementation; do not rebuild. |
+| 2 | Treasury stress bands, critical reserve assessment, recovery gate, fiscal recovery, settlement snapshots | Verified | 88/88 tests and production build passed on commit `1c8838a`; Actions runs 50673788913 and 50673784649. |
+| 3 | Regional shock lifecycle, active/recovered records, explicit recovery, deterministic month aging | Implemented, **verification failed** | Exact-head Actions runs 50673847308 and 50673852419 failed: 89/90 tests. Test 89 expected `monthsActive === 1` after one month; actual was 0. Fix and rerun CI before proceeding. |
+| 4–100 | See phase plan below | Planned unless explicitly mapped otherwise | Existing implementation must be audited and mapped before rebuilding. |
 
-## Completion definitions
+## Phases 1–14 — Backend and simulation foundation
 
-- **Planned:** no implementation evidence yet.
-- **In progress:** implementation started, acceptance criteria not all met.
-- **Implemented:** code and docs exist, but verification is pending.
-- **Tested:** targeted automated checks pass.
-- **Verified:** all phase acceptance checks pass in CI or equivalent repeatable environment.
-- **Released:** approved and merged/published to the intended release target.
+| Phase | Deliverable | Acceptance criteria |
+|---:|---|---|
+| 1 | Living Ledger base: 12 regional market records, 25 goods, seeded pricing, player trade, bounded price movement, NPC trade records | Deterministic seeds; valid schema; price bounds; trade accounting; legacy-save compatibility. **Mapped to existing implementation; predecessor CI passed.** |
+| 2 | Treasury stress and fiscal recovery model | Crisis bands; low-reserve gate; recovery exhaustion; validated recovery; settlement snapshots; regression tests. **Verified at recorded commit.** |
+| 3 | Regional shock lifecycle and recovery integrity | Shock cause/ID/status; bounded history; valid recovery; active duration increments correctly; deterministic replay. **Current blocker: 89/90 CI, test 89 failing.** |
+| 4 | Scheduled seeded world-economy tick | World clock advances each regional economy exactly once at defined month/year boundaries; no duplicate or skipped settlement; shocks age and expire/require resolution according to explicit rules. |
+| 5 | Household-lite demand model | Regional population cohorts create bounded food, material, service, and mana demand; household spending is budget-limited; no infinite demand or money creation. |
+| 6 | NPC market actors with budgets and preferences | Actor profiles have budgets, needs, preferred goods, stock/affordability limits, monthly decision caps, stable IDs, and auditable transactions. |
+| 7 | Mana goods and mage-labor market foundation | Mana goods supply/demand and mage labor demand/wages respond to scarcity and approved rank data; bounded deterministic behavior. |
+| 8 | Consequence integration for economic shocks | Shock effects update regional supply, treasury stress, route risk, relevant NPC/household state, and chronicle/event records exactly once. |
+| 9 | Player-facing market and world bulletin UI | Regional prices, trends, scarcity, active events, rumors/warnings and treasury context are readable; responsive mobile/desktop layout; no hidden-state dump. |
+| 10 | Multi-year economy calibration and conservation QA | Seeded multi-year runs; commoner household affordability/survival metrics; wealth concentration and price bounds; money-source/sink audit; exploit tests; limitations documented. |
+| 11 | Shared regional-state model | Each region has validated state vectors such as safety, prosperity, food security, route risk, unrest, and mana conditions; only supported, canon-compatible variables are activated. |
+| 12 | Deterministic world-event bus and event history | Typed, versioned events with stable IDs, scope, source, timestamps/ticks, and idempotent consumers; append-only audit history with bounded archival strategy. |
+| 13 | Player/world state separation and command validation | Commands validated by the engine; engine owns costs, time, location, inventory and action requirements; UI cannot supply trusted prices, costs, or energy values. |
+| 14 | Persistence, migration, replay, and test foundation | Versioned pure migrations; backup/restore recovery; corruption handling; deterministic replay fixtures; independent random streams; browser smoke-test harness; performance budgets. |
 
-A phase can be marked verified only when its tests/build or equivalent acceptance evidence is recorded. A pull request or code commit alone is not proof of verification. Manual mobile/desktop playtests must remain explicitly outstanding until actually performed.
+## Phases 15–30 — Main gameplay and living-world systems
 
-## Sprint checkpoint
+| Phase | Deliverable | Acceptance criteria |
+|---:|---|---|
+| 15 | NPC location and presence model | NPCs occupy valid locations; movement and presence are consistent with time, travel and interaction rules. |
+| 16 | NPC schedule simulation | Daily schedules resolve into actual activities and locations; conflicts and missed schedules have deterministic fallback behavior. |
+| 17 | Tiered NPC simulation architecture | Distant population cohorts, nearby scheduled NPCs, detailed player-relevant NPCs, and protected canon-character handling; simulation cost remains bounded. |
+| 18 | Persistent NPC memory and relationship consequences | Memories are dated, scoped, bounded and relevant; relationships change only from valid events and interactions. |
+| 19 | NPC goals that create world outcomes | Completed goals create real state changes such as jobs, shops, travel, training or relationships; no cosmetic-only completion. |
+| 20 | Household and personal finance model | NPC households have income, expenses, savings, needs and bounded budgets; money accounting is conserved. |
+| 21 | NPC life-cycle foundations | Age progression, life milestones, household formation and job changes operate under approved world rules; canon characters are protected. |
+| 22 | NPC employment and career ecosystem | Employers, vacancies, qualifications, wages, promotions and job competition connect to actual NPC and regional state. |
+| 23 | Migration and population movement | NPC cohorts and eligible individuals move in response to safety, work, household and regional conditions; travel constraints apply. |
+| 24 | Business-to-Ledger integration | Player and NPC businesses purchase inputs, produce goods/services, employ workers, set prices, sell stock and affect regional supply/demand. |
+| 25 | Business ownership and operations expansion | Multiple business types, roles, operating costs, suppliers, contracts, stock, staffing and profit/loss reporting; no passive money exploits. |
+| 26 | Housing, property and upkeep | Renting, buying, occupancy, maintenance, property income and local services affect household finances and regional demand. |
+| 27 | Player livelihood and flexible progression | Employment, business, crafting, education, adventure, household and social standing can be combined without a forced class lock. |
+| 28 | Core magic data model | Distinct schools/affinities, mana capacity/regeneration, control, efficiency, school mastery, spell mastery and official F–SS progression are separate validated concepts. |
+| 29 | Two-school magic vertical slice and practical casting | Two representative schools prove training, casting, mana cost/recovery, effects, requirements and progression. This is a prototype gate, not the launch catalog. |
+| 30 | Core player UX integration | Unified inventory, status, skills, journal, map/navigation (2D/text-first only), market, NPC profiles and world bulletin; mobile-first usability. |
 
-- Phase 1 is mapped to the existing Living Ledger implementation and its passing CI on predecessor branch.
-- Phase 2 is being implemented on the sprint branch and awaits CI.
-- Phases 3–10 remain future work in this sprint until their deliverables and evidence are complete.
-- Keep main unchanged until review and explicit approval.
+## Phases 31–45 — Expansion and side features
+
+| Phase | Deliverable | Acceptance criteria |
+|---:|---|---|
+| 31 | Expand magic to all 12 approved types | Twelve distinct schools, each with approved identity and 6–11 launch spells; consistent data and validation. |
+| 32 | Magic ranks, examinations and licensing rules | F–SS progression and any examinations/licensing follow approved canon and are implemented consistently. |
+| 33 | SS spell blueprint/workshop system | High-rank creation using bounded components, effect/target/range/area/duration/delivery/power constraints, research, costs and validation. |
+| 34 | Spell research, learning and balance | Learning sources, instructors, research materials, mastery and spell balance; no unrestricted unbounded spell effects. |
+| 35 | Item, equipment and durability foundations | Typed equipment, requirements, stats, condition, repair, ownership and save validation. |
+| 36 | Crafting and production professions | Recipes, inputs, quality, labor/time, tools, outputs and market effects; production respects economic conservation. |
+| 37 | Encounter-based combat engine | Deterministic text-first encounters, turn resolution, action costs, status effects, defense and retreat; no real-time combat requirement. |
+| 38 | Weapons, armor and combat progression | Weapon classes, styles, proficiency, armor, durability and meaningful progression with balance tests. |
+| 39 | Party and companion encounters | Parties up to the approved limit, role interactions, companion behavior and encounter validation. |
+| 40 | Injury, recovery and medical services | Persistent non-graphic injury/status model, treatment, recovery time and costs; integrates with schedules and careers. |
+| 41 | Dungeon structure and classification | Dungeon regions, tiers, threats, exploration state, resources and approved rank relationships. |
+| 42 | Dungeon pressure and outbreak consequences | Neglected dungeons accumulate bounded pressure; clearing reduces it; outbreaks emit world events affecting safety, routes, guilds and economy. |
+| 43 | Guilds, contracts and expedition systems | Membership, ranks, contracts, rewards, supplies, parties, expedition time and outcomes; guild actions affect world state. |
+| 44 | Kingdom governance and political simulation | Gradual government decisions, budgets, public works, diplomacy and regional responses; canon-sensitive structures require approval. |
+| 45 | Currency confidence, foreign exchange and credit | Coin confidence/fineness and exchange rates are bounded; lending uses liquidity, risk, assets, repayment/default and anti-exploit tests. |
+
+## Phases 46–70 — Fixes, UI, optimization, polish and remaining systems
+
+| Phase | Deliverable | Acceptance criteria |
+|---:|---|---|
+| 46 | Regional trade routes and logistics expansion | Route capacity, travel time, risk, disruptions and merchant logistics affect goods movement consistently. |
+| 47 | Taxes, public spending and treasury services | Tax sources, public spending, services and treasury stress connect to household/business/region outcomes. |
+| 48 | Reputation by audience and faction | Separate audience/faction reputation, evidence-based changes, thresholds and decay/repair rules. |
+| 49 | Guilds, noble houses and social standing expansion | Ranks, obligations, favors, promises, privileges and consequences; no canon conflicts. |
+| 50 | Rumor and information propagation | Rumors originate from actual events, travel through plausible channels, vary by knowledge and can be inaccurate without becoming arbitrary. |
+| 51 | Kingdom bulletin and chronicle expansion | Player-facing reports summarize verified world events and their consequences with traceable event IDs. |
+| 52 | Seasons, festivals and calendar layer | Seasonal effects and festivals are data-driven, region-aware and canon-compatible. |
+| 53 | Education and qualifications integration | Courses, credentials, instructors and examinations unlock valid jobs, services, guild paths or magic progression. |
+| 54 | Player housing, household and legacy expansion | Player household, dependents, property and long-term progression use explicit rules and opt-in/approved canon boundaries. |
+| 55 | NPC business competition and market depth | NPC businesses respond to demand, prices, supply, labor, quality and competition; outcomes are auditable. |
+| 56 | Player business analytics and management UX | Clear finances, inventory, staff, suppliers, pricing, contracts and forecasts without exposing hidden implementation state. |
+| 57 | Quest and multi-day event chains | Objectives, prerequisites, deadlines, consequences and failure recovery use shared events and persistent state. |
+| 58 | World discovery and regional activity content | Discoveries, local services, events and travel opportunities reflect regional conditions; map remains non-3D. |
+| 59 | Audio ambience and SFX expansion | Optional contextual ambience and action SFX, volume controls, mute, performance and accessibility checks. |
+| 60 | Animation and presentation polish | Lightweight UI/world feedback only where it improves clarity; respect mobile performance and reduced-motion settings. |
+| 61 | Mobile-first responsive UX pass | Navigation, touch targets, scrolling, dialogs and forms work on supported phone sizes. |
+| 62 | Desktop UX pass | Layout, keyboard navigation, panels and scaling work on desktop. |
+| 63 | Accessibility pass | Contrast, focus, labels, screen-reader semantics, reduced motion and readable status feedback. |
+| 64 | Onboarding and help system | New players understand time, needs, progression, saving, travel, economy and core actions. |
+| 65 | Save integrity and recovery UX | Backup rotation, export/import, corruption detection, restore previews and clear recovery errors. |
+| 66 | Performance profiling and simulation budgets | Profile representative long-running worlds; cap event queues, NPC detail, memory, render and tick costs. |
+| 67 | Balance and exploit audit | Economy, combat, magic, careers, business and progression undergo seeded exploit and edge-case tests. |
+| 68 | Cross-system integration QA | Event propagation, state invariants, money conservation, NPC/world outcomes and save/reload consistency pass. |
+| 69 | Content completeness and canon audit | All approved launch content is present; pending canon remains visibly pending; no accidental invented canon is presented as fact. |
+| 70 | Feature freeze candidate and regression suite | No known critical/high defects; full test/build/browser suite passes; unresolved issues documented and approved. |
+
+## Phases 71–100 — Localization, final fixes, release and publication
+
+| Phase | Deliverable | Acceptance criteria |
+|---:|---|---|
+| 71 | Localization architecture | Externalized strings, pluralization, formatting, locale fallback and no hard-coded UI text in new features. |
+| 72 | English content and terminology audit | Consistent names, tooltips, units, dates, currencies and lore terminology. |
+| 73 | First additional language selection and glossary | Language selected based on approved scope; glossary and translation workflow established. |
+| 74 | Localization implementation pass | UI, tutorials, system messages, accessibility labels and player-facing reports translated. |
+| 75 | Localization QA | Layout expansion, fonts, truncation, date/number formatting and untranslated strings checked. |
+| 76 | Final save migration compatibility pass | Supported legacy versions migrate safely; rollback/backup recovery and invalid saves tested. |
+| 77 | Security and trust-boundary audit | Server/client authority, input validation, access controls, secrets and account flows reviewed. |
+| 78 | Account provider and backend integration validation | Only trusted configured providers; guest conversion, cloud slots, conflict handling, deletion and recovery tested end-to-end. |
+| 79 | Cloud save synchronization and conflict QA | Versioning, backups, restore, stale writes, multi-device conflict resolution and offline behavior tested. |
+| 80 | Privacy, export and deletion review | Minimal data collection, clear export/deletion controls and verified deletion behavior. |
+| 81 | Full automated regression on release candidate | Exact release-candidate commit passes all tests and production build. |
+| 82 | Browser automation and smoke tests | Critical player flows pass in supported browsers and viewport sizes. |
+| 83 | Manual iPhone/mobile playtest | Real-device playtest covers onboarding, time, save, combat, magic, economy and navigation. |
+| 84 | Manual desktop playtest | Real desktop playtest covers the same core loops and keyboard/mouse interaction. |
+| 85 | Long-session and long-world simulation QA | Multi-session and multi-year simulations remain stable, performant and save-safe. |
+| 86 | Economy and progression final calibration | Prices, wages, household viability, business profitability, magic and combat progression meet documented ranges. |
+| 87 | Final canon and Creative Director review | Quinn reviews all canon-sensitive content and any unresolved creative decisions. |
+| 88 | Defect triage and final fixes | Critical/high defects fixed; medium/low issues documented with explicit disposition. |
+| 89 | Release candidate build and artifact validation | Reproducible production artifact, version, migrations and asset manifest validated. |
+| 90 | Platform compatibility and PWA review | Install/offline behavior, caching, updates and supported browser/platform behavior verified. |
+| 91 | Performance and accessibility release gate | Defined performance budgets and accessibility checklist pass on target devices. |
+| 92 | Legal, attribution and third-party asset audit | Licenses, attributions, privacy notices and third-party dependencies reviewed. |
+| 93 | Store/site presentation and screenshots | Accurate feature descriptions and current screenshots; no unimplemented feature claims. |
+| 94 | Launch documentation and support workflow | Player help, known issues, feedback and incident-response process prepared. |
+| 95 | Backup, rollback and deployment rehearsal | Deployment, backup, rollback and recovery procedures rehearsed without touching production unexpectedly. |
+| 96 | Closed test / invited playtest | Selected testers complete scripted and exploratory sessions; feedback triaged. |
+| 97 | Release approval checkpoint | Quinn explicitly approves the exact candidate, scope, known issues and publication target. |
+| 98 | Production publication | Publish only the approved candidate; verify deployed version and core routes. |
+| 99 | Post-launch monitoring and hotfix readiness | Monitor crashes, errors, save integrity, performance and feedback; hotfix process ready. |
+| 100 | Launch retrospective and next roadmap | Summarize verified outcomes, unresolved issues, player feedback and approved post-launch priorities. |
+
+## Immediate next sprint order
+
+1. **Phase 3 repair gate:** Fix the active-shock aging test and verify exact-head CI. Do not advance the sprint based on a failing test.
+2. **Phase 4:** Make monthly/yearly seeded world-economy ticks advance shock duration and lifecycle predictably.
+3. **Phase 5:** Add household-lite demand so markets represent actual population needs, not only synthetic actor trades.
+4. **Phase 6:** Replace generic actor labels with bounded, deterministic actor budgets/preferences and auditable transactions.
+5. **Phase 7:** Connect mana goods and mage labor to the existing magic data without inventing unapproved school canon.
+6. **Phase 8:** Connect shock causes and effects to regional state, routes, treasury, NPCs and chronicle through the shared event architecture.
+7. **Phase 9:** Bring forward player-facing market information and the event bulletin.
+8. **Phase 10:** Run multi-year calibration, money-conservation and exploit checks before calling the economy foundation complete.
+9. **Phases 11–14:** Build shared regional state, event bus, engine-owned command validation, state separation, persistence/migration/replay and browser test foundations.
+10. Reconcile the completed work and dependencies before opening the next gameplay-system batch.
+
+## Audit and status discipline
+
+- Claude's audit is evidence about the commit it inspected, not automatically the current truth. Recheck each finding on the active branch before fixing or marking it complete.
+- A phase may contain several sub-milestones. Track each separately; do not mark the whole phase verified because one slice passed.
+- Status vocabulary: **Planned / In progress / Implemented / Tested / Verified / Released**.
+- Record exact commit SHA, workflow run, test count, build result, and manual test evidence.
+- Manual iPhone and desktop playtests remain outstanding until performed.
+- Keep main unchanged and all changes on the development branch until Quinn explicitly approves merge/deployment.
