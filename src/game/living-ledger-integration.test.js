@@ -2,6 +2,26 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {freshGame,act,advanceTime,migrateSave,validateState,SAVE_VERSION} from "./engine.js";
 import {kingdomCatalog,goodsCatalog} from "./living-ledger.js";
+function advanceDaysResolvingEvents(state,days){
+ let current=state,remaining=days,guard=0;
+ while(remaining>0&&guard++<days+100){
+  const result=advanceTime(current,remaining);
+  assert.equal(result.ok,true);
+  const advanced=result.state.world.stats.days-current.world.stats.days;
+  assert.ok(advanced>0);
+  current=result.state;remaining-=advanced;
+  if(current.world.pendingEvent){
+   const event=current.world.events.find(item=>item.id===current.world.pendingEvent)||getEventsForLocation(current.player.location).find(item=>item.id===current.world.pendingEvent);
+   assert.ok(event);
+   const resolved=act(current,{type:"event",choice:event.choices[0].label});
+   assert.equal(resolved.ok,true);
+   current=resolved.state;
+  }
+ }
+ assert.equal(remaining,0);
+ return current;
+}
+
 
 test("new Everrealm saves include a valid twelve-kingdom Living Ledger",()=>{
  const state=freshGame({name:"Ledger Tester",seed:123});
@@ -21,12 +41,12 @@ test("v10 save migration preserves player and world progress while adding ledger
 test("Living Ledger updates once per 30-day in-game month and leaves old market intact",()=>{
  const state=freshGame({seed:77}),oldMarket=structuredClone(state.world.market);
  const before=state.world.livingLedger.kingdoms.vaeldorn.goods.bread.price;
- const result=advanceTime(state,30);
- assert.equal(result.ok,true);assert.equal(result.state.world.livingLedger.monthsSimulated,1);
- assert.deepEqual(result.state.world.market,oldMarket);
- assert.equal(result.state.world.livingLedger.kingdoms.vaeldorn.month,1);
- assert.ok(result.state.world.livingLedger.kingdoms.vaeldorn.goods.bread.price>=1);
- assert.equal(validateState(result.state),true);
+ const advanced=advanceDaysResolvingEvents(state,30);
+ assert.equal(advanced.world.livingLedger.monthsSimulated,1);
+ assert.deepEqual(advanced.world.market,oldMarket);
+ assert.equal(advanced.world.livingLedger.kingdoms.vaeldorn.month,1);
+ assert.ok(advanced.world.livingLedger.kingdoms.vaeldorn.goods.bread.price>=1);
+ assert.equal(validateState(advanced),true);
  assert.equal(state.world.livingLedger.kingdoms.vaeldorn.goods.bread.price,before);
 });
 test("ledger validation rejects missing kingdom or malformed market supply",()=>{
