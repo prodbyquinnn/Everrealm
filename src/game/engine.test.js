@@ -4,6 +4,31 @@ import {freshGame,act,advanceTime,validateState,exportSave,importSave,migrateSav
 import {createBusiness,operateBusinessDay,restockBusiness,drawBusiness,repayBusinessDebt,formatCurrency} from "./economy.js";
 
 
+test("engine owns action energy costs and ignores caller overrides",()=>{
+ const tired=freshGame();tired.player.energy=7;
+ const freeAttempt=act(tired,{type:"study",energy:0});
+ assert.equal(freeAttempt.ok,false);
+ assert.equal(freeAttempt.state,tired);
+ const training=freshGame();training.player.energy=11;
+ assert.equal(act(training,{type:"training",track:"magic",focus:"control",energy:0}).ok,false);
+ const rest=freshGame();rest.player.energy=10;
+ const recovered=act(rest,{type:"rest",energy:99});
+ assert.equal(recovered.ok,true);
+ assert.ok(recovered.state.player.energy>10);
+});
+
+test("property prices and names are resolved by the engine, not caller input",()=>{
+ const s=freshGame();
+ const purchased=act(s,{type:"property",id:"room",name:"Free palace",cost:0,energy:99});
+ assert.equal(purchased.ok,true);
+ assert.equal(purchased.state.player.money,10);
+ assert.deepEqual(purchased.state.player.properties,["room"]);
+ assert.ok(purchased.state.world.chronicle[0].text.includes("Market-side room"));
+ const unknown=act(s,{type:"property",id:"unknown",name:"Palace",cost:0,energy:0});
+ assert.equal(unknown.ok,false);
+ assert.equal(unknown.state,s);
+});
+
 test("meaningful activities consume in-game time",()=>{
  const s=freshGame();
  assert.equal(s.player.timeOfDay,480);
