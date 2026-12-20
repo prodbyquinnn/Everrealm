@@ -94,7 +94,7 @@ test("regional shock consequences are recorded once and update household demand"
  const event=shocked.events.find(item=>item.type==="regional-shock");
  assert.ok(event);
  assert.equal(event.sourceId,shocked.activeShocks[0].id);
- assert.deepEqual(event.payload.affectedSystems,["regional-market","household-demand","treasury","trade-routes"]);
+ assert.deepEqual(event.payload.affectedSystems,["regional-market","household-demand","treasury","trade-routes","npc-market-actors"]);
  assert.ok(shocked.householdDemand.lastSummary.requestedValue>0);
  const recovered=resolveKingdomShock(shocked,shocked.activeShocks[0].id,{recovery:"relief"}).market;
  assert.equal(recovered.events.filter(item=>item.type==="shock-recovery").length,1);
