@@ -8,6 +8,14 @@ export const PRICE_POWER = 0.6;
 export const PRICE_MIN_MULTIPLIER = 0.25;
 export const PRICE_MAX_MULTIPLIER = 4;
 export const MONTHLY_PRICE_MOVE_CAP = 0.10;
+export const HOUSEHOLD_DEMAND_MAX = 10000;
+
+// Aggregate simulation cohorts are balancing defaults, not named or canonized populations.
+const HOUSEHOLD_COHORT_DEFAULTS = [
+ {id:"modest",households:60,monthlyBudgetPerHousehold:1.25,serviceNeedPerHousehold:0.15,needs:{grain:0.30,bread:0.20,vegetables:0.25,fish:0.05,meat:0.03,cloth:0.01,timber:0.01}},
+ {id:"working",households:30,monthlyBudgetPerHousehold:2.25,serviceNeedPerHousehold:0.25,needs:{grain:0.30,bread:0.25,vegetables:0.30,fish:0.10,meat:0.08,cloth:0.03,timber:0.02,books:0.02,tea:0.01}},
+ {id:"affluent",households:10,monthlyBudgetPerHousehold:5,serviceNeedPerHousehold:0.5,needs:{grain:0.30,bread:0.20,vegetables:0.30,fish:0.20,meat:0.20,cloth:0.10,timber:0.03,books:0.10,tea:0.10,jewelry:0.02}}
+];
 export const DEBASEMENT_STRESS_THRESHOLD = 80;
 
 export const kingdomCatalog = [
@@ -54,6 +62,8 @@ export function calculateMarketPrice(good,supply,demand){
  const multiplier=clamp(Math.pow(Math.max(0.01,demand/supply),PRICE_POWER),PRICE_MIN_MULTIPLIER,PRICE_MAX_MULTIPLIER);
  return roundBronze(good.basePrice*multiplier);
 }
+export function createHouseholdDemandState(){return {version:1,lastSimulatedMonth:0,cohorts:structuredClone(HOUSEHOLD_COHORT_DEFAULTS),lastSummary:{requestedValue:0,budgetCeiling:0,affordableValue:0,requestedUnits:0,affordableUnits:0,unmetNeedUnits:0,serviceDemand:0,byGood:{}}};}
+
 export function createRegionalMarket(kingdomId,seed=1){
  if(!kingdomCatalog.some(k=>k.id===kingdomId))throw new Error("Unknown kingdom market.");
  let state=stableSeed(seed+"|"+kingdomId);
@@ -65,7 +75,7 @@ export function createRegionalMarket(kingdomId,seed=1){
   const demand=35+(state%66);
   goods[good.id]={supply,demand,price:calculateMarketPrice(good,supply,demand),lastPrice:good.basePrice,monthlyTrades:0};
  }
- return {kingdomId,month:0,seed:state,goods,npcMarket:{merchantCount:6,tradeVolume:0,lastTrades:[]},treasury:{balance:250000,stress:8,confidence:100,debasementCount:0},routes:{risk:0,active:true},shocks:[],activeShocks:[]};
+ return {kingdomId,month:0,seed:state,goods,npcMarket:{merchantCount:6,tradeVolume:0,lastTrades:[]},treasury:{balance:250000,stress:8,confidence:100,debasementCount:0},routes:{risk:0,active:true},shocks:[],activeShocks:[],householdDemand:createHouseholdDemandState()};
 }
 export function createLivingLedger(seed=1042){
  return {version:1,seed:stableSeed(seed),monthsSimulated:0,kingdoms:Object.fromEntries(kingdomCatalog.map(k=>[k.id,createRegionalMarket(k.id,seed)])),chronicle:[]};
@@ -75,6 +85,7 @@ export function validateLivingLedger(ledger){
  for(const kingdom of kingdomCatalog){
   const market=ledger.kingdoms[kingdom.id];
   if(!market||market.kingdomId!==kingdom.id||!Number.isInteger(market.month)||market.month<0||!market.goods||!market.npcMarket||!Number.isInteger(market.npcMarket.merchantCount)||market.npcMarket.merchantCount<1||!Number.isFinite(market.npcMarket.tradeVolume)||market.npcMarket.tradeVolume<0||!Array.isArray(market.npcMarket.lastTrades)||!market.treasury||!Number.isFinite(market.treasury.balance)||market.treasury.balance<0||!Number.isFinite(market.treasury.stress)||market.treasury.stress<0||market.treasury.stress>100||!Number.isFinite(market.treasury.confidence)||market.treasury.confidence<0||market.treasury.confidence>100)throw new Error("Invalid kingdom ledger: "+kingdom.id);
+  if(market.householdDemand){const h=market.householdDemand;if(h.version!==1||!Number.isInteger(h.lastSimulatedMonth)||h.lastSimulatedMonth<0||!Array.isArray(h.cohorts)||!h.lastSummary||!Number.isFinite(h.lastSummary.budgetCeiling)||h.lastSummary.budgetCeiling<0||!Number.isFinite(h.lastSummary.affordableValue)||h.lastSummary.affordableValue<0)throw new Error("Invalid household demand state.");for(const cohort of h.cohorts){if(typeof cohort.id!=="string"||!Number.isFinite(cohort.households)||cohort.households<0||!Number.isFinite(cohort.monthlyBudgetPerHousehold)||cohort.monthlyBudgetPerHousehold<0||!cohort.needs||Object.values(cohort.needs).some(value=>!Number.isFinite(value)||value<0))throw new Error("Invalid household demand cohort.");}}
   for(const good of goodsCatalog){const row=market.goods[good.id];if(!row||!Number.isFinite(row.supply)||row.supply<=0||!Number.isFinite(row.demand)||row.demand<0||!Number.isFinite(row.price)||row.price<1||!Number.isFinite(row.lastPrice)||row.lastPrice<1)throw new Error("Invalid regional good: "+good.id)}
  }
  return true;
@@ -97,9 +108,51 @@ export function applyKingdomShock(market,shock){
  else throw new Error("Unknown kingdom shock.");
  const shockId="shock-"+next.month+"-"+(next.shocks.length+1);next.shocks.push({id:shockId,type:shock.type,month:next.month,status:"active"});next.shocks=next.shocks.slice(-24);next.activeShocks.push({id:shockId,type:shock.type,startedMonth:next.month,monthsActive:0,status:"active"});next.activeShocks=next.activeShocks.slice(-12);return next;
 }
+export function simulateHouseholdDemand(market){
+ const next=structuredClone(market);
+ const state=next.householdDemand||createHouseholdDemandState();
+ const byGood=Object.fromEntries(goodsCatalog.map(good=>[good.id,0]));
+ let budgetCeiling=0,requestedValue=0,affordableValue=0,requestedUnits=0,affordableUnits=0,serviceDemand=0;
+ for(const cohort of state.cohorts){
+  const budget=cohort.households*cohort.monthlyBudgetPerHousehold;
+  budgetCeiling+=budget;
+  const requests=[];
+  let cohortValue=0;
+  for(const [goodId,perHousehold] of Object.entries(cohort.needs)){
+   const good=goodsCatalog.find(item=>item.id===goodId),row=next.goods[goodId];
+   if(!good||!row)continue;
+   const quantity=cohort.households*perHousehold;
+   const value=quantity*row.price;
+   requests.push({goodId,quantity,value});
+   cohortValue+=value;
+   requestedUnits+=quantity;
+  }
+  const affordability=cohortValue>0?Math.min(1,budget/cohortValue):1;
+  for(const request of requests){
+   const affordable=request.quantity*affordability;
+   byGood[request.goodId]+=affordable;
+   affordableUnits+=affordable;
+   requestedValue+=request.value;
+   affordableValue+=request.value*affordability;
+  }
+  serviceDemand+=cohort.households*cohort.serviceNeedPerHousehold;
+ }
+ for(const good of goodsCatalog){
+  const row=next.goods[good.id];
+  row.demand=clamp(row.demand*0.7+byGood[good.id]*0.3,0,HOUSEHOLD_DEMAND_MAX);
+ }
+ next.householdDemand={...state,lastSimulatedMonth:next.month,lastSummary:{requestedValue,budgetCeiling,affordableValue:Math.min(affordableValue,budgetCeiling),requestedUnits,affordableUnits,unmetNeedUnits:Math.max(0,requestedUnits-affordableUnits),serviceDemand,byGood}};
+ return next;
+}
+
 export function simulateMarketMonth(market){
  const next=structuredClone(market);next.month++;
+ // Household demand is an affordability signal only; it does not mint money or execute purchases.
+ const withHouseholds=simulateHouseholdDemand(next);
  // Active regional shocks persist across monthly ticks and age deterministically.
+ next.activeShocks=withHouseholds.activeShocks||[];
+ next.householdDemand=withHouseholds.householdDemand;
+ for(const good of goodsCatalog)next.goods[good.id].demand=withHouseholds.goods[good.id].demand;
  next.activeShocks=next.activeShocks.map(shock=>shock.status==="active"?{...shock,monthsActive:(shock.monthsActive??0)+1}:shock);
  const npcTrades=[];
  for(let order=0;order<12;order++){
