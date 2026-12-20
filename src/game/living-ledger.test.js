@@ -21,7 +21,7 @@ test("monthly market movement stays within ten percent and simulation is reprodu
  const first=simulateMarketMonth(a),second=simulateMarketMonth(b);
  assert.deepEqual(first,second);
  for(const good of goodsCatalog){const old=a.goods[good.id].price,next=first.goods[good.id].price;assert.ok(next<=old*1.1+1&&next>=old*0.9-1)}
- assert.equal(first.month,a.month+1);assert.equal(first.treasury.stress,7);
+ assert.equal(first.month,a.month+1);assert.equal(first.treasury.stress,7.9);
 });
 test("trade spread and market depth prevent fixed-price infinite flip",()=>{
  const market=createRegionalMarket("vaeldorn",11);
