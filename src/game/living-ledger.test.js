@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {calculateMarketPrice,createLivingLedger,createRegionalMarket,validateLivingLedger,simulateMarketMonth,tradeGoods,applyKingdomShock,addTreasuryStress,debasementEligible,goodsCatalog,kingdomCatalog,settleTreasury,assessTreasuryCrisis,applyFiscalRecovery} from "./living-ledger.js";
+import {calculateMarketPrice,createLivingLedger,createRegionalMarket,validateLivingLedger,simulateMarketMonth,tradeGoods,applyKingdomShock,addTreasuryStress,debasementEligible,goodsCatalog,kingdomCatalog,settleTreasury,assessTreasuryCrisis,applyFiscalRecovery,resolveKingdomShock} from "./living-ledger.js";
 
 test("Living Ledger creates twelve kingdom markets and twenty-five regional goods",()=>{
  const ledger=createLivingLedger(42);
@@ -83,4 +83,26 @@ test("treasury settlement records a ledger snapshot and stable years reduce pres
  assert.equal(settled.treasury.lastSettlement.balanceAfter,market.treasury.balance+8000);
  assert.equal(settled.treasury.stress,35.2);
  assert.equal(settled.treasury.recoveryOptionsExhausted,false);
+});
+
+
+test("regional shocks receive deterministic IDs, persist active status, and age by simulated month",()=>{
+ const market=createRegionalMarket("vaeldorn",15),shocked=applyKingdomShock(market,{type:"blockade"});
+ const id=shocked.activeShocks[0].id;
+ assert.equal(id,"shock-0-1");assert.equal(shocked.activeShocks[0].status,"active");
+ const month=simulateMarketMonth(shocked);
+ assert.equal(month.activeShocks[0].monthsActive,1);
+ assert.equal(month.activeShocks[0].status,"active");
+ assert.equal(market.activeShocks,undefined);
+});
+
+test("regional shock recovery is explicit, auditable, and cannot resolve twice",()=>{
+ const market=createRegionalMarket("dravak",16),shocked=applyKingdomShock(market,{type:"harvest-failure"});
+ const id=shocked.activeShocks[0].id,stress=shocked.treasury.stress,supply=shocked.goods.grain.supply;
+ const recovered=resolveKingdomShock(shocked,id,{recovery:"relief"});
+ assert.equal(recovered.ok,true);assert.equal(recovered.market.activeShocks[0].status,"recovered");
+ assert.ok(recovered.market.treasury.stress<stress);assert.ok(recovered.market.goods.grain.supply>supply);
+ assert.equal(recovered.market.shocks.find(item=>item.id===id).status,"recovered");
+ assert.equal(resolveKingdomShock(recovered.market,id).ok,false);
+ assert.throws(()=>resolveKingdomShock(shocked,id,{recovery:"invented"}));
 });
