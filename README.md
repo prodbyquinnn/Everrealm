@@ -33,7 +33,7 @@
 - Locations, travel unlocks, and discovery
 - Choice-driven world events and chronicle
 - Market purchases, starter business, organizations, and property
-- Living Ledger foundation: 12 regional markets, 25 goods, supply/demand pricing, seeded monthly movement, market depth/spreads, economic shocks, and Treasury Stress
+- Living Ledger foundation: 12 regional markets, 25 goods, supply/demand pricing, seeded monthly NPC trade activity, player buy/sell inventory, market depth/spreads, economic shocks, and Treasury Stress
 
 GitHub Actions has validated earlier pre-alpha milestones; the latest Living Ledger and save-schema v11 changes are awaiting a fresh CI run. The full simulation and mobile/desktop playtests remain incomplete. This is a functional prototype across the 15 planned phases, not a fully balanced or release-certified simulation. Deep NPC schedules/memory, business operations, property upkeep, cloud saves, multiplayer, and full browser playtesting remain future work.
 
