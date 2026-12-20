@@ -35,3 +35,30 @@ test("ledger validation rejects missing kingdom or malformed market supply",()=>
  const bad=freshGame();bad.world.livingLedger.kingdoms.vaeldorn.goods.bread.supply=0;
  assert.throws(()=>validateState(bad));
 });
+
+test("player can buy and sell regional goods with inventory and wallet updates",()=>{
+ const state=freshGame({name:"Market Trader",seed:222});
+ const bought=act(state,{type:"market-trade",item:"bread",quantity:2,side:"buy",energy:0});
+ assert.equal(bought.ok,true);assert.equal(bought.state.player.inventory.bread,2);
+ assert.ok(bought.state.player.money<state.player.money);
+ const sold=act(bought.state,{type:"market-trade",item:"bread",quantity:1,side:"sell",energy:0});
+ assert.equal(sold.ok,true);assert.equal(sold.state.player.inventory.bread,1);
+ assert.ok(sold.state.player.money>bought.state.player.money);
+ assert.equal(state.player.inventory.bread,undefined);
+ assert.equal(validateState(sold.state),true);
+});
+test("player cannot sell goods they do not own or submit invalid market orders",()=>{
+ const state=freshGame({seed:223});
+ assert.equal(act(state,{type:"market-trade",item:"bread",quantity:1,side:"sell",energy:0}).ok,false);
+ assert.equal(act(state,{type:"market-trade",item:"bread",quantity:101,side:"buy",energy:0}).ok,false);
+ assert.equal(act(state,{type:"market-trade",item:"not-a-good",quantity:1,side:"buy",energy:0}).ok,false);
+});
+test("NPC merchants create deterministic monthly market activity",()=>{
+ const a=createLedgerTestState(),b=createLedgerTestState();
+ const first=advanceTime(a,30),second=advanceTime(b,30);
+ const market=first.state.world.livingLedger.kingdoms.vaeldorn;
+ assert.equal(market.npcMarket.lastTrades.length,12);
+ assert.deepEqual(first.state.world.livingLedger,second.state.world.livingLedger);
+ assert.ok(market.npcMarket.tradeVolume>0);
+});
+function createLedgerTestState(){return freshGame({name:"NPC market test",seed:224})}
