@@ -56,6 +56,16 @@ test("NPC market actors have stable identities, budgets, preferences, and conser
  assert.equal(market.npcMarket.tradeVolume,0);
 });
 
+test("legacy regional markets initialize NPC actor ledgers on the next monthly tick",()=>{
+ const market=createRegionalMarket("vaeldorn",19);
+ delete market.npcMarket.actors;delete market.npcMarket.exchangePool;delete market.npcMarket.openingExchangePool;delete market.npcMarket.totalTransferred;
+ assert.equal(validateLivingLedger(createLivingLedger(19)),true);
+ const upgraded=simulateMarketMonth(market);
+ assert.equal(upgraded.npcMarket.actors.length,6);
+ assert.ok(Number.isFinite(upgraded.npcMarket.exchangePool));
+ assert.ok(upgraded.npcMarket.actors.every(actor=>actor.id&&actor.cash>=0));
+});
+
 test("NPC actor market simulation remains deterministic and auditable over 36 months",()=>{
  let market=createRegionalMarket("dravak",44);
  const initial=market.npcMarket.exchangePool+market.npcMarket.actors.reduce((sum,actor)=>sum+actor.cash,0);
