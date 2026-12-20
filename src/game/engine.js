@@ -262,7 +262,16 @@ function dailyUpdate(state){
  }
  w.stats.days++;
  p.timeOfDay=DAY_START_MINUTES;
- p.day++;if(p.day>30){p.day=1;p.month++;for(const market of Object.values(w.livingLedger.kingdoms)){w.livingLedger.kingdoms[market.kingdomId]=simulateMarketMonth(market)}w.livingLedger.monthsSimulated++;if(p.month>3){p.month=1;p.season=(p.season+1)%4;if(p.season===0){p.age++;p.year++;w.stats.years++;log(state,"A new year begins. You are now "+p.age+".","milestone")}}}
+ p.day++;if(p.day>30){p.day=1;p.month++;for(const market of Object.values(w.livingLedger.kingdoms)){
+ const updated=simulateMarketMonth(market);w.livingLedger.kingdoms[market.kingdomId]=updated;
+ for(const event of updated.events||[]){
+  if(!w.livingLedger.chronicle.some(entry=>entry.id===event.id)){w.livingLedger.chronicle.unshift(event);w.livingLedger.chronicle=w.livingLedger.chronicle.slice(0,200);}
+  if(!w.chronicle.some(entry=>entry.eventId===event.id)){
+   const description=event.type==="regional-shock"?(event.payload.shockType+" affected regional conditions"):(event.type==="shock-recovery"?(event.payload.shockType+" recovery was recorded"):"A regional market event was recorded");
+   log(state,description+" in "+market.kingdomId+".","world-event");w.chronicle[0].eventId=event.id;
+  }
+ }
+}w.livingLedger.monthsSimulated++;if(p.month>3){p.month=1;p.season=(p.season+1)%4;if(p.season===0){p.age++;p.year++;w.stats.years++;log(state,"A new year begins. You are now "+p.age+".","milestone")}}}
  if(!w.pendingEvent&&randomUnit(state)<0.08){const pool=getEventsForLocation(p.location);if(pool.length){const ev=pool[randomIndex(state,pool.length)];w.pendingEvent=ev.id;log(state,"A local event is unfolding: "+ev.title+".","event")}}
 }
 export function advanceTime(state,days=1){if(!Number.isInteger(days)||days<1||days>360)return fail(state,"Advance between 1 and 360 days at a time.");if(state.world.pendingEvent)return fail(state,"Resolve the active event before advancing time.");const s=clone(state);for(let day=0;day<days;day++){dailyUpdate(s);}log(s,`Time advanced by ${days} day(s).`,"time");validateState(s);return {state:s,ok:true,message:`Advanced ${days} day(s).`}}
