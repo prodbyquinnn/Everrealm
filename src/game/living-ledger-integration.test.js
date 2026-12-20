@@ -92,12 +92,12 @@ test("regional economy events reach the world chronicle exactly once",()=>{
 
 test("NPC merchants create deterministic monthly market activity",()=>{
  const a=createLedgerTestState(),b=createLedgerTestState();
- const first=advanceTime(a,30),second=advanceTime(b,30);
- const market=first.state.world.livingLedger.kingdoms.vaeldorn;
+ const first=advanceDaysResolvingEvents(a,30),second=advanceDaysResolvingEvents(b,30);
+ const market=first.world.livingLedger.kingdoms.vaeldorn;
  assert.ok(market.npcMarket.lastTrades.length>0&&market.npcMarket.lastTrades.length<=6);
  assert.equal(new Set(market.npcMarket.lastTrades.map(trade=>trade.actorId)).size,market.npcMarket.lastTrades.length);
  assert.ok(market.npcMarket.actors.every(actor=>actor.cash>=0));
- assert.deepEqual(first.state.world.livingLedger,second.state.world.livingLedger);
+ assert.deepEqual(first.world.livingLedger,second.world.livingLedger);
  assert.ok(market.npcMarket.tradeVolume>0);
 });
 function createLedgerTestState(){return freshGame({name:"NPC market test",seed:224})}
