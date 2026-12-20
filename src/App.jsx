@@ -1,7 +1,8 @@
 import {useEffect,useMemo,useState} from "react";
 import {Activity,BookOpen,BriefcaseBusiness,CalendarDays,Coins,Compass,Crown,Flame,Heart,House,Map,ScrollText,Shield,Sparkles,Star,Users,WandSparkles,Zap,ShoppingBag,GraduationCap,Building2,Globe2,Save,RotateCcw,Clock,ChevronRight,Leaf,UserRound,Landmark} from "lucide-react";
 import {freshGame,act,saveGame,loadGame,resetGame,dateLabel,courses,jobs,spells,locations,exportSave,importSave,events,trainingInstructors,swordStyles,sparringOpponents} from "./game/engine.js";
-import {formatCurrency} from "./game/economy.js";\nimport {kingdomCatalog,goodsCatalog} from "./game/living-ledger.js";
+import {formatCurrency} from "./game/economy.js";
+import {kingdomCatalog,goodsCatalog} from "./game/living-ledger.js";
 const nav=[["overview","Overview",House],["life","Life & Skills",Activity],["education","Education",BookOpen],["career","Career",BriefcaseBusiness],["magic","Combat & Magic",WandSparkles],["world","World & Travel",Compass],["social","People & Groups",Users],["economy","Economy",Coins],["business","Business & Property",Building2],["history","Chronicle",ScrollText]];
 const label=id=>nav.find(x=>x[0]===id)?.[1]||"Overview";
 function Stat({name,value,icon:Icon}){return <div className="stat-card"><div className="stat-label">{name}<Icon size={16}/></div><strong>{value}</strong></div>}
