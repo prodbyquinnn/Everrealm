@@ -33,7 +33,7 @@
 |---|---|---|---|
 | 1 | Twelve-kingdom / 25-good seeded Living Ledger foundation, regional markets, pricing clamps, player trade, NPC trade records | Implemented; predecessor-branch CI passed | Map existing implementation; do not rebuild. |
 | 2 | Treasury stress bands, critical reserve assessment, recovery gate, fiscal recovery, settlement snapshots | Verified | 88/88 tests and production build passed on commit `1c8838a`; Actions runs 50673788913 and 50673784649. |
-| 3 | Regional shock lifecycle, active/recovered records, explicit recovery, deterministic month aging | Implemented, **verification failed** | Exact-head Actions runs 50673847308 and 50673852419 failed: 89/90 tests. Test 89 expected `monthsActive === 1` after one month; actual was 0. Fix and rerun CI before proceeding. |
+| 3 | Regional shock lifecycle, active/recovered records, explicit recovery, deterministic month aging | Implemented; fix committed, CI pending | Exact-head Actions runs 50673847308 and 50673852419 exposed test 89: active shock duration stayed at 0. Commit `8eb5f7530297724aee00703ea7b286eff9069484` now increments active shock duration on each monthly tick. Await fresh exact-head CI. |
 | 4–100 | See phase plan below | Planned unless explicitly mapped otherwise | Existing implementation must be audited and mapped before rebuilding. |
 
 ## Phases 1–14 — Backend and simulation foundation
@@ -42,7 +42,7 @@
 |---:|---|---|
 | 1 | Living Ledger base: 12 regional market records, 25 goods, seeded pricing, player trade, bounded price movement, NPC trade records | Deterministic seeds; valid schema; price bounds; trade accounting; legacy-save compatibility. **Mapped to existing implementation; predecessor CI passed.** |
 | 2 | Treasury stress and fiscal recovery model | Crisis bands; low-reserve gate; recovery exhaustion; validated recovery; settlement snapshots; regression tests. **Verified at recorded commit.** |
-| 3 | Regional shock lifecycle and recovery integrity | Shock cause/ID/status; bounded history; valid recovery; active duration increments correctly; deterministic replay. **Current blocker: 89/90 CI, test 89 failing.** |
+| 3 | Regional shock lifecycle and recovery integrity | Shock cause/ID/status; bounded history; valid recovery; active duration increments correctly; deterministic replay. **Fix committed at `8eb5f7530297724aee00703ea7b286eff9069484`; fresh CI pending.** |
 | 4 | Scheduled seeded world-economy tick | World clock advances each regional economy exactly once at defined month/year boundaries; no duplicate or skipped settlement; shocks age and expire/require resolution according to explicit rules. |
 | 5 | Household-lite demand model | Regional population cohorts create bounded food, material, service, and mana demand; household spending is budget-limited; no infinite demand or money creation. |
 | 6 | NPC market actors with budgets and preferences | Actor profiles have budgets, needs, preferred goods, stock/affordability limits, monthly decision caps, stable IDs, and auditable transactions. |
