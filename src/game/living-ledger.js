@@ -143,10 +143,42 @@ export function tradeGoods(market,goodId,quantity,side="buy"){
  next.goods[goodId].demand=side==="buy"?Math.max(0,next.goods[goodId].demand+quantity):Math.max(0,next.goods[goodId].demand-quantity);
  return {ok:true,market:next,unitPrice:spreadPrice,total,message:(side==="buy"?"Bought ":"Sold ")+quantity+" "+good.name+" at "+spreadPrice+" bronze each."};
 }
-export function settleTreasury(market,{income=0,expenses=0}={}){
+export const TREASURY_CRITICAL_BALANCE = 1000;
+export const TREASURY_RECOVERY_STRESS_COST = 8;
+export const TREASURY_STABLE_YEAR_STRESS_RECOVERY = 4;
+
+export function assessTreasuryCrisis(market){
+ const treasury=market?.treasury;
+ if(!treasury||!Number.isFinite(treasury.balance)||!Number.isFinite(treasury.stress))throw new Error("A valid kingdom treasury is required.");
+ const exhausted=treasury.recoveryOptionsExhausted===true;
+ return {
+  stressBand:treasury.stress>=80?"critical":treasury.stress>=55?"strained":treasury.stress>=30?"watch":"stable",
+  fundsCritical:treasury.balance<=TREASURY_CRITICAL_BALANCE,
+  recoveryOptionsExhausted:exhausted,
+  debasementEligible:debasementEligible(market),
+  warnings:[...(treasury.stress>=55?["Treasury pressure is elevated."]:[]),...(treasury.balance<=TREASURY_CRITICAL_BALANCE?["Treasury reserves are critically low."]:[]),...(exhausted?["Ordinary recovery options are exhausted."]:[])]
+ };
+}
+
+export function applyFiscalRecovery(market,{amount=0,method="emergency-revenue",optionsExhausted=false}={}){
+ if(!Number.isFinite(amount)||amount<0||!["emergency-revenue","spending-cut","trade-reopening","relief-grant"].includes(method))throw new Error("Fiscal recovery input is invalid.");
+ const next=structuredClone(market);
+ next.treasury.balance+=amount;
+ next.treasury.stress=Math.max(0,next.treasury.stress-TREASURY_RECOVERY_STRESS_COST);
+ next.treasury.recoveryOptionsExhausted=optionsExhausted===true;
+ next.shocks.push({type:"fiscal-recovery",method,amount,month:next.month});next.shocks=next.shocks.slice(-24);
+ return next;
+}
+
+export function settleTreasury(market,{income=0,expenses=0,stableYear=false,recoveryOptionsExhausted}={}){
  if(!Number.isFinite(income)||income<0||!Number.isFinite(expenses)||expenses<0)throw new Error("Treasury settlement values must be non-negative.");
- const next=structuredClone(market);next.treasury.balance=Math.max(0,next.treasury.balance+income-expenses);
- const deficit=expenses>income?expenses-income:0;
+ const next=structuredClone(market);const prior=next.treasury.balance;
+ next.treasury.balance=Math.max(0,prior+income-expenses);
+ const deficit=Math.max(0,expenses-income),surplus=Math.max(0,income-expenses);
  if(deficit>0)next.treasury.stress=clamp(next.treasury.stress+Math.min(20,deficit/1000),0,100);
+ else if(surplus>0)next.treasury.stress=Math.max(0,next.treasury.stress-Math.min(3,surplus/10000));
+ if(stableYear===true)next.treasury.stress=Math.max(0,next.treasury.stress-TREASURY_STABLE_YEAR_STRESS_RECOVERY);
+ if(typeof recoveryOptionsExhausted==="boolean")next.treasury.recoveryOptionsExhausted=recoveryOptionsExhausted;
+ next.treasury.lastSettlement={income,expenses,net:income-expenses,balanceBefore:prior,balanceAfter:next.treasury.balance,stressAfter:next.treasury.stress};
  return next;
 }
