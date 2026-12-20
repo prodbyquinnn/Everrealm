@@ -136,7 +136,7 @@ export function applyKingdomShock(market,shock){
  const shockId=nextShockId(next,shock.type);
  next.shocks.push({id:shockId,type:shock.type,month:next.month,status:"active"});next.shocks=next.shocks.slice(-24);
  next.activeShocks.push({id:shockId,type:shock.type,startedMonth:next.month,monthsActive:0,status:"active"});next.activeShocks=next.activeShocks.slice(-12);
- appendRegionalEvent(next,"regional-shock",{shockType:shock.type,affectedSystems:["regional-market","household-demand","treasury","trade-routes"],routeRisk:next.routes.risk,treasuryStress:next.treasury.stress},shockId);
+ appendRegionalEvent(next,"regional-shock",{shockType:shock.type,affectedSystems:["regional-market","household-demand","treasury","trade-routes","npc-market-actors"],routeRisk:next.routes.risk,treasuryStress:next.treasury.stress},shockId);
  next=simulateHouseholdDemand(next);
  return next;
 }
@@ -186,6 +186,7 @@ export function simulateNpcMarketMonth(market){
   const goodId=actor.preferences[next.seed%actor.preferences.length];
   const row=next.goods[goodId],good=goodsCatalog.find(item=>item.id===goodId);
   if(!row||!good)continue;
+  if(actor.role==="merchant-caravan"&&next.routes.active===false)continue;
   next.seed=nextRandom(next.seed);
   const wantsToBuy=(next.seed%2)===0;
   next.seed=nextRandom(next.seed);
