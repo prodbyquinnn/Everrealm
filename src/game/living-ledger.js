@@ -99,6 +99,8 @@ export function applyKingdomShock(market,shock){
 }
 export function simulateMarketMonth(market){
  const next=structuredClone(market);next.month++;
+ // Active regional shocks persist across monthly ticks and age deterministically.
+ next.activeShocks=next.activeShocks.map(shock=>shock.status==="active"?{...shock,monthsActive:(shock.monthsActive??0)+1}:shock);
  const npcTrades=[];
  for(let order=0;order<12;order++){
   next.seed=nextRandom(next.seed);const good=goodsCatalog[next.seed%goodsCatalog.length];
