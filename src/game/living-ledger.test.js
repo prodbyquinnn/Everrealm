@@ -90,6 +90,19 @@ test("mana scarcity adjusts generic mage labor openings and F-through-SS wage ba
  assert.ok(strained.mageLabor.wageByRank.SS>strained.mageLabor.wageByRank.F);
 });
 
+test("blockade route disruption persists until risk falls below the reopening threshold",()=>{
+ let market=applyKingdomShock(createRegionalMarket("dravak",33),{type:"blockade"});
+ assert.equal(market.routes.active,false);
+ assert.ok(market.routes.risk>=75);
+ market=simulateMarketMonth(market);
+ assert.equal(market.routes.active,false);
+ market=simulateMarketMonth(market);
+ assert.equal(market.routes.active,false);
+ market=simulateMarketMonth(market);
+ assert.equal(market.routes.active,true);
+ assert.ok(market.routes.risk<70);
+});
+
 test("blocked trade routes suspend caravan activity without disabling local market actors",()=>{
  const market=createRegionalMarket("vaeldorn",1234);
  const blocked=applyKingdomShock(market,{type:"blockade"});
