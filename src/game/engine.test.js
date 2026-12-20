@@ -47,7 +47,7 @@ test("sleep advances one simulated day and restores energy",()=>{
  assert.equal(validateState(r.state),true);
 });
 
-test("v6 saves migrate to v10 with a safe morning clock and practice fields",()=>{
+test("v6 saves migrate to v11 with a safe morning clock and practice fields",()=>{
  const old=freshGame();
  old.version=6;
  delete old.player.timeOfDay;
