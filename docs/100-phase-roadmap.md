@@ -33,7 +33,7 @@
 |---|---|---|---|
 | 1 | Twelve-kingdom / 25-good seeded Living Ledger foundation, regional markets, pricing clamps, player trade, NPC trade records | Implemented; predecessor-branch CI passed | Map existing implementation; do not rebuild. |
 | 2 | Treasury stress bands, critical reserve assessment, recovery gate, fiscal recovery, settlement snapshots | Verified | 88/88 tests and production build passed on commit `1c8838a`; Actions runs 50673788913 and 50673784649. |
-| 3 | Regional shock lifecycle, active/recovered records, explicit recovery, deterministic month aging | **Verified** | Current PR head `a5c2fd2d1f67e8688732fb58159be4dedbb99fcc`; Actions run `50679996383` completed successfully: test and production-build steps passed. The repair increments active-shock duration each monthly tick; the regression assertion now confirms the input market remains unchanged. |
+| 3 | Regional shock lifecycle, active/recovered records, explicit recovery, deterministic month aging | **Verified** | Covered by exact-head Actions run `50680257673` on `ac2122b467ce2f060615f49a93f66064f5cbaa7b`: 92/92 tests passed and Vite production build passed. Active-shock duration increments each monthly tick; regression coverage confirms input markets remain unchanged. |
 | 4–100 | See phase plan below | Planned unless explicitly mapped otherwise | Existing implementation must be audited and mapped before rebuilding. |
 
 ## Phases 1–14 — Backend and simulation foundation
@@ -52,7 +52,7 @@
 | 10 | Multi-year economy calibration and conservation QA | Seeded multi-year runs; commoner household affordability/survival metrics; wealth concentration and price bounds; money-source/sink audit; exploit tests; limitations documented. |
 | 11 | Shared regional-state model | Each region has validated state vectors such as safety, prosperity, food security, route risk, unrest, and mana conditions; only supported, canon-compatible variables are activated. |
 | 12 | Deterministic world-event bus and event history | Typed, versioned events with stable IDs, scope, source, timestamps/ticks, and idempotent consumers; append-only audit history with bounded archival strategy. |
-| 13 | Player/world state separation and command validation | Commands validated by the engine; engine owns costs, time, location, inventory and action requirements; UI cannot supply trusted prices, costs, or energy values. |
+| 13 | Player/world state separation and command validation | Commands validated by the engine; engine owns costs, time, location, inventory and action requirements; UI cannot supply trusted prices, costs, or energy values. **Partial: action energy and property prices/names are now engine-owned; verified in `ac2122b467ce2f060615f49a93f66064f5cbaa7b` (92/92 tests + build). Remaining command validation and player/world separation are still planned.** |
 | 14 | Persistence, migration, replay, and test foundation | Versioned pure migrations; backup/restore recovery; corruption handling; deterministic replay fixtures; independent random streams; browser smoke-test harness; performance budgets. |
 
 ## Phases 15–30 — Main gameplay and living-world systems
@@ -164,7 +164,7 @@
 ## Immediate next sprint order
 
 1. **Phase 3 is verified:** Current PR head `a5c2fd2d1f67e8688732fb58159be4dedbb99fcc` passed Actions run `50679996383` (tests and production build).
-2. **Critical integrity audit before broader Phase 4 work:** confirm and fix caller-controlled action energy/property price inputs, chronicle ID collision risk, save-status/backup behavior, and pending-event recovery edge cases. Do not assume older audit findings are current without reproducing them.
+2. **Critical integrity audit before broader Phase 4 work:** engine-owned action energy and property price/name inputs are now implemented and verified (92/92 tests + build on `ac2122b467ce2f060615f49a93f66064f5cbaa7b`). Remaining audit items: chronicle ID collision risk, save-status/backup behavior, and pending-event recovery edge cases. Do not assume older audit findings are current without reproducing them.
 3. **Phase 4:** Harden the existing 30-day market tick into a tested, deterministic, exactly-once scheduled world-economy tick. Current code already advances all regional markets at the 30-day boundary and increments `monthsSimulated`; remaining work is explicit idempotence/boundary tests and agreed shock lifecycle behavior.
 4. **Phase 5:** Add household-lite demand so markets represent actual population needs, not only synthetic actor trades.
 5. **Phase 6:** Replace generic actor labels with bounded, deterministic actor budgets/preferences and auditable transactions.
