@@ -29,6 +29,16 @@ test("property prices and names are resolved by the engine, not caller input",()
  assert.equal(unknown.state,s);
 });
 
+test("chronicle IDs remain unique when the history reaches its size cap",()=>{
+ const s=freshGame();
+ s.world.chronicle=Array.from({length:100},(_,index)=>({id:index===0?"log-0-1-100":"existing-"+index,date:"Day",text:"Old entry",kind:"test"}));
+ const r=act(s,{type:"study"});
+ assert.equal(r.ok,true);
+ const ids=r.state.world.chronicle.map(entry=>entry.id);
+ assert.equal(new Set(ids).size,ids.length);
+ assert.equal(ids[0],"log-0-1-100-1");
+});
+
 test("meaningful activities consume in-game time",()=>{
  const s=freshGame();
  assert.equal(s.player.timeOfDay,480);
