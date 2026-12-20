@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {freshGame,act,advanceTime,migrateSave,validateState,SAVE_VERSION} from "./engine.js";
+import {freshGame,act,advanceTime,migrateSave,validateState,SAVE_VERSION,getEventsForLocation} from "./engine.js";
 import {kingdomCatalog,goodsCatalog} from "./living-ledger.js";
 function advanceDaysResolvingEvents(state,days){
  let current=state,remaining=days,guard=0;
