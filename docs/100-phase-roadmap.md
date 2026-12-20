@@ -33,7 +33,7 @@
 |---|---|---|---|
 | 1 | Twelve-kingdom / 25-good seeded Living Ledger foundation, regional markets, pricing clamps, player trade, NPC trade records | Implemented; predecessor-branch CI passed | Map existing implementation; do not rebuild. |
 | 2 | Treasury stress bands, critical reserve assessment, recovery gate, fiscal recovery, settlement snapshots | Verified | 88/88 tests and production build passed on commit `1c8838a`; Actions runs 50673788913 and 50673784649. |
-| 3 | Regional shock lifecycle, active/recovered records, explicit recovery, deterministic month aging | Implemented; fix committed, CI pending | Exact-head Actions runs 50673847308 and 50673852419 exposed test 89: active shock duration stayed at 0. Commit `8eb5f7530297724aee00703ea7b286eff9069484` now increments active shock duration on each monthly tick. Await fresh exact-head CI. |
+| 3 | Regional shock lifecycle, active/recovered records, explicit recovery, deterministic month aging | **Verified** | Current PR head `a5c2fd2d1f67e8688732fb58159be4dedbb99fcc`; Actions run `50679996383` completed successfully: test and production-build steps passed. The repair increments active-shock duration each monthly tick; the regression assertion now confirms the input market remains unchanged. |
 | 4–100 | See phase plan below | Planned unless explicitly mapped otherwise | Existing implementation must be audited and mapped before rebuilding. |
 
 ## Phases 1–14 — Backend and simulation foundation
@@ -42,7 +42,7 @@
 |---:|---|---|
 | 1 | Living Ledger base: 12 regional market records, 25 goods, seeded pricing, player trade, bounded price movement, NPC trade records | Deterministic seeds; valid schema; price bounds; trade accounting; legacy-save compatibility. **Mapped to existing implementation; predecessor CI passed.** |
 | 2 | Treasury stress and fiscal recovery model | Crisis bands; low-reserve gate; recovery exhaustion; validated recovery; settlement snapshots; regression tests. **Verified at recorded commit.** |
-| 3 | Regional shock lifecycle and recovery integrity | Shock cause/ID/status; bounded history; valid recovery; active duration increments correctly; deterministic replay. **Fix committed at `8eb5f7530297724aee00703ea7b286eff9069484`; fresh CI pending.** |
+| 3 | Regional shock lifecycle and recovery integrity | Shock cause/ID/status; bounded history; valid recovery; active duration increments correctly; deterministic replay. **Verified on `a5c2fd2d1f67e8688732fb58159be4dedbb99fcc`; Actions run `50679996383` passed tests and production build.** |
 | 4 | Scheduled seeded world-economy tick | World clock advances each regional economy exactly once at defined month/year boundaries; no duplicate or skipped settlement; shocks age and expire/require resolution according to explicit rules. |
 | 5 | Household-lite demand model | Regional population cohorts create bounded food, material, service, and mana demand; household spending is budget-limited; no infinite demand or money creation. |
 | 6 | NPC market actors with budgets and preferences | Actor profiles have budgets, needs, preferred goods, stock/affordability limits, monthly decision caps, stable IDs, and auditable transactions. |
@@ -163,16 +163,16 @@
 
 ## Immediate next sprint order
 
-1. **Phase 3 repair gate:** Fix the active-shock aging test and verify exact-head CI. Do not advance the sprint based on a failing test.
-2. **Phase 4:** Make monthly/yearly seeded world-economy ticks advance shock duration and lifecycle predictably.
-3. **Phase 5:** Add household-lite demand so markets represent actual population needs, not only synthetic actor trades.
-4. **Phase 6:** Replace generic actor labels with bounded, deterministic actor budgets/preferences and auditable transactions.
-5. **Phase 7:** Connect mana goods and mage labor to the existing magic data without inventing unapproved school canon.
-6. **Phase 8:** Connect shock causes and effects to regional state, routes, treasury, NPCs and chronicle through the shared event architecture.
-7. **Phase 9:** Bring forward player-facing market information and the event bulletin.
-8. **Phase 10:** Run multi-year calibration, money-conservation and exploit checks before calling the economy foundation complete.
-9. **Phases 11–14:** Build shared regional state, event bus, engine-owned command validation, state separation, persistence/migration/replay and browser test foundations.
-10. Reconcile the completed work and dependencies before opening the next gameplay-system batch.
+1. **Phase 3 is verified:** Current PR head `a5c2fd2d1f67e8688732fb58159be4dedbb99fcc` passed Actions run `50679996383` (tests and production build).
+2. **Critical integrity audit before broader Phase 4 work:** confirm and fix caller-controlled action energy/property price inputs, chronicle ID collision risk, save-status/backup behavior, and pending-event recovery edge cases. Do not assume older audit findings are current without reproducing them.
+3. **Phase 4:** Harden the existing 30-day market tick into a tested, deterministic, exactly-once scheduled world-economy tick. Current code already advances all regional markets at the 30-day boundary and increments `monthsSimulated`; remaining work is explicit idempotence/boundary tests and agreed shock lifecycle behavior.
+4. **Phase 5:** Add household-lite demand so markets represent actual population needs, not only synthetic actor trades.
+5. **Phase 6:** Replace generic actor labels with bounded, deterministic actor budgets/preferences and auditable transactions.
+6. **Phase 7:** Connect mana goods and mage labor to the existing magic data without inventing unapproved school canon.
+7. **Phase 8:** Connect shock causes and effects to regional state, routes, treasury, NPCs and chronicle through the shared event architecture.
+8. **Phase 9:** Bring forward player-facing market information and the event bulletin.
+9. **Phase 10:** Run multi-year calibration, money-conservation and exploit checks before calling the economy foundation complete.
+10. **Phases 11–14:** Build shared regional state, event bus, engine-owned command validation, state separation, persistence/migration/replay and browser test foundations.
 
 ## Audit and status discipline
 
