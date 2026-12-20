@@ -127,7 +127,7 @@ function nextShockId(market,type){
  return id;
 }
 export function applyKingdomShock(market,shock){
- const next=structuredClone(market);
+ let next=structuredClone(market);
  if(shock.type==="harvest-failure"){for(const id of ["grain","bread","vegetables"]){next.goods[id].supply=Math.max(1,next.goods[id].supply*0.65)}next.treasury.stress=clamp(next.treasury.stress+12,0,100)}
  else if(shock.type==="blockade"){next.routes.active=false;next.routes.risk=clamp(next.routes.risk+30,0,100);for(const row of Object.values(next.goods))row.supply=Math.max(1,row.supply*0.8);next.treasury.stress=clamp(next.treasury.stress+15,0,100)}
  else if(shock.type==="dungeon-break"){for(const id of ["mana-crystal","iron-ore","iron-ingot"]){next.goods[id].supply*=3}next.routes.risk=clamp(next.routes.risk+20,0,100);next.treasury.stress=clamp(next.treasury.stress+8,0,100)}
