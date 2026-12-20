@@ -28,7 +28,7 @@ Every phase must deliver a tangible artifact, check/test, honest report, and upd
 ## Technical baseline
 - React + Vite.
 - Keep the initial stable baseline in JavaScript; consider TypeScript after the foundation is steady.
-- Supabase/PostgreSQL is a possible persistence layer pending setup and approval. No credentials or remote writes until configured.
+- Supabase/PostgreSQL is the planned persistence layer for the now-approved guest-first account and cloud-save system. Provider/project setup and credentials remain pending; no secrets or remote writes until configured.
 - Local development should remain possible without paid services.
 - Never commit secrets, API keys, service-role keys, or private player data.
 
@@ -42,5 +42,25 @@ Every phase must deliver a tangible artifact, check/test, honest report, and upd
 
 ## Current status
 - Phase 1–14: first connected prototype implementation is committed. See `docs/phase-implementation-ledger.md` for exact deliverables and boundaries.
-- Phase 15: integration, local browser persistence, regression tests, and GitHub Actions validation are committed; release certification remains incomplete until CI and browser playtests pass.
+- Phase 15: local persistence, regression tests, and GitHub Actions validation are implemented. Guest-first account UI, passwordless email and optional OAuth client, separate cloud slots, stale-write protection, five-version backups, RLS schema, and authenticated account-deletion function are in the candidate. Live account activation still requires the owner to configure Supabase, apply the schema, enable providers/redirect URLs, deploy the Edge Function, add public build settings, and complete real-device tests. Release certification also requires final-head CI and browser playtests.
 - Systems are functional pre-alpha prototypes, not fully balanced/deep simulation implementations. The ledger documents remaining limitations honestly.
+
+
+## Confirmed account and guest-entry milestone
+
+- Guest play is the default: no forced account creation and local-first saves.
+- Approved account direction: passwordless email verification, optional Google/Apple OAuth, explicit guest-save copy into a separate account slot, and cloud save-slot list/load/update/delete.
+- Cloud save rows use Supabase Auth identity and row-level security. Updates use optimistic concurrency to prevent stale overwrites.
+- The client, schema, and account UI are implemented in the integration candidate. Actual activation requires Quinn's Supabase project, SQL schema application, provider/redirect configuration, and public URL/anon build variables.
+- Do not represent browser localStorage as secure authentication, cloud sync, or anti-cheat.
+
+## P1 completion checklist
+
+- [x] Shift-based employment with attendance and wages only after completed shifts.
+- [x] Productive business workers with measurable service capacity and payroll.
+- [x] Practical mana-cost spellcasting and spell-specific effects.
+- [x] Flexible 1–1,000 bronze business pricing UI.
+- [x] Guest-first account and cloud-save client implementation, with provider activation pending external setup.
+- [x] Small optional synthesized action SFX with mute preference.
+- [ ] Manual mobile/desktop browser playtests and real-backend account verification.
+- [ ] Independent DeepSeek review and valid bug-fix pass after all milestone playtests.

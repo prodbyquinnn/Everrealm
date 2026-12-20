@@ -2,9 +2,22 @@
 
 **Build target:** browser-playable fantasy life-simulation RPG  
 **Source of truth:** this repository  
-**Current branch:** default branch  
-**Release state:** connected pre-alpha vertical slice; not yet release-certified  
-**Test integrity:** GitHub Actions run #16 on Node 22 completed successfully: npm install, all 13 engine regression tests, and Vite production build passed. Offline/installable web app support was added in later commits and awaits the next CI run.
+**Current integration candidate:** `release/p0-integrity-candidate`, containing the cumulative work from draft PRs #7–#11, P0 integrity corrections, and the completed P1 vertical slices below.  
+**Deployed source:** `main` remains unchanged at save schema v10 until the candidate is reviewed and explicitly merged.  
+**Release state:** pre-alpha integration candidate; not release-certified.  
+**Latest candidate verification:** GitHub Actions run `50473070702` on final candidate head `dfc425e949309b5a22d1f2a1f4a01f56be7bb42f` passed **129/129 tests**, 0 failures, and the Vite production build, including cloud backup/restore and authenticated account-deletion code. Historical test counts below describe earlier snapshots.
+
+## P0 integrity work in progress
+- [x] Create a single integration candidate from the cumulative PR #7–#11 stack without changing main.
+- [x] Replace implicit event relationship rewards with explicit NPC targets.
+- [x] Reject event choices whose negative money effect cannot be afforded.
+- [x] Track completed one-time events and limit event searches to once per in-game day.
+- [x] Require NPC presence for targeted social actions and disable unavailable UI actions.
+- [x] Disable completed credential and already-owned property controls.
+- [x] Rotate the previous valid save into the backup slot before writing the next save.
+- [ ] Complete CI validation and review migration fixtures for schema v14.
+- [ ] Manually playtest the integration candidate on mobile and desktop.
+- [ ] Consolidate the stacked draft PRs into one reviewable candidate PR; no merge or deployment until approved.
 
 ## Canon integration checkpoint
 - [x] Added structured source-of-truth anchors for The Sovereign of Shadows.
@@ -24,12 +37,12 @@
 | 5 | Activities, needs & skills | Implemented prototype | Study, fitness, crafting, social, exploration, magic, rest; energy/needs/skill feedback |
 | 6 | Education & qualifications | Implemented prototype | Eight course tracks, enrollment/tuition, three-session study progress, credential and skill awards |
 | 7 | Career & employment | Implemented prototype | Eight job paths, skill requirements, employment, wages, experience, reviews |
-| 8 | Magic & mastery | In progress | Structured magic control/theory training and swordsmanship technique/footwork tracks; spellbook retained; instructor, styles, equipment, assessments, and advanced mastery gates remain to build |
-| 9 | Economy & personal finance | Implemented prototype | Wallet, purchases, tuition, travel costs, daily wage, validation |
-| 10 | NPC profiles, routines & memory | Implemented prototype | Eight named NPCs, goals, traits, jobs, wealth, skills, day counters, basic periodic location/wealth progression, limited social memory |
-| 11 | Relationships, reputation & influence | Implemented prototype | Social actions, bond values, reputation, organization membership/influence |
-| 12 | World map & discovery | Implemented prototype | Eight locations, unlock/travel costs, regional descriptions |
-| 13 | Events, consequences & chronicle | Implemented prototype | Eight authored world events with data-driven choices/effects and action history |
+| 8 | Magic & mastery | In progress | Structured magic control/theory training, swordsmanship technique/footwork, five weapon classes, inventory, condition, repairs, class proficiency, styles, instructors, and sparring foundations; practical spell casting and official F–SS assessments remain future work |
+| 9 | Economy & personal finance | Implemented prototype | Wallet, bronze/silver/gold formatting, price-sensitive business ledger, supplier agreements, fixed-interest loans, market cycles, worker payroll, property upkeep, and personal finance; employment wages remain daily rather than shift-earned |
+| 10 | NPC profiles, routines & memory | Implemented prototype | Eight named NPCs, seeded schedules, goals, needs, job-performance tracking, household groupings, and bounded memories; availability and full autonomous simulation remain limited |
+| 11 | Relationships, reputation & influence | Implemented prototype | Familiarity, trust, respect, relationship stages, shared moments, influence milestones, regional reputation, and organization standing |
+| 12 | World map & discovery | Implemented prototype | Eight Vaeldorn districts, connected route graph, visited locations, seeded landmark discovery, and discovery journal |
+| 13 | Events, consequences & chronicle | Implemented prototype | Authored choice events and chronicle; P0 work adds explicit NPC relationship targets, affordability checks, one-time completion tracking, and daily event-search limits |
 | 14 | Organizations, businesses, property & social institutions | Implemented prototype | Joinable organizations, starter business, property purchase; deep operations, playable peoples, lineage, noble houses, titles, and social mobility remain to implement |
 | 15 | Integration, persistence & release candidate | Incomplete | All prototype systems wired into UI; local browser save/load, regression tests, CI added; balance, deeper simulation, cloud sync, accessibility audit, and successful CI still pending |
 
@@ -43,12 +56,12 @@
 
 ## Prototype boundaries / known limitations
 - Single player; no multiplayer or server-authoritative account system.
-- Browser localStorage save with a last-known-good JSON backup, schema v1→v5 migration, and manual JSON export/import; PWA manifest and lightweight offline shell/asset cache; no cloud backup or cross-device sync.
+- Browser localStorage save with rotating previous-valid-save backup, schema v1→v14 migration, and manual JSON export/import; PWA manifest and lightweight offline shell/asset cache; no cloud backup or cross-device sync.
 - Time and NPC simulation are simplified discrete ticks, not a full persistent world server.
 - NPC schedules, memory, business operations, organization governance, school terms, and job promotions are starter simulations.
-- Business currently has a basic daily income and monthly bookkeeping loop; staff/customer/competition/costs and business risk are not complete.
-- Property is a purchase record; housing needs, rent, maintenance, and construction are not yet simulated.
-- Economy uses one coin denomination and initial fixed prices.
+- Business now has a cash-flow ledger, inventory, price elasticity, payroll, supplier agreements, loans, market cycles, and upkeep; employee productivity, supplier reliability effects, multi-venture ownership, and deeper market competition remain incomplete.
+- Property ownership is recorded and recurring upkeep is charged; housing needs, furnishing, variable maintenance, and construction are not yet simulated.
+- The economy uses bronze, silver, and gold denominations; market prices and business conditions are still prototype-scale.
 - Event catalog and choices are hand-authored; world-event variety and event pacing need balancing.
 - Character attributes and actions need tuning, accessibility review, mobile browser playtest, and a full release pass. NPC routines and memories are lightweight prototypes, not autonomous agents.
 - No cloud service credentials are included or required for local play.
@@ -286,3 +299,157 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 - [ ] Tune travel frequencies and goal completion pacing through manual playtesting.
 
 **Scope note:** NPCs now have distinct deterministic daily activity schedules and long-term goal progress, but they are not autonomous agents with full decision-making or hour-by-hour path simulation.
+
+
+## Phase 8 extension — weapon classes and equipment ownership (2026-12-19)
+
+- [x] Add a compatible-expansion weapon catalog: sword, spear, dagger, staff, and greatsword.
+- [x] Give each class distinct abstract power, speed, durability, repair cost, and proficiency identity.
+- [x] Add owned weapon inventory, purchase, equip, condition tracking, and equipped-weapon repair.
+- [x] Award technique practice to the currently equipped weapon's class-specific proficiency.
+- [x] Make controlled sparring account for equipped class proficiency and abstract weapon attributes.
+- [x] Keep sword-style bonuses exclusive to sword-class equipment.
+- [x] Migrate v10 saves to v11 without losing existing practice-sword condition or proficiency.
+- [x] Add regression tests for purchasing, equipping, class-specific training, sparring, repair, and legacy migration.
+- [ ] Add class-specific instructors, advanced forms, weapon crafting, quality grades, and material requirements.
+- [ ] Add more weapon families and meaningful magic-focus staff interactions.
+- [ ] Balance weapon prices, durability, repair economics, and combat scoring through manual playtests.
+
+**Scope note:** Weapon attributes are abstract game values. This is a compatible Everrealm expansion, not a claim about manhwa canon weapon styles or institutions. The sparring model remains a foundation, not the full combat system.
+
+
+## Phase 11 slice — relationship quality, regional reputation, and influence (2026-12-19)
+
+- [x] Separate NPC relationship bond from familiarity, trust, and respect.
+- [x] Add recognizable relationship stages from Stranger through Trusted Friend.
+- [x] Add distinct Talk, Listen, and Encourage interactions; repeated same-day interactions have diminishing bond and quality gains.
+- [x] Record shared moments, interaction dates, and NPC reactions in bounded memories.
+- [x] Award influence at relationship milestones, independently of player wealth.
+- [x] Track reputation by region alongside global reputation.
+- [x] Record organization standing separately from membership and global reputation.
+- [x] Upgrade saves to v12 and preserve v11 relationship values during migration.
+- [x] Add regression tests for interaction dimensions, diminishing returns, influence milestones, regional reputation, organization standing, and v11 migration.
+- [ ] Expand organization participation into contribution, role, and responsibility systems.
+- [ ] Add richer NPC-to-NPC social ties and reputation propagation through networks.
+- [ ] Add more varied social events and long-term relationship consequences; tune through manual playtesting.
+
+**Scope note:** This is the first tested social-graph slice. It tracks the player's relationship quality with individual NPCs and institutional standing, but it is not yet a full NPC-to-NPC graph or a broad reputation simulation. Influence is earned through relationships and organization membership, not wealth.
+
+
+## Phase 12 slice — regional routes and landmark discovery (2026-12-19)
+
+- [x] Add a data-driven local route graph connecting the existing Vaeldorn districts.
+- [x] Require travel to follow a directly mapped route; players can move through connected districts to reach farther locations.
+- [x] Track visited locations separately from unlocked destinations.
+- [x] Add two compatible-expansion landmarks to each of the eight existing local districts.
+- [x] Make exploration reveal one previously undiscovered local landmark using the persisted seeded RNG.
+- [x] Record discoveries in the persistent world state and chronicle; repeated exploration cannot award the same discovery or repeat exploration skill gains after the local catalog is complete.
+- [x] Add regional map, known-road, local-progress, and discovered-landmark UI.
+- [x] Upgrade saves to v13 and migrate v12 relationship/social progress plus default map state.
+- [x] Add regression tests for deterministic discoveries, route navigation, duplicate prevention, and v12 migration.
+- [ ] Add larger regional maps and more regions only after canon and world-map scope are confirmed.
+- [ ] Add travel costs, journey time, hazards, services, and local event hooks as separate tested systems.
+- [ ] Tune route costs and exploration pacing through mobile/desktop playtesting.
+
+**Scope note:** This is a Vaeldorn-only map and discovery slice. The route graph and landmarks are compatible Everrealm expansions, not new manhwa canon kingdoms or institutions. It does not yet implement continent-scale navigation, travel hazards, or a full exploration encounter system.
+
+
+## Release integrity — P0 candidate gate (2026-12-19)
+
+- [x] Consolidate the stacked Phase 8–12 work into one reviewable candidate targeting `main`.
+- [x] Apply explicit NPC targets to event relationship effects.
+- [x] Reject unaffordable negative-money event choices before applying any rewards.
+- [x] Record resolved one-time events and prevent repeat farming.
+- [x] Limit event searching to one attempt per in-game day.
+- [x] Require a targeted NPC to be present for a social interaction.
+- [x] Disable course controls after the credential is earned and property purchase controls after ownership.
+- [x] Upgrade save schema to v14 and migrate supported v1–v13 saves.
+- [x] Rotate the previous valid v14 save into the backup slot before writing the next save.
+- [x] Add regression tests for P0 event integrity, social location, backup rotation, and v13-to-v14 migration.
+- [x] Pass latest-head CI: 109/109 tests, 0 failures, and Vite production build successful.
+- [ ] Complete manual mobile and desktop playtesting before release approval.
+
+**Scope note:** P0 integrity fixes are implemented and automated checks pass on the draft release candidate. This is not a merge or deployment approval. Main remains unchanged. Shift-based employment, useful worker output, practical spell casting that consumes mana, and a more flexible business-price control remain separate design/implementation work; they are not silently treated as fixed by this P0 pass.
+
+
+## P1 — Completed vertical slices (2026-12-19)
+
+| Milestone | Implementation status | Automated verification | Remaining release gate |
+|---|---|---|---|
+| 1. Shift-based employment | Implemented: workplace attendance, four-hour shifts, start-window/workday/energy checks, wages and experience only after completed work, missed-shift tracking and performance impact. | Included in candidate test suite. | Manual mobile/desktop playtest and balance review. |
+| 2. Productive business workers | Implemented: workers add service capacity, fulfill otherwise-unserved customer demand, carry payroll costs, and are visible in the Business UI. Legacy workers are normalized during migration. | Direct economy and engine-level next-day output tests included. | Manual business-economy playtest and balance review. |
+| 3. Practical spellcasting | Implemented: mana pool scales with magic skill; rest/day/sleep recovery; casting checks learned spell, skill, mana, energy, time, and target presence; all eight starter spells have gameplay effects. | Cast success/failure, mana cost, recovery, effect, and v16→v17 migration tests included. | Manual magic/UI playtest and balance review. Official F–SS rank assessments remain future work. |
+| 4. Flexible business pricing | Implemented: editable 1–1,000 bronze UI input; engine enforces bounds and existing price elasticity changes demand. | Boundary and rejection tests included. | Manual mobile form and economy balance review. |
+| 5. Guest-first accounts and cloud saves | Client and backend code present: no forced signup, local guest play, passwordless email link, optional Google/Apple OAuth, guest-save copy into a new slot, cloud slot list/load/update/delete, five-version backup/restore, RLS schema, stale-update conflict protection, and authenticated account-deletion Edge Function. | Cloud payload/version/guest-safe tests included; live backend operations are not testable until configured. | **Activation pending:** create/configure Supabase project, apply schema, deploy deletion function, enable providers and redirect URLs, add public URL/anon key to build environment, then test real email/OAuth, backup/restore, deletion, and cross-device sync. |
+
+### Account and cloud-save security boundaries
+
+- Guest play remains available without an account or network connection.
+- Linking a guest world inserts a new cloud slot; it never overwrites an existing account save.
+- The Supabase `cloud_saves` table is protected by row-level security and ties every row to `auth.uid()`.
+- Save payloads retain their game schema version and use the normal migration/validation path when loaded.
+- Updating an existing cloud slot uses its last-seen `updated_at` timestamp as an optimistic concurrency guard. A stale client cannot silently replace a newer version.
+- Everrealm stores no player passwords. Supabase Auth handles email verification and optional OAuth.
+- Cloud persistence is not server-authoritative anti-cheat. Redeem codes, competitive balances, multiplayer, and valuable online progression still need trusted server-side game rules.
+- Account deletion is implemented as an authenticated Supabase Edge Function; deployment and live verification remain pending. Cloud backups retain the five most recent prior slot versions. Data minimization, export/deletion policy wording, and optional MFA remain future security work.
+
+### Optional sound-effects side task
+
+- [x] Add short synthesized action feedback sounds for successful actions, spell casts, travel, and rejected actions.
+- [x] Add a visible mute/unmute control and persist the preference locally.
+- [x] Use browser Web Audio synthesis rather than external audio assets, keeping the feature small and respecting browser user-gesture audio rules.
+
+### Current verification and release gate
+
+- [x] GitHub Actions run `50472712044` passed **129/129 tests**, 0 failures, and Vite production build on code commit `c87f1423171542df13acc070cdddbc65d395bde0`.
+- [x] Guest-first account client, Supabase schema, five-version backup/restore, account-deletion function, optional SFX, and all four other P1 system slices are present in the candidate.
+- [x] Re-run CI against the final documentation-updated candidate head, including the new backup and account-deletion code: Actions run `50473070702`, 129/129 tests and production build passed.
+- [ ] Complete manual iPhone/mobile and desktop browser playtests, including real Supabase provider setup and two-device cloud-save conflict testing.
+- [ ] Run DeepSeek's independent full-project review only after the above milestones are complete; then triage and fix valid findings.
+- [ ] Keep PR #12 draft and unmerged until Quinn explicitly approves merge/deployment.
+
+**Release truth:** PR #12 remains a draft integration candidate. Main and the deployed site are unchanged. The five P1 implementation slices are code-complete in the candidate, but account activation and manual playtesting remain external gates.
+
+
+### Final static review checkpoint — 2026-12-19
+
+- [x] Trace the remaining `punycode` warning: diagnostic `npm ls punycode --all` returned empty; warning occurs in external `actions/setup-node@v5` runtime setup/cleanup, not in the Everrealm dependency tree or app scripts.
+- [x] Remove temporary diagnostic-only workflow step.
+- [x] Make cloud-save `updated_at` database-owned with a trigger in both `supabase/schema.sql` and the versioned migration.
+- [x] Latest candidate head `0d8a21e8a12b05a72f4ddbbc1e007fcba69dfa07`: push run `50473565403` and PR run `50473568956` both pass **129/129 tests**, zero failures, and production build.
+- [x] Production chunks are below the 500 kB warning threshold; previous Node 20 action deprecation is gone.
+- [ ] Manual iPhone/desktop playtests and live Supabase integration remain separate release-verification gates.
+- [ ] Send the current full candidate to DeepSeek for final independent code review; fix valid findings and rerun CI before release approval.
+
+**Review distinction:** DeepSeek can review the source and schema now. Its review does not replace real browser testing or live Supabase authentication/cloud-save verification.
+
+
+## 2026-12-19 — DeepSeek final review remediation (verification pending)
+
+- Reviewed DeepSeek's read-only audit against the exact reviewed commit `ed06bd496e4f15d82748e17b11137aabd32ada45`.
+- Disconfirmed the reported v11–v16 migration blocker: `migrateSave` at that exact commit already accepts versions 1–16 and upgrades to v17. Keep a v16 regression fixture; do not patch a nonexistent guard defect.
+- Fixed caller-controlled action energy: `act()` now derives costs from an engine-owned action map, preserving intentionally free actions while preventing `energy: 0` from bypassing training, sparring, work shifts, or other costed actions.
+- Fixed partial NPC schedule migration by filling each missing time slot from generated defaults.
+- Tightened save validation for catalog job salary, unknown weapon-condition keys, and relationship-map entries while preserving organization membership flags.
+- Prevented paying a supplier-contract fee when the current unit cost is already at the minimum and no discount can be delivered.
+- Added five regression tests covering these cases.
+- Changes committed to `release/p0-integrity-candidate`; latest remediation commit `942496e92b3ca025439bfa1ecc996c1ef742b55e`.
+- Fresh CI has not yet been observed for this commit. Do not report the new tests or production build as passing until GitHub Actions validates this exact head.
+- Main and deployed Pages remain untouched; PR #12 remains draft/unmerged.
+
+
+## 2026-12-19 — Remediation CI passed
+
+- Fixed the two regressions caught by the first remediation CI run: NPC schedule migration now preserves the schedule day field, and travel retains its existing 8-energy cost with matching UI availability checks.
+- Latest candidate head: `ad276ef7c375329d5c87957dddf10b3a03bbab1b`.
+- Push validation run `50474407546` and PR validation run `50474412099` both completed successfully: **134/134 tests passed, 0 failures; Vite production build passed**.
+- The non-fatal Node `punycode` deprecation warning still appears in the external Actions runtime; it is not a project dependency (`npm ls punycode --all` was empty on the prior diagnostic run).
+- Main and deployed Pages remain untouched. PR #12 remains open draft and unmerged. Manual browser and live Supabase tests remain outstanding.
+
+
+## 2026-12-19 — Exact documentation-head verification
+
+- Documentation-updated candidate head `c13071ea21fb88abcbd9e679dee2bcb7042955fe` passed push run `50474466657` and PR run `50474468835`.
+- Both runs completed successfully: **134/134 tests passed, zero failures, and Vite production build passed**.
+- The DeepSeek remediation is verified at code head `ad276ef7c375329d5c87957dddf10b3a03bbab1b`; this documentation-only head also passed the same checks.
+- Manual desktop/iPhone browser testing and live Supabase integration remain outstanding. PR #12 remains draft/unmerged; main and deployed Pages remain untouched.
