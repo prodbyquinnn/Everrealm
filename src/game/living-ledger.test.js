@@ -31,6 +31,17 @@ test("monthly markets incorporate bounded household demand into prices determini
  assert.equal(first.householdDemand.lastSimulatedMonth,0);
 });
 
+test("household and market demand remain bounded over three simulated years",()=>{
+ let market=createRegionalMarket("noxhaven",9876);
+ for(let month=0;month<36;month++){
+  market=simulateMarketMonth(market);
+  assert.ok(Object.values(market.goods).every(row=>row.demand>=0&&row.demand<=HOUSEHOLD_DEMAND_MAX));
+  assert.ok(market.householdDemand.lastSummary.affordableValue<=market.householdDemand.lastSummary.budgetCeiling);
+ }
+ assert.equal(market.month,36);
+ assert.equal(market.householdDemand.lastSimulatedMonth,36);
+});
+
 test("Living Ledger creates twelve kingdom markets and twenty-five regional goods",()=>{
  const ledger=createLivingLedger(42);
  assert.equal(kingdomCatalog.length,12);assert.equal(goodsCatalog.length,25);
