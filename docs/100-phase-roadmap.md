@@ -17,8 +17,8 @@
 | Phase | Deliverable | Acceptance evidence | Status |
 |---|---|---|---|
 | 1 | Twelve-kingdom/25-good seeded Living Ledger foundation, regional market data, pricing clamps, bounded monthly movement, local player trade, NPC trade records | Determinism, schema validation, trade spread, price clamp, and month tick tests | Implemented on predecessor branch; CI passed |
-| 2 | Treasury stress bands, critically-low reserve flag, recovery exhaustion gate, debasement eligibility assessment, fiscal recovery actions, settlement snapshot | Crisis-state tests, recovery input validation, stress/balance math, debasement gate tests | Implemented on sprint branch; CI pending |
-| 3 | Regional shock lifecycle: apply shock, record cause, preserve effects in market state, define safe recovery/reset rules | Each supported shock has scoped effects, bounded history, deterministic replay and invalid-shock tests | Planned |
+| 2 | Treasury stress bands, critically-low reserve flag, recovery exhaustion gate, debasement eligibility assessment, fiscal recovery actions, settlement snapshot | Crisis-state tests, recovery input validation, stress/balance math, debasement gate tests | Verified: 88/88 tests + production build passed on commit `1c8838a` (Actions runs 50673788913 and 50673784649) |
+| 3 | Regional shock lifecycle: apply shock, record cause, preserve effects in market state, define safe recovery/reset rules | Each supported shock has scoped effects, bounded history, deterministic replay and invalid-shock tests | Implemented; latest CI pending |
 | 4 | NPC market actor profiles and decision constraints, with actor-level budget, preferred goods, and monthly trade limits | Repeatable seeded actors, affordability/stock limits, no infinite budget, audit trail tests | Planned |
 | 5 | Mana goods demand/supply and mage labor market link | Mana prices/wages respond to scarcity and rank while capped; trade and balance tests | Planned |
 | 6 | Kingdom coin confidence/fineness and foreign exchange foundations | Canonical bronze/silver/gold math, bounded exchange rates/fees, deterministic confidence effects, conversion tests | Planned |
