@@ -80,6 +80,14 @@ test("mana scarcity adjusts generic mage labor openings and F-through-SS wage ba
  assert.ok(strained.mageLabor.wageByRank.SS>strained.mageLabor.wageByRank.F);
 });
 
+test("blocked trade routes suspend caravan activity without disabling local market actors",()=>{
+ const market=createRegionalMarket("vaeldorn",1234);
+ const blocked=applyKingdomShock(market,{type:"blockade"});
+ const result=simulateNpcMarketMonth(blocked);
+ assert.equal(result.routes.active,false);
+ assert.ok(!result.npcMarket.lastTrades.some(trade=>trade.role==="merchant-caravan"));
+ assert.ok(result.npcMarket.actors.some(actor=>actor.transactions>0));
+});
 test("regional shock consequences are recorded once and update household demand",()=>{
  const market=createRegionalMarket("vaeldorn",81);
  const shocked=applyKingdomShock(market,{type:"harvest-failure"});
@@ -101,6 +109,8 @@ test("36-month twelve-kingdom calibration preserves actor money and all market b
  assert.equal(a.goodsPerKingdom,25);
  assert.equal(a.moneyConserved,true);
  assert.equal(a.allPricesValid,true);
+ assert.equal(a.allPricesWithinCatalogBounds,true);
+ assert.equal(a.allMonthlyPriceMovesBounded,true);
  assert.equal(a.allDemandBounded,true);
  assert.equal(a.allSupplyPositive,true);
  assert.equal(a.allHouseholdsAffordable,true);
