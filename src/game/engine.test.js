@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {freshGame,act,advanceTime,validateState,exportSave,importSave,migrateSave,resetGame,courses,jobs,getEventsForLocation,trainingInstructors,swordStyles,sparringOpponents} from "./engine.js";
+import {freshGame,act,advanceTime,validateState,exportSave,importSave,migrateSave,resetGame,loadGame,SAVE_KEY,courses,jobs,getEventsForLocation,trainingInstructors,swordStyles,sparringOpponents} from "./engine.js";
 import {createBusiness,operateBusinessDay,restockBusiness,drawBusiness,repayBusinessDebt,formatCurrency} from "./economy.js";
 import {applyKingdomShock} from "./living-ledger.js";
 
@@ -76,6 +76,34 @@ test("multi-year world-economy simulation is deterministic and advances twelve m
  assert.equal(a.state.world.livingLedger.monthsSimulated,12);
  assert.ok(Object.values(a.state.world.livingLedger.kingdoms).every(market=>market.month===12));
  assert.equal(a.state.world.stats.years,1);
+});
+
+test("multi-day advancement pauses immediately when a local event appears",()=>{
+ const state=freshGame({name:"Event pause test",seed:1});
+ state.world.npcs=[];
+ state.world.rng.seed=1;
+ const result=advanceTime(state,10);
+ assert.equal(result.ok,true);
+ assert.ok(result.state.world.pendingEvent);
+ assert.equal(result.state.world.stats.days,1);
+ assert.equal(result.state.player.day,2);
+ assert.match(result.message,/local event needs your attention/);
+ const blocked=advanceTime(result.state,1);
+ assert.equal(blocked.ok,false);
+ assert.equal(blocked.state,result.state);
+ const event=getEventsForLocation(result.state.player.location).find(item=>item.id===result.state.world.pendingEvent);
+ assert.ok(event);
+ const resolved=act(result.state,{type:"event",choice:event.choices[0].label});
+ assert.equal(resolved.ok,true);
+ assert.equal(resolved.state.world.pendingEvent,null);
+});
+
+test("loadGame recovers from a corrupt primary save using a valid backup",()=>{
+ const original=globalThis.localStorage;
+ const valid=freshGame({name:"Backup recovery test",seed:808});
+ globalThis.localStorage={getItem:key=>key===SAVE_KEY?"{corrupt":key===SAVE_KEY+"-backup"?JSON.stringify(valid):null};
+ try{const loaded=loadGame();assert.ok(loaded);assert.equal(loaded.player.name,"Backup recovery test");}
+ finally{if(original===undefined)delete globalThis.localStorage;else globalThis.localStorage=original;}
 });
 
 test("meaningful activities consume in-game time",()=>{
