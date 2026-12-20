@@ -304,3 +304,12 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 - [ ] Next: connect NPC buyer/seller actors, player inventory/trading, regional route logistics, market events and chronicle notices, credit/interest, taxes/upkeep, and calibrated multi-year simulation.
 
 **Scope note:** This is a connected regional-market foundation, not the full Living Ledger. Player market trades are not yet wired into wallet/inventory UI; kingdom actors and credit/debt remain future slices. The old starter market and business system are preserved.
+
+
+### Living Ledger playable integration update (2026-12-20)
+
+- [x] Connect player wallet and persistent item inventory to regional buy/sell orders.
+- [x] Add buy/sell controls to the Vaeldorn regional price cards.
+- [x] Add deterministic monthly NPC merchant activity: 12 seeded orders per regional market tick from farmer, craft guild, caravan, mana broker, household buyer, and toolmaker actor classes.
+- [x] Add integration tests for player trading, inventory ownership, invalid orders, and reproducible NPC market activity.
+- [ ] CI/build verification is pending for the latest commits. Player market UI currently uses Vaeldorn market; location-to-kingdom mapping and cross-border routes remain to be implemented.
