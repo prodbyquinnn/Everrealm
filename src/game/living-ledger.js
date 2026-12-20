@@ -124,7 +124,7 @@ export function simulateMarketMonth(market){
   row.demand=Math.max(0,row.demand*(1+demandShift));
   row.monthlyTrades=0;
  }
- next.treasury.stress=Math.max(0,next.treasury.stress-1);
+ next.treasury.stress=Math.max(0,next.treasury.stress-0.1);
  next.routes.risk=Math.max(0,next.routes.risk-2);
  if(next.routes.risk<70)next.routes.active=true;
  return next;
