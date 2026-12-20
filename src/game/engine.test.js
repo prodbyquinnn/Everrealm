@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {freshGame,act,advanceTime,validateState,exportSave,importSave,migrateSave,resetGame,courses,jobs,getEventsForLocation,trainingInstructors,swordStyles,sparringOpponents} from "./engine.js";
 import {createBusiness,operateBusinessDay,restockBusiness,drawBusiness,repayBusinessDebt,formatCurrency} from "./economy.js";
+import {applyKingdomShock} from "./living-ledger.js";
 
 
 test("engine owns action energy costs and ignores caller overrides",()=>{
@@ -37,6 +38,44 @@ test("chronicle IDs remain unique when the history reaches its size cap",()=>{
  const ids=r.state.world.chronicle.map(entry=>entry.id);
  assert.equal(new Set(ids).size,ids.length);
  assert.equal(ids[0],"log-0-1-100-1");
+});
+
+test("the monthly world-economy tick runs once across all twelve regions at the 30-day boundary",()=>{
+ const s=freshGame({seed:2468});
+ s.player.day=30;
+ const before=Object.fromEntries(Object.entries(s.world.livingLedger.kingdoms).map(([id,market])=>[id,market.month]));
+ const monthsBefore=s.world.livingLedger.monthsSimulated;
+ const tick=advanceTime(s,1);
+ assert.equal(tick.ok,true);
+ assert.equal(tick.state.player.day,1);
+ assert.equal(tick.state.player.month,2);
+ assert.equal(tick.state.world.livingLedger.monthsSimulated,monthsBefore+1);
+ for(const [id,market] of Object.entries(tick.state.world.livingLedger.kingdoms))assert.equal(market.month,before[id]+1,id);
+ const nextDay=advanceTime(tick.state,1);
+ assert.equal(nextDay.state.world.livingLedger.monthsSimulated,monthsBefore+1);
+});
+
+test("monthly world ticks age active regional shocks exactly once",()=>{
+ const s=freshGame({seed:97531});
+ s.player.day=30;
+ const market=s.world.livingLedger.kingdoms.vaeldorn;
+ s.world.livingLedger.kingdoms.vaeldorn=applyKingdomShock(market,{type:"harvest-failure"});
+ const tick=advanceTime(s,1);
+ assert.equal(tick.ok,true);
+ const shock=tick.state.world.livingLedger.kingdoms.vaeldorn.activeShocks[0];
+ assert.equal(shock.monthsActive,1);
+});
+
+test("multi-year world-economy simulation is deterministic and advances twelve months",()=>{
+ const first=freshGame({seed:13579});
+ const second=freshGame({seed:13579});
+ const a=advanceTime(first,360),b=advanceTime(second,360);
+ assert.equal(a.ok,true);
+ assert.equal(b.ok,true);
+ assert.deepEqual(a.state.world.livingLedger,b.state.world.livingLedger);
+ assert.equal(a.state.world.livingLedger.monthsSimulated,12);
+ assert.ok(Object.values(a.state.world.livingLedger.kingdoms).every(market=>market.month===12));
+ assert.equal(a.state.world.stats.years,1);
 });
 
 test("meaningful activities consume in-game time",()=>{
