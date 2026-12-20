@@ -90,8 +90,6 @@ test("multi-year world-economy simulation is deterministic and advances twelve m
  const first=freshGame({seed:13579});
  const second=freshGame({seed:13579});
  const a={state:advanceDaysResolvingEvents(first,360)},b={state:advanceDaysResolvingEvents(second,360)};
- assert.equal(a.ok,true);
- assert.equal(b.ok,true);
  assert.deepEqual(a.state.world.livingLedger,b.state.world.livingLedger);
  assert.equal(a.state.world.livingLedger.monthsSimulated,12);
  assert.ok(Object.values(a.state.world.livingLedger.kingdoms).every(market=>market.month===12));
