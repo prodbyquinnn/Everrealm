@@ -2,6 +2,26 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {freshGame,act,advanceTime,validateState,exportSave,importSave,migrateSave,resetGame,loadGame,SAVE_KEY,courses,jobs,getEventsForLocation,trainingInstructors,swordStyles,sparringOpponents} from "./engine.js";
 import {createBusiness,operateBusinessDay,restockBusiness,drawBusiness,repayBusinessDebt,formatCurrency} from "./economy.js";
+function advanceDaysResolvingEvents(state,days){
+ let current=state,remaining=days,guard=0;
+ while(remaining>0&&guard++<days+100){
+  const result=advanceTime(current,remaining);
+  assert.equal(result.ok,true);
+  const advanced=result.state.world.stats.days-current.world.stats.days;
+  assert.ok(advanced>0);
+  current=result.state;remaining-=advanced;
+  if(current.world.pendingEvent){
+   const event=getEventsForLocation(current.player.location).find(item=>item.id===current.world.pendingEvent);
+   assert.ok(event);
+   const resolved=act(current,{type:"event",choice:event.choices[0].label});
+   assert.equal(resolved.ok,true);
+   current=resolved.state;
+  }
+ }
+ assert.equal(remaining,0);
+ return current;
+}
+
 import {applyKingdomShock} from "./living-ledger.js";
 
 
@@ -69,7 +89,7 @@ test("monthly world ticks age active regional shocks exactly once",()=>{
 test("multi-year world-economy simulation is deterministic and advances twelve months",()=>{
  const first=freshGame({seed:13579});
  const second=freshGame({seed:13579});
- const a=advanceTime(first,360),b=advanceTime(second,360);
+ const a={state:advanceDaysResolvingEvents(first,360)},b={state:advanceDaysResolvingEvents(second,360)};
  assert.equal(a.ok,true);
  assert.equal(b.ok,true);
  assert.deepEqual(a.state.world.livingLedger,b.state.world.livingLedger);
@@ -371,7 +391,7 @@ test("time cannot advance while event awaits choice",()=>{const s=freshGame();s.
 test("event choice resolves pending event and applies outcome",()=>{const s=freshGame();s.world.pendingEvent="market-festival";const r=act(s,{type:"event",choice:"Help a merchant",energy:0});assert.equal(r.ok,true);assert.equal(r.state.world.pendingEvent,null);assert.equal(r.state.player.money,55);assert.equal(r.state.world.stats.events,1)});
 test("invalid negative wallet and calendar are rejected",()=>{const s=freshGame();s.player.money=-1;assert.throws(()=>validateState(s));const t=freshGame();t.player.month=99;assert.throws(()=>validateState(t))});
 test("advance is capped and invalid durations do not change save",()=>{const s=freshGame();const r=advanceTime(s,361);assert.equal(r.ok,false);assert.equal(r.state,s)});
-test("one year of time advances player and NPC age by one year",()=>{const s=freshGame();s.world.pendingEvent=null;const r=advanceTime(s,360);assert.equal(r.ok,true);assert.equal(r.state.player.age,17);assert.equal(r.state.player.year,1043);assert.equal(r.state.world.npcs[0].age,20)});
+test("one year of time advances player and NPC age by one year",()=>{const s=freshGame({seed:13579});s.world.pendingEvent=null;const advanced=advanceDaysResolvingEvents(s,360);assert.equal(advanced.player.age,17);assert.equal(advanced.player.year,1043);assert.equal(advanced.world.npcs[0].age,20)});
 test("save export/import round trips state and rejects tampering",()=>{const s=freshGame({name:"Test Adventurer"});const imported=importSave(exportSave(s));assert.equal(imported.player.name,"Test Adventurer");assert.equal(imported.version,11);imported.player.money=-10;assert.throws(()=>importSave(exportSave(imported)))});
 test("legacy v1 save migration upgrades fields and schema",()=>{const old=freshGame();old.version=1;delete old.player.courseProgress;delete old.player.jobPerformance;const migrated=migrateSave(old);assert.equal(migrated.version,11);assert.deepEqual(migrated.player.courseProgress,{});assert.equal(migrated.player.jobPerformance,0);assert.equal(validateState(migrated),true)});
 test("business earns a bounded daily prototype income and records operation",()=>{let s=freshGame();s=act(s,{type:"business",energy:0}).state;const r=advanceTime(s,1);assert.equal(r.ok,true);assert.equal(r.state.player.money,15);assert.equal(r.state.player.business.daysOpen,1);assert.equal(r.state.player.business.lastDay.profit,7)});
