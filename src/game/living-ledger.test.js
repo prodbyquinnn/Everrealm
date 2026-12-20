@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {calculateMarketPrice,createLivingLedger,createRegionalMarket,validateLivingLedger,simulateMarketMonth,tradeGoods,applyKingdomShock,addTreasuryStress,debasementEligible,goodsCatalog,kingdomCatalog,settleTreasury} from "./living-ledger.js";
+import {calculateMarketPrice,createLivingLedger,createRegionalMarket,validateLivingLedger,simulateMarketMonth,tradeGoods,applyKingdomShock,addTreasuryStress,debasementEligible,goodsCatalog,kingdomCatalog,settleTreasury,assessTreasuryCrisis,applyFiscalRecovery} from "./living-ledger.js";
 
 test("Living Ledger creates twelve kingdom markets and twenty-five regional goods",()=>{
  const ledger=createLivingLedger(42);
@@ -51,4 +51,36 @@ test("treasury settlement accounts for income and expenses and validates inputs"
  const deficit=settleTreasury(market,{income:0,expenses:25000});
  assert.ok(deficit.treasury.stress>market.treasury.stress);
  assert.throws(()=>settleTreasury(market,{income:-1,expenses:0}));
+});
+
+
+test("Treasury crisis assessment separates stress, low reserves, and exhausted recovery options",()=>{
+ const market=createRegionalMarket("vaeldorn",81);
+ market.treasury.stress=82;market.treasury.balance=500;
+ const assessment=assessTreasuryCrisis(market);
+ assert.equal(assessment.stressBand,"critical");assert.equal(assessment.fundsCritical,true);
+ assert.equal(assessment.recoveryOptionsExhausted,false);assert.equal(assessment.debasementEligible,false);
+ assert.equal(assessment.warnings.length,2);
+ market.treasury.recoveryOptionsExhausted=true;
+ assert.equal(assessTreasuryCrisis(market).debasementEligible,true);
+});
+
+test("fiscal recovery restores reserves, lowers stress, and records a bounded history entry",()=>{
+ const market=createRegionalMarket("dravak",91);market.treasury.stress=45;market.treasury.balance=200;
+ const recovered=applyFiscalRecovery(market,{amount:1200,method:"trade-reopening"});
+ assert.equal(recovered.treasury.balance,1400);assert.equal(recovered.treasury.stress,37);
+ assert.equal(recovered.treasury.recoveryOptionsExhausted,false);
+ assert.equal(recovered.shocks.at(-1).type,"fiscal-recovery");assert.equal(market.treasury.balance,200);
+ assert.throws(()=>applyFiscalRecovery(market,{amount:-1}));
+ assert.throws(()=>applyFiscalRecovery(market,{amount:5,method:"magic-money"}));
+});
+
+test("treasury settlement records a ledger snapshot and stable years reduce pressure",()=>{
+ const market=createRegionalMarket("noxhaven",27);market.treasury.stress=40;
+ const settled=settleTreasury(market,{income:10000,expenses:2000,stableYear:true,recoveryOptionsExhausted:false});
+ assert.equal(settled.treasury.lastSettlement.net,8000);
+ assert.equal(settled.treasury.lastSettlement.balanceBefore,market.treasury.balance);
+ assert.equal(settled.treasury.lastSettlement.balanceAfter,market.treasury.balance+8000);
+ assert.equal(settled.treasury.stress,33);
+ assert.equal(settled.treasury.recoveryOptionsExhausted,false);
 });
