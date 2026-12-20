@@ -13,8 +13,8 @@ export const HOUSEHOLD_DEMAND_MAX = 10000;
 // Aggregate simulation cohorts are balancing defaults, not named or canonized populations.
 const HOUSEHOLD_COHORT_DEFAULTS = [
  {id:"modest",households:60,monthlyBudgetPerHousehold:1.25,serviceNeedPerHousehold:0.15,needs:{grain:0.30,bread:0.20,vegetables:0.25,fish:0.05,meat:0.03,cloth:0.01,timber:0.01}},
- {id:"working",households:30,monthlyBudgetPerHousehold:2.25,serviceNeedPerHousehold:0.25,needs:{grain:0.30,bread:0.25,vegetables:0.30,fish:0.10,meat:0.08,cloth:0.03,timber:0.02,books:0.02,tea:0.01}},
- {id:"affluent",households:10,monthlyBudgetPerHousehold:5,serviceNeedPerHousehold:0.5,needs:{grain:0.30,bread:0.20,vegetables:0.30,fish:0.20,meat:0.20,cloth:0.10,timber:0.03,books:0.10,tea:0.10,jewelry:0.02}}
+ {id:"working",households:30,monthlyBudgetPerHousehold:2.25,serviceNeedPerHousehold:0.25,needs:{grain:0.30,bread:0.25,vegetables:0.30,fish:0.10,meat:0.08,cloth:0.03,timber:0.02,books:0.02,tea:0.01,"mana-ink":0.01}},
+ {id:"affluent",households:10,monthlyBudgetPerHousehold:5,serviceNeedPerHousehold:0.5,needs:{grain:0.30,bread:0.20,vegetables:0.30,fish:0.20,meat:0.20,cloth:0.10,timber:0.03,books:0.10,tea:0.10,jewelry:0.02,"mana-crystal":0.03,"mana-ink":0.02,"ward-stone":0.01}}
 ];
 export const DEBASEMENT_STRESS_THRESHOLD = 80;
 
