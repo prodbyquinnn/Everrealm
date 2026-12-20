@@ -24,6 +24,8 @@ test("monthly markets incorporate bounded household demand into prices determini
  assert.deepEqual(a,b);
  assert.equal(a.householdDemand.lastSimulatedMonth,1);
  assert.ok(a.householdDemand.lastSummary.budgetCeiling>0);
+ assert.ok(a.householdDemand.lastSummary.byGood["mana-crystal"]>0);
+ assert.ok(a.householdDemand.lastSummary.byGood["mana-ink"]>0);
  assert.ok(a.householdDemand.lastSummary.affordableValue<=a.householdDemand.lastSummary.budgetCeiling);
  for(const row of Object.values(a.goods))assert.ok(row.demand>=0&&row.demand<=HOUSEHOLD_DEMAND_MAX);
  assert.equal(first.householdDemand.lastSimulatedMonth,0);
