@@ -65,7 +65,7 @@ export function createRegionalMarket(kingdomId,seed=1){
   const demand=35+(state%66);
   goods[good.id]={supply,demand,price:calculateMarketPrice(good,supply,demand),lastPrice:good.basePrice,monthlyTrades:0};
  }
- return {kingdomId,month:0,seed:state,goods,treasury:{balance:250000,stress:8,confidence:100,debasementCount:0},routes:{risk:0,active:true},shocks:[]};
+ return {kingdomId,month:0,seed:state,goods,npcMarket:{merchantCount:6,tradeVolume:0,lastTrades:[]},treasury:{balance:250000,stress:8,confidence:100,debasementCount:0},routes:{risk:0,active:true},shocks:[]};
 }
 export function createLivingLedger(seed=1042){
  return {version:1,seed:stableSeed(seed),monthsSimulated:0,kingdoms:Object.fromEntries(kingdomCatalog.map(k=>[k.id,createRegionalMarket(k.id,seed)])),chronicle:[]};
@@ -99,6 +99,17 @@ export function applyKingdomShock(market,shock){
 }
 export function simulateMarketMonth(market){
  const next=structuredClone(market);next.month++;
+ const npcTrades=[];
+ for(let order=0;order<12;order++){
+  next.seed=nextRandom(next.seed);const good=goodsCatalog[next.seed%goodsCatalog.length];
+  next.seed=nextRandom(next.seed);const side=(next.seed%2)===0?"buy":"sell";
+  next.seed=nextRandom(next.seed);const quantity=1+(next.seed%4);
+  const row=next.goods[good.id];
+  if(side==="buy"){row.supply=Math.max(1,row.supply-quantity);row.demand+=quantity}else{row.supply+=quantity;row.demand=Math.max(0,row.demand-quantity)}
+  row.monthlyTrades+=quantity;next.npcMarket.tradeVolume+=quantity;
+  npcTrades.push({actor:["farmers","craft guild","merchant caravan","mana broker","household buyers","toolmakers"][order%6],goodId:good.id,side,quantity});
+ }
+ next.npcMarket.lastTrades=npcTrades;
  for(const good of goodsCatalog){
   const row=next.goods[good.id],oldPrice=row.price;
   const target=calculateMarketPrice(good,row.supply,row.demand);
