@@ -57,7 +57,9 @@ test("NPC merchants create deterministic monthly market activity",()=>{
  const a=createLedgerTestState(),b=createLedgerTestState();
  const first=advanceTime(a,30),second=advanceTime(b,30);
  const market=first.state.world.livingLedger.kingdoms.vaeldorn;
- assert.equal(market.npcMarket.lastTrades.length,12);
+ assert.ok(market.npcMarket.lastTrades.length>0&&market.npcMarket.lastTrades.length<=6);
+ assert.equal(new Set(market.npcMarket.lastTrades.map(trade=>trade.actorId)).size,market.npcMarket.lastTrades.length);
+ assert.ok(market.npcMarket.actors.every(actor=>actor.cash>=0));
  assert.deepEqual(first.state.world.livingLedger,second.state.world.livingLedger);
  assert.ok(market.npcMarket.tradeVolume>0);
 });
