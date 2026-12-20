@@ -93,7 +93,7 @@ test("regional shocks receive deterministic IDs, persist active status, and age 
  const month=simulateMarketMonth(shocked);
  assert.equal(month.activeShocks[0].monthsActive,1);
  assert.equal(month.activeShocks[0].status,"active");
- assert.equal(market.activeShocks,undefined);
+ assert.deepEqual(market.activeShocks,[]);
 });
 
 test("regional shock recovery is explicit, auditable, and cannot resolve twice",()=>{
