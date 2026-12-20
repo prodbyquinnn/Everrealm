@@ -34,7 +34,7 @@
 | 1 | Twelve-kingdom / 25-good seeded Living Ledger foundation, regional markets, pricing clamps, player trade, NPC trade records | Implemented; predecessor-branch CI passed | Map existing implementation; do not rebuild. |
 | 2 | Treasury stress bands, critical reserve assessment, recovery gate, fiscal recovery, settlement snapshots | Verified | 88/88 tests and production build passed on commit `1c8838a`; Actions runs 50673788913 and 50673784649. |
 | 3 | Regional shock lifecycle, active/recovered records, explicit recovery, deterministic month aging | **Verified** | Covered by exact-head Actions run `50680257673` on `ac2122b467ce2f060615f49a93f66064f5cbaa7b`: 92/92 tests passed and Vite production build passed. Active-shock duration increments each monthly tick; regression coverage confirms input markets remain unchanged. |
-| 4–100 | See phase plan below | Planned unless explicitly mapped otherwise | Existing implementation must be audited and mapped before rebuilding. |
+| 4 | Scheduled seeded world-economy tick | **Verified** | Exact-head Actions run `50680481124` on `9cf6f80b6f58d5e1a21035e9359284b62ef1ee76`: 96/96 tests passed and production build passed. Tests cover all 12 markets ticking once at day 30, no duplicate tick the next day, shock aging, and deterministic 12-month replay. |\n| 5–100 | See phase plan below | Planned unless explicitly mapped otherwise | Existing implementation must be audited and mapped before rebuilding. |
 
 ## Phases 1–14 — Backend and simulation foundation
 
@@ -43,7 +43,7 @@
 | 1 | Living Ledger base: 12 regional market records, 25 goods, seeded pricing, player trade, bounded price movement, NPC trade records | Deterministic seeds; valid schema; price bounds; trade accounting; legacy-save compatibility. **Mapped to existing implementation; predecessor CI passed.** |
 | 2 | Treasury stress and fiscal recovery model | Crisis bands; low-reserve gate; recovery exhaustion; validated recovery; settlement snapshots; regression tests. **Verified at recorded commit.** |
 | 3 | Regional shock lifecycle and recovery integrity | Shock cause/ID/status; bounded history; valid recovery; active duration increments correctly; deterministic replay. **Verified on `a5c2fd2d1f67e8688732fb58159be4dedbb99fcc`; Actions run `50679996383` passed tests and production build.** |
-| 4 | Scheduled seeded world-economy tick | World clock advances each regional economy exactly once at defined month/year boundaries; no duplicate or skipped settlement; shocks age and expire/require resolution according to explicit rules. |
+| 4 | Scheduled seeded world-economy tick | World clock advances each regional economy exactly once at defined month/year boundaries; no duplicate or skipped settlement; shocks age and expire/require resolution according to explicit rules. **Verified on `9cf6f80b6f58d5e1a21035e9359284b62ef1ee76`; Actions run `50680481124`, 96/96 tests and production build passed.** |
 | 5 | Household-lite demand model | Regional population cohorts create bounded food, material, service, and mana demand; household spending is budget-limited; no infinite demand or money creation. |
 | 6 | NPC market actors with budgets and preferences | Actor profiles have budgets, needs, preferred goods, stock/affordability limits, monthly decision caps, stable IDs, and auditable transactions. |
 | 7 | Mana goods and mage-labor market foundation | Mana goods supply/demand and mage labor demand/wages respond to scarcity and approved rank data; bounded deterministic behavior. |
