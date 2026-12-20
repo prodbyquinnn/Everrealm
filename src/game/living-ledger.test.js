@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {calculateMarketPrice,createLivingLedger,createRegionalMarket,validateLivingLedger,simulateMarketMonth,simulateHouseholdDemand,HOUSEHOLD_DEMAND_MAX,tradeGoods,applyKingdomShock,addTreasuryStress,debasementEligible,goodsCatalog,kingdomCatalog,settleTreasury,assessTreasuryCrisis,applyFiscalRecovery,resolveKingdomShock} from "./living-ledger.js";
+import {calculateMarketPrice,createLivingLedger,createRegionalMarket,validateLivingLedger,simulateMarketMonth,simulateHouseholdDemand,simulateNpcMarketMonth,simulateMageLabor,runEconomyCalibration,HOUSEHOLD_DEMAND_MAX,tradeGoods,applyKingdomShock,addTreasuryStress,debasementEligible,goodsCatalog,kingdomCatalog,settleTreasury,assessTreasuryCrisis,applyFiscalRecovery,resolveKingdomShock} from "./living-ledger.js";
 
 test("household demand is budget-limited and does not create or transfer money",()=>{
  const market=createRegionalMarket("vaeldorn",321);
@@ -40,6 +40,72 @@ test("household and market demand remain bounded over three simulated years",()=
  }
  assert.equal(market.month,36);
  assert.equal(market.householdDemand.lastSimulatedMonth,36);
+});
+
+test("NPC market actors have stable identities, budgets, preferences, and conserved cash",()=>{
+ const market=createRegionalMarket("vaeldorn",2026);
+ const initial=market.npcMarket.exchangePool+market.npcMarket.actors.reduce((sum,actor)=>sum+actor.cash,0);
+ assert.equal(market.npcMarket.actors.length,6);
+ assert.equal(new Set(market.npcMarket.actors.map(actor=>actor.id)).size,6);
+ const a=simulateNpcMarketMonth(market),b=simulateNpcMarketMonth(market);
+ assert.deepEqual(a,b);
+ const final=a.npcMarket.exchangePool+a.npcMarket.actors.reduce((sum,actor)=>sum+actor.cash,0);
+ assert.equal(final,initial);
+ assert.ok(a.npcMarket.lastTrades.every(trade=>trade.id&&trade.actorId&&trade.total===trade.quantity*trade.unitPrice));
+ assert.ok(a.npcMarket.actors.every(actor=>actor.cash>=0&&actor.budget>=0));
+ assert.equal(market.npcMarket.tradeVolume,0);
+});
+
+test("NPC actor market simulation remains deterministic and auditable over 36 months",()=>{
+ let market=createRegionalMarket("dravak",44);
+ const initial=market.npcMarket.exchangePool+market.npcMarket.actors.reduce((sum,actor)=>sum+actor.cash,0);
+ for(let month=0;month<36;month++)market=simulateMarketMonth(market);
+ const final=market.npcMarket.exchangePool+market.npcMarket.actors.reduce((sum,actor)=>sum+actor.cash,0);
+ assert.equal(final,initial);
+ assert.equal(market.month,36);
+ assert.ok(market.npcMarket.actors.every(actor=>Number.isInteger(actor.transactions)&&actor.transactions>=0));
+ assert.ok(market.npcMarket.totalTransferred>=0);
+});
+
+test("mana scarcity adjusts generic mage labor openings and F-through-SS wage bands",()=>{
+ const market=createRegionalMarket("noxhaven",77);
+ const calm=simulateMageLabor(market);
+ const scarce=structuredClone(market);
+ for(const id of ["mana-crystal","mana-ink","ward-stone","enchanted-thread","spell-focus"]){scarce.goods[id].demand=300;scarce.goods[id].supply=10;}
+ const strained=simulateMageLabor(scarce);
+ assert.ok(strained.mageLabor.scarcityIndex>calm.mageLabor.scarcityIndex);
+ assert.ok(strained.mageLabor.wageMultiplier>calm.mageLabor.wageMultiplier);
+ assert.ok(strained.mageLabor.monthlyOpenings>=1&&strained.mageLabor.monthlyOpenings<=20);
+ assert.deepEqual(Object.keys(strained.mageLabor.wageByRank),["F","E","D","C","B","A","S","SS"]);
+ assert.ok(strained.mageLabor.wageByRank.SS>strained.mageLabor.wageByRank.F);
+});
+
+test("regional shock consequences are recorded once and update household demand",()=>{
+ const market=createRegionalMarket("vaeldorn",81);
+ const shocked=applyKingdomShock(market,{type:"harvest-failure"});
+ const event=shocked.events.find(item=>item.type==="regional-shock");
+ assert.ok(event);
+ assert.equal(event.sourceId,shocked.activeShocks[0].id);
+ assert.deepEqual(event.payload.affectedSystems,["regional-market","household-demand","treasury","trade-routes"]);
+ assert.ok(shocked.householdDemand.lastSummary.requestedValue>0);
+ const recovered=resolveKingdomShock(shocked,shocked.activeShocks[0].id,{recovery:"relief"}).market;
+ assert.equal(recovered.events.filter(item=>item.type==="shock-recovery").length,1);
+ assert.equal(recovered.events.filter(item=>item.type==="regional-shock").length,1);
+});
+
+test("36-month twelve-kingdom calibration preserves actor money and all market bounds",()=>{
+ const a=runEconomyCalibration({seed:20261220,months:36});
+ const b=runEconomyCalibration({seed:20261220,months:36});
+ assert.deepEqual(a,b);
+ assert.equal(a.kingdoms,12);
+ assert.equal(a.goodsPerKingdom,25);
+ assert.equal(a.moneyConserved,true);
+ assert.equal(a.allPricesValid,true);
+ assert.equal(a.allDemandBounded,true);
+ assert.equal(a.allSupplyPositive,true);
+ assert.equal(a.allHouseholdsAffordable,true);
+ assert.equal(a.allActorWalletsValid,true);
+ assert.equal(a.months,36);
 });
 
 test("Living Ledger creates twelve kingdom markets and twenty-five regional goods",()=>{
@@ -129,7 +195,7 @@ test("treasury settlement records a ledger snapshot and stable years reduce pres
 test("regional shocks receive deterministic IDs, persist active status, and age by simulated month",()=>{
  const market=createRegionalMarket("vaeldorn",15),shocked=applyKingdomShock(market,{type:"blockade"});
  const id=shocked.activeShocks[0].id;
- assert.equal(id,"shock-0-1");assert.equal(shocked.activeShocks[0].status,"active");
+ assert.equal(id,"shock-vaeldorn-0-blockade-1");assert.equal(shocked.activeShocks[0].status,"active");
  const month=simulateMarketMonth(shocked);
  assert.equal(month.activeShocks[0].monthsActive,1);
  assert.equal(month.activeShocks[0].status,"active");
