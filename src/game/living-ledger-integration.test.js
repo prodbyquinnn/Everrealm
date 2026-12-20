@@ -53,6 +53,23 @@ test("player cannot sell goods they do not own or submit invalid market orders",
  assert.equal(act(state,{type:"market-trade",item:"bread",quantity:101,side:"buy",energy:0}).ok,false);
  assert.equal(act(state,{type:"market-trade",item:"not-a-good",quantity:1,side:"buy",energy:0}).ok,false);
 });
+test("regional economy events reach the world chronicle exactly once",()=>{
+ const state=createLedgerTestState();
+ const market=state.world.livingLedger.kingdoms.vaeldorn;
+ market.events=[{id:"event-vaeldorn-0-regional-shock-shock-test",type:"regional-shock",kingdomId:"vaeldorn",month:0,source:"living-ledger",sourceId:"shock-test",payload:{shockType:"harvest-failure"},createdAtMonth:0}];
+ state.player.day=30;
+ const first=advanceTime(state,1);
+ assert.equal(first.ok,true);
+ assert.equal(first.state.world.livingLedger.chronicle.filter(event=>event.id==="event-vaeldorn-0-regional-shock-shock-test").length,1);
+ assert.equal(first.state.world.chronicle.filter(entry=>entry.eventId==="event-vaeldorn-0-regional-shock-shock-test").length,1);
+ first.state.world.pendingEvent=null;
+ first.state.player.day=30;
+ const second=advanceTime(first.state,1);
+ assert.equal(second.ok,true);
+ assert.equal(second.state.world.livingLedger.chronicle.filter(event=>event.id==="event-vaeldorn-0-regional-shock-shock-test").length,1);
+ assert.equal(second.state.world.chronicle.filter(entry=>entry.eventId==="event-vaeldorn-0-regional-shock-shock-test").length,1);
+});
+
 test("NPC merchants create deterministic monthly market activity",()=>{
  const a=createLedgerTestState(),b=createLedgerTestState();
  const first=advanceTime(a,30),second=advanceTime(b,30);
