@@ -65,7 +65,7 @@ export function createRegionalMarket(kingdomId,seed=1){
   const demand=35+(state%66);
   goods[good.id]={supply,demand,price:calculateMarketPrice(good,supply,demand),lastPrice:good.basePrice,monthlyTrades:0};
  }
- return {kingdomId,month:0,seed:state,goods,npcMarket:{merchantCount:6,tradeVolume:0,lastTrades:[]},treasury:{balance:250000,stress:8,confidence:100,debasementCount:0},routes:{risk:0,active:true},shocks:[]};
+ return {kingdomId,month:0,seed:state,goods,npcMarket:{merchantCount:6,tradeVolume:0,lastTrades:[]},treasury:{balance:250000,stress:8,confidence:100,debasementCount:0},routes:{risk:0,active:true},shocks:[],activeShocks:[]};
 }
 export function createLivingLedger(seed=1042){
  return {version:1,seed:stableSeed(seed),monthsSimulated:0,kingdoms:Object.fromEntries(kingdomCatalog.map(k=>[k.id,createRegionalMarket(k.id,seed)])),chronicle:[]};
@@ -95,7 +95,7 @@ export function applyKingdomShock(market,shock){
  else if(shock.type==="dungeon-break"){for(const id of ["mana-crystal","iron-ore","iron-ingot"]){next.goods[id].supply*=3}next.routes.risk=clamp(next.routes.risk+20,0,100);next.treasury.stress=clamp(next.treasury.stress+8,0,100)}
  else if(shock.type==="war"){next.routes.risk=clamp(next.routes.risk+25,0,100);next.treasury.stress=clamp(next.treasury.stress+20,0,100);for(const id of ["iron-ore","iron-ingot","grain","timber"]){next.goods[id].demand*=1.6}}
  else throw new Error("Unknown kingdom shock.");
- next.shocks.push({type:shock.type,month:next.month});next.shocks=next.shocks.slice(-24);return next;
+ const shockId="shock-"+next.month+"-"+(next.shocks.length+1);next.shocks.push({id:shockId,type:shock.type,month:next.month,status:"active"});next.shocks=next.shocks.slice(-24);next.activeShocks.push({id:shockId,type:shock.type,startedMonth:next.month,monthsActive:0,status:"active"});next.activeShocks=next.activeShocks.slice(-12);return next;
 }
 export function simulateMarketMonth(market){
  const next=structuredClone(market);next.month++;
@@ -181,4 +181,18 @@ export function settleTreasury(market,{income=0,expenses=0,stableYear=false,reco
  if(typeof recoveryOptionsExhausted==="boolean")next.treasury.recoveryOptionsExhausted=recoveryOptionsExhausted;
  next.treasury.lastSettlement={income,expenses,net:income-expenses,balanceBefore:prior,balanceAfter:next.treasury.balance,stressAfter:next.treasury.stress};
  return next;
+}
+
+
+export function resolveKingdomShock(market,shockId,{recovery="stabilize"}={}){
+ if(!["stabilize","relief","reopen-routes"].includes(recovery))throw new Error("Unknown shock recovery method.");
+ const next=structuredClone(market),shock=next.activeShocks.find(item=>item.id===shockId&&item.status==="active");
+ if(!shock)return {ok:false,market,message:"That shock is not active or cannot be found."};
+ shock.status="recovered";shock.resolvedMonth=next.month;shock.recovery=recovery;
+ const history=next.shocks.find(item=>item.id===shockId);if(history)history.status="recovered";
+ if(recovery==="relief"){next.treasury.stress=Math.max(0,next.treasury.stress-5);for(const id of ["grain","bread","vegetables","fish","meat"]){next.goods[id].supply=Math.max(1,next.goods[id].supply*1.1)}}
+ if(recovery==="reopen-routes"){next.routes.risk=Math.max(0,next.routes.risk-15);next.routes.active=next.routes.risk<70;next.treasury.stress=Math.max(0,next.treasury.stress-3)}
+ if(recovery==="stabilize"){next.routes.risk=Math.max(0,next.routes.risk-8);next.treasury.stress=Math.max(0,next.treasury.stress-2)}
+ next.shocks.push({type:"shock-recovery",id:shockId,recovery,month:next.month});next.shocks=next.shocks.slice(-24);
+ return {ok:true,market:next,message:"Regional shock recovery recorded: "+recovery+"."};
 }
