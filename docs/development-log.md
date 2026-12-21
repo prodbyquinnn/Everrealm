@@ -57,3 +57,15 @@
 - Added 12 deterministic NPC market orders per regional monthly tick across six actor classes, so regional supply/demand is shaped by simulated local participants rather than price drift alone.
 - Expanded integration coverage for player trade accounting, inventory ownership, invalid order rejection, and deterministic NPC market ticks.
 - CI is pending; the current branch remains a draft PR and must not merge until tests and production build both pass.
+
+
+## 2026-12-21 — Phases 24–25 business systems
+
+- Connected player and NPC businesses to the regional Living Ledger, including production inputs, finished goods, staffing/payroll, market-priced sales, and supply/demand effects.
+- Expanded player ownership to four business types and a three-venture portfolio with active-business switching.
+- Added monthly supplier contracts with price caps, delivery scheduling, missed-delivery records, and cancellation.
+- Added legacy-save compatibility and strict contract validation.
+- Phase 24 exact-head CI passed: 153 tests, Supabase configuration check, and production build (run 50758530703).
+- Phase 25 exact-head CI passed: 162 tests, Supabase configuration check, and production build (run 50760040470).
+- The Phase 25 integrated suite includes G0 late-event recovery and 7,200-day NPC/save-growth regression coverage.
+- Changes remain on draft development PRs. Main was not merged, production was not deployed, and manual iPhone/desktop playtesting remains outstanding.
