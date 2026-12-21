@@ -1,4 +1,7 @@
 from fastapi.testclient import TestClient
+from pydantic import ValidationError
+
+from app.main import SaveCreate
 
 from app.main import app
 
@@ -33,10 +36,13 @@ def test_cloud_save_create_requires_authentication():
 
 
 def test_cloud_save_rejects_slot_outside_supported_range():
-    response = client.post("/v1/saves", json={
-        "slot_number": 3,
-        "slot_name": "Third life",
-        "save_version": 1,
-        "save_data": {"version": 1},
-    }, headers={"Authorization": "Bearer invalid"})
-    assert response.status_code == 422
+    try:
+        SaveCreate(
+            slot_number=3,
+            slot_name="Third life",
+            save_version=1,
+            save_data={"version": 1},
+        )
+    except ValidationError:
+        return
+    raise AssertionError("Slot number 3 must be rejected")
