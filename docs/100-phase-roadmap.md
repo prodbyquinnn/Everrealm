@@ -214,3 +214,13 @@ Added `src/game/npc-simulation.js` and tests, then integrated its daily tick int
 - Record exact commit SHA, workflow run, test count, build result, and manual test evidence.
 - Manual iPhone and desktop playtests remain outstanding until performed.
 - Keep main unchanged and all changes on the development branch until Quinn explicitly approves merge/deployment.
+
+
+## Phases 23–25 integration checkpoint — 2026-12-21
+
+- **Phase 23 — Migration and population movement:** implementation is present on the development branch and is included in the exact-head Phase 25 validation chain. It has not been independently marked Verified; retain the integrated test/build evidence below and keep any remaining population-model limitations visible.
+- **Phase 24 — Business-to-Ledger integration: Verified.** Commit `16d837dda05bc0d664c2a5910e74e2dbdbc9c261`, Actions run `50758530703`: 153/153 tests, Supabase configuration check, and production build passed. Player and NPC business production, payroll, input purchases, sales, and regional supply/demand are connected.
+- **Phase 25 — Business ownership and operations expansion: Verified.** Commit `131ad50eeb75465bbf37e41606f5cfe5a70ee6b5`, Actions run `50760040470`: 166/166 tests, Supabase configuration check, and production build passed. Four business types, three portfolio slots, active-business switching, per-type production/staffing, supplier contracts, profit/loss reporting, and finite buyer-pool settlement are implemented.
+- The Phase 25 exact-head suite also includes the integrated G0 regressions for late-event recovery and a 7,200-day NPC simulation/save-growth bound.
+- These are development-branch verification results only. Main remains unchanged; no merge, deployment, publication, or manual phone/desktop playtest is claimed.
+- **Still not release-ready:** phases 11–16 have documented integration work remaining; phases 17–22 retain the employer/household/relationship limitations in their checkpoint; phases 26–100 remain future roadmap work. Secure server-authoritative cloud saves and manual device testing remain hard release gates.

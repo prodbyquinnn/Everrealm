@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {freshGame,act,advanceTime,validateState,exportSave,importSave,migrateSave,resetGame,loadGame,SAVE_KEY,courses,jobs,getEventsForLocation,trainingInstructors,swordStyles,sparringOpponents} from "./engine.js";
-import {createBusiness,operateBusinessDay,restockBusiness,drawBusiness,repayBusinessDebt,formatCurrency,validateBusiness} from "./economy.js";
+import {createBusiness,operateBusinessDay,restockBusiness,drawBusiness,repayBusinessDebt,formatCurrency,validateBusiness,BUSINESS_CATALOG} from "./economy.js";
 function advanceDaysResolvingEvents(state,days){
  let current=state,remaining=days,guard=0;
  while(remaining>0&&guard++<days+100){
@@ -592,7 +592,7 @@ test("regional migration is deterministic for the same seeded ledger",()=>{
 });
 
 
-import { purchaseBusinessInputs, produceBusinessGoods, settleBusinessSales, businessMarketDemandFactor } from "./business-market.js";
+import { purchaseBusinessInputs, produceBusinessGoods, settleBusinessSales, businessMarketDemandFactor, businessMarketSettlementCapacity, createBusinessSupplierContract, cancelBusinessSupplierContract, processBusinessSupplierContracts } from "./business-market.js";
 
 test("business input purchases draw from the regional market and debit business cash",()=>{
  let state=freshGame({seed:24024});
@@ -687,4 +687,195 @@ test("legacy NPC market actors gain business blueprints without resetting their 
  assert.ok(next.npcMarket.actors.some(actor=>actor.business?.productionTotal>=0));
  assert.deepEqual(next.npcMarket.actors.map(actor=>actor.id),market.npcMarket.actors.map(actor=>actor.id));
  assert.equal(next.npcMarket.actors[0].cash,cashBefore[0]);
+});
+
+
+test("player can own and operate multiple distinct business types",()=>{
+ let state=freshGame({seed:25025});
+ state.player.money=1000;
+ let result=act(state,{type:"business",businessType:"merchant-stall",energy:0});
+ assert.equal(result.ok,true);
+ state=result.state;
+ result=act(state,{type:"business",businessType:"smithy",energy:0});
+ assert.equal(result.ok,true);
+ state=result.state;
+ assert.equal(state.player.businesses.length,2);
+ assert.equal(state.player.business.businessType,"smithy");
+ assert.equal(state.player.activeBusinessId,state.player.business.id);
+ state.player.businesses[0].inventory.inputs.grain=3;
+ state.player.business.inventory.inputs["iron-ore"]=6;
+ const advanced=advanceTime(state,1);
+ assert.equal(advanced.ok,true);
+ assert.equal(advanced.state.player.businesses.length,2);
+ assert.equal(advanced.state.player.businesses[0].daysOpen,1);
+ assert.equal(advanced.state.player.businesses[1].daysOpen,1);
+ assert.ok(advanced.state.player.businesses[0].productionTotal>0);
+ assert.ok(advanced.state.player.businesses[1].productionTotal>0);
+ const selected=act(advanced.state,{type:"business-select",id:"traveling-goods",energy:0});
+ assert.equal(selected.ok,true);
+ assert.equal(selected.state.player.activeBusinessId,"traveling-goods");
+ assert.equal(selected.state.player.business.businessType,"merchant-stall");
+});
+
+test("business catalog exposes distinct recipes, startup costs, and staffing roles",()=>{
+ assert.equal(BUSINESS_CATALOG.length,4);
+ assert.equal(new Set(BUSINESS_CATALOG.map(type=>type.id)).size,4);
+ assert.ok(BUSINESS_CATALOG.every(type=>type.startupCost>0&&type.maxWorkers>0&&type.workerWage>0));
+ assert.ok(BUSINESS_CATALOG.some(type=>type.inputGoodId==="iron-ore"&&type.productGoodId==="iron-ingot"));
+});
+
+test("business staffing uses each business type's role, wage, and worker cap",()=>{
+ let state=freshGame();state.player.money=500;
+ state=act(state,{type:"business",businessType:"smithy",energy:0}).state;
+ const hired=act(state,{type:"business-hire",energy:0});
+ assert.equal(hired.ok,true);
+ assert.equal(hired.state.player.business.employees[0].role,"Smith");
+ assert.equal(hired.state.player.business.dailyWages,4);
+ assert.equal(hired.state.player.business.maxWorkers,4);
+});
+
+
+test("business supplier contracts deliver inputs at bounded regional prices",()=>{
+ let state=freshGame({seed:25026});state.player.money=1000;
+ state=act(state,{type:"business",businessType:"smithy",energy:0}).state;
+ const market=state.world.livingLedger.kingdoms.vaeldorn;
+ const signed=createBusinessSupplierContract({...state.player.business,cash:1000},market,2);
+ assert.equal(signed.ok,true);
+ assert.equal(signed.contract.goodId,"iron-ore");
+ const dueMarket={...market,month:1};
+ const result=processBusinessSupplierContracts(signed.business,dueMarket);
+ assert.equal(result.deliveries.length,1);
+ assert.equal(result.business.inventory.inputs["iron-ore"],2);
+ assert.equal(result.business.supplierContracts[0].deliveries,1);
+ assert.ok(result.business.cash<signed.business.cash);
+ assert.equal(result.market.businessMarket.transactions.at(-1).type,"contract-purchase");
+});
+
+test("cancelled supplier contracts never deliver again",()=>{
+ const business=createBusiness("Smithy","smithy","smithy-test");
+ const market=freshGame().world.livingLedger.kingdoms.vaeldorn;
+ const signed=createBusinessSupplierContract(business,market,2);
+ const cancelled=cancelBusinessSupplierContract(signed.business,signed.contract.id);
+ assert.equal(cancelled.ok,true);
+ const result=processBusinessSupplierContracts(cancelled.business,{...market,month:1});
+ assert.equal(result.deliveries.length,0);
+ assert.equal(result.business.supplierContracts[0].active,false);
+});
+
+test("monthly engine tick automatically settles active supplier contracts",()=>{
+ let state=freshGame({seed:25027});state.player.money=500;
+ state=act(state,{type:"business",businessType:"merchant-stall",energy:0}).state;
+ state=act(state,{type:"business-invest",amount:100,energy:0}).state;
+ state=act(state,{type:"business-contract",quantity:5,energy:0}).state;
+ const advanced=advanceDaysResolvingEvents(state,30);
+ const business=advanced.player.business;
+ assert.equal(business.supplierContracts[0].deliveries,1);
+ assert.ok(business.supplierContracts[0].totalSpent>0);
+ assert.ok(advanced.world.livingLedger.kingdoms.vaeldorn.businessMarket.transactions.some(record=>record.type==="contract-purchase"));
+});
+
+
+test("loading a pre-portfolio v11 save preserves its existing business",()=>{
+ const original=globalThis.localStorage;
+ const legacy=freshGame({seed:25028});
+ legacy.player.business=createBusiness();
+ delete legacy.player.businesses;
+ delete legacy.player.activeBusinessId;
+ globalThis.localStorage={getItem:key=>key===SAVE_KEY?JSON.stringify(legacy):null};
+ try{
+  const loaded=loadGame();
+  assert.ok(loaded);
+  assert.equal(loaded.player.businesses.length,1);
+  assert.equal(loaded.player.businesses[0].id,"traveling-goods");
+  assert.equal(loaded.player.activeBusinessId,"traveling-goods");
+ }finally{if(original===undefined)delete globalThis.localStorage;else globalThis.localStorage=original;}
+});
+
+test("business portfolio enforces its three-venture ownership limit",()=>{
+ let state=freshGame();state.player.money=1000;
+ for(const businessType of ["merchant-stall","smithy","carpenter"]){
+  const result=act(state,{type:"business",businessType,energy:0});
+  assert.equal(result.ok,true);
+  state=result.state;
+ }
+ const rejected=act(state,{type:"business",businessType:"weaver",energy:0});
+ assert.equal(rejected.ok,false);
+ assert.equal(rejected.state,state);
+ assert.equal(state.player.businesses.length,3);
+});
+
+
+test("business validation rejects malformed or duplicate supplier contract schedules",()=>{
+ const business=createBusiness("Smithy","smithy","smithy-validation");
+ const market=freshGame().world.livingLedger.kingdoms.vaeldorn;
+ const signed=createBusinessSupplierContract({...business,cash:1000},market,2);
+ assert.equal(signed.ok,true);
+ const invalidFrequency=structuredClone(signed.business);
+ invalidFrequency.supplierContracts[0].frequencyMonths=0;
+ assert.throws(()=>validateBusiness(invalidFrequency));
+ const wrongInput=structuredClone(signed.business);
+ wrongInput.supplierContracts[0].goodId="grain";
+ assert.throws(()=>validateBusiness(wrongInput));
+ const duplicate=structuredClone(signed.business);
+ duplicate.supplierContracts.push({...duplicate.supplierContracts[0]});
+ assert.throws(()=>validateBusiness(duplicate));
+});
+
+
+test("businesses do not flood the chronicle with repeated zero-sales days",()=>{
+ let state=freshGame({seed:25029});
+ state=act(state,{type:"business",businessType:"merchant-stall",energy:0}).state;
+ const advanced=advanceDaysResolvingEvents(state,30);
+ const businessDayEntries=advanced.world.chronicle.filter(entry=>entry.text.includes("Traveling Goods Stall day: sold "));
+ assert.ok(businessDayEntries.length<=3);
+ assert.ok(advanced.player.business.daysOpen>=2);
+});
+
+
+test("player business sales and paid operating costs settle against finite regional funds",()=>{
+ let state=freshGame({seed:25030});
+ state=act(state,{type:"business",businessType:"merchant-stall",energy:0}).state;
+ state.player.business.cash=20;
+ state.player.business.inventory.goods=7;
+ state.player.business.inventory.inputs.grain=0;
+ state.player.businesses[0]=structuredClone(state.player.business);
+ const marketBefore=state.world.livingLedger.kingdoms.vaeldorn;
+ const cashBefore=state.player.business.cash;
+ const poolBefore=marketBefore.npcMarket.exchangePool;
+ marketBefore.goods.bread.demand=marketBefore.goods.bread.supply;
+ const advanced=advanceTime(state,1);
+ assert.equal(advanced.ok,true);
+ const business=advanced.state.player.business;
+ const marketAfter=advanced.state.world.livingLedger.kingdoms.vaeldorn;
+ assert.equal(business.lastDay.unitsSold,4);
+ assert.equal(business.lastDay.revenue,16);
+ assert.equal(business.lastDay.operatingPaid,1);
+ assert.equal(business.cash-cashBefore+marketAfter.npcMarket.exchangePool-poolBefore,0);
+ assert.equal(marketAfter.businessMarket.retailDisbursements,16);
+ assert.equal(marketAfter.businessMarket.operatingReceipts,1);
+});
+
+test("business sales cannot exceed the regional exchange pool",()=>{
+ const business=createBusiness();
+ const market=freshGame().world.livingLedger.kingdoms.vaeldorn;
+ market.npcMarket.exchangePool=5;
+ assert.equal(businessMarketSettlementCapacity(market,business),1);
+ const operated=operateBusinessDay({...business,cash:0,inventory:{goods:7,inputs:{grain:0}}},0,1,businessMarketSettlementCapacity(market,business));
+ assert.equal(operated.lastDay.unitsSold,1);
+ assert.equal(operated.lastDay.revenue,4);
+ const settled=settleBusinessSales(market,operated,operated.lastDay.unitsSold);
+ assert.equal(settled.npcMarket.exchangePool,2);
+ assert.equal(settled.businessMarket.retailDisbursements,4);
+});
+
+
+test("daily business market settlement is idempotent",()=>{
+ const business=operateBusinessDay({...createBusiness(),cash:20},0,1,10);
+ const market=freshGame().world.livingLedger.kingdoms.vaeldorn;
+ const first=settleBusinessSales(market,business,business.lastDay.unitsSold);
+ const second=settleBusinessSales(first,business,business.lastDay.unitsSold);
+ assert.equal(second.npcMarket.exchangePool,first.npcMarket.exchangePool);
+ assert.equal(second.businessMarket.retailDisbursements,first.businessMarket.retailDisbursements);
+ assert.equal(second.businessMarket.operatingReceipts,first.businessMarket.operatingReceipts);
+ assert.equal(second.businessMarket.transactionsTotal,first.businessMarket.transactionsTotal);
 });
