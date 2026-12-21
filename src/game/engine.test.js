@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {freshGame,act,advanceTime,validateState,exportSave,importSave,migrateSave,resetGame,loadGame,SAVE_KEY,courses,jobs,getEventsForLocation,trainingInstructors,swordStyles,sparringOpponents} from "./engine.js";
-import {createBusiness,operateBusinessDay,restockBusiness,drawBusiness,repayBusinessDebt,formatCurrency} from "./economy.js";
+import {createBusiness,operateBusinessDay,restockBusiness,drawBusiness,repayBusinessDebt,formatCurrency,validateBusiness} from "./economy.js";
 function advanceDaysResolvingEvents(state,days){
  let current=state,remaining=days,guard=0;
  while(remaining>0&&guard++<days+100){
@@ -22,7 +22,7 @@ function advanceDaysResolvingEvents(state,days){
  return current;
 }
 
-import {applyKingdomShock} from "./living-ledger.js";
+import {applyKingdomShock,simulateNpcMarketMonth} from "./living-ledger.js";
 
 
 test("engine owns action energy costs and ignores caller overrides",()=>{
@@ -449,7 +449,7 @@ test("advance is capped and invalid durations do not change save",()=>{const s=f
 test("one year of time advances player and NPC age by one year",()=>{const s=freshGame({seed:13579});s.world.pendingEvent=null;const advanced=advanceDaysResolvingEvents(s,360);assert.equal(advanced.player.age,17);assert.equal(advanced.player.year,1043);assert.equal(advanced.world.npcs[0].age,20)});
 test("save export/import round trips state and rejects tampering",()=>{const s=freshGame({name:"Test Adventurer"});const imported=importSave(exportSave(s));assert.equal(imported.player.name,"Test Adventurer");assert.equal(imported.version,11);imported.player.money=-10;assert.throws(()=>importSave(exportSave(imported)))});
 test("legacy v1 save migration upgrades fields and schema",()=>{const old=freshGame();old.version=1;delete old.player.courseProgress;delete old.player.jobPerformance;const migrated=migrateSave(old);assert.equal(migrated.version,11);assert.deepEqual(migrated.player.courseProgress,{});assert.equal(migrated.player.jobPerformance,0);assert.equal(validateState(migrated),true)});
-test("business earns a bounded daily prototype income and records operation",()=>{let s=freshGame();s=act(s,{type:"business",energy:0}).state;const r=advanceTime(s,1);assert.equal(r.ok,true);assert.equal(r.state.player.money,15);assert.equal(r.state.player.business.daysOpen,1);assert.equal(r.state.player.business.lastDay.profit,7)});
+test("business earns a bounded daily prototype income and records operation",()=>{let s=freshGame();s=act(s,{type:"business",energy:0}).state;const r=advanceTime(s,1);assert.equal(r.ok,true);assert.equal(r.state.player.money,15);assert.equal(r.state.player.business.daysOpen,1);assert.equal(r.state.player.business.lastDay.profit,r.state.player.business.lastDay.revenue-r.state.player.business.lastDay.costs)});
 
 test("duplicate course enrollment is rejected without a second tuition charge",()=>{let s=freshGame();s=act(s,{type:"course",id:"foundations",energy:0}).state;const money=s.player.money;const r=act(s,{type:"course",id:"foundations",energy:0});assert.equal(r.ok,false);assert.equal(r.state,s);assert.equal(s.player.money,money)});
 test("travel unlock charges once and updates current location",()=>{let s=freshGame();let r=act(s,{type:"travel",id:"copperrow",energy:0});assert.equal(r.ok,true);s=r.state;assert.equal(s.player.money,46);assert.equal(s.player.location,"Copperrow");r=act(s,{type:"travel",id:"copperrow",energy:0});assert.equal(r.ok,true);assert.equal(r.state.player.money,46)});
@@ -533,11 +533,11 @@ test("practice weapon can be repaired for a condition-based fee",()=>{const s=fr
 test("repair rejects full condition and insufficient funds without mutating state",()=>{const s=freshGame();const full=act(s,{type:"repair-weapon",energy:0});assert.equal(full.ok,false);const worn=freshGame();worn.player.combat.weapon.condition=10;worn.player.money=0;const poor=act(worn,{type:"repair-weapon",energy:0});assert.equal(poor.ok,false);assert.equal(poor.state,worn)});
 
 test("v5 saves migrate into the expanded finance and business schema",()=>{const old=freshGame();old.version=5;delete old.player.finance;const migrated=migrateSave(old);assert.equal(migrated.version,11);assert.deepEqual(migrated.player.finance,{savings:0,debt:0,lifetimeIncome:0,lifetimeExpenses:0});assert.equal(validateState(migrated),true)});
-test("business has separate cash, stock, price, costs, and a daily profit-and-loss record",()=>{let s=freshGame();s=act(s,{type:"business",energy:0}).state;assert.equal(s.player.money,15);assert.equal(s.player.business.cash,20);assert.equal(s.player.business.inventory.goods,7);const r=advanceTime(s,1);assert.equal(r.ok,true);assert.equal(r.state.player.business.daysOpen,1);assert.equal(r.state.player.business.lastDay.unitsSold,4);assert.equal(r.state.player.business.lastDay.revenue,16);assert.equal(r.state.player.business.lastDay.costs,9);assert.equal(r.state.player.business.lastDay.profit,7);assert.equal(r.state.player.money,15)});
-test("business restocking uses business cash and rejects unaffordable orders",()=>{let s=freshGame();s=act(s,{type:"business",energy:0}).state;let r=act(s,{type:"business-restock",quantity:5,energy:0});assert.equal(r.ok,true);assert.equal(r.state.player.business.cash,10);assert.equal(r.state.player.business.inventory.goods,12);const poor={...r.state,player:{...r.state.player,business:{...r.state.player.business,cash:0}}};r=act(poor,{type:"business-restock",quantity:5,energy:0});assert.equal(r.ok,false)});
+test("business has separate cash, stock, price, costs, and a daily profit-and-loss record",()=>{let s=freshGame();s=act(s,{type:"business",energy:0}).state;assert.equal(s.player.money,15);assert.equal(s.player.business.cash,20);assert.equal(s.player.business.inventory.goods,7);const r=advanceTime(s,1);assert.equal(r.ok,true);assert.equal(r.state.player.business.daysOpen,1);assert.ok(r.state.player.business.lastDay.unitsSold>0);assert.equal(r.state.player.business.lastDay.revenue,r.state.player.business.lastDay.unitsSold*r.state.player.business.price);assert.equal(r.state.player.business.lastDay.costs,r.state.player.business.lastDay.cogs+r.state.player.business.lastDay.operatingCosts);assert.equal(r.state.player.business.lastDay.profit,r.state.player.business.lastDay.revenue-r.state.player.business.lastDay.costs);assert.equal(r.state.player.money,15)});
+test("business restocking uses business cash and rejects unaffordable orders",()=>{let s=freshGame();s=act(s,{type:"business",energy:0}).state;let r=act(s,{type:"business-restock",quantity:5,energy:0});assert.equal(r.ok,true);assert.ok(r.state.player.business.cash<20);assert.equal(r.state.player.business.inventory.goods,7);assert.equal(r.state.player.business.inventory.inputs.grain,5);const poor={...r.state,player:{...r.state.player,business:{...r.state.player.business,cash:0}}};r=act(poor,{type:"business-restock",quantity:5,energy:0});assert.equal(r.ok,false)});
 test("owner investment moves money into business cash without creating profit",()=>{let s=freshGame();s=act(s,{type:"business",energy:0}).state;const r=act(s,{type:"business-invest",amount:5,energy:0});assert.equal(r.ok,true);assert.equal(r.state.player.money,10);assert.equal(r.state.player.business.cash,25);assert.equal(r.state.player.business.profitTotal,0)});
 test("business pricing changes actual customer demand and validates price bounds",()=>{const base=createBusiness();const normal=operateBusinessDay(base,5);const higher=operateBusinessDay({...base,price:6},5);const extreme=operateBusinessDay({...base,price:1000},5);assert.equal(normal.lastDay.demand,4);assert.equal(higher.lastDay.demand,3);assert.equal(extreme.lastDay.demand,0);let s=freshGame();s=act(s,{type:"business",energy:0}).state;const r=act(s,{type:"business-price",price:6,energy:0});assert.equal(r.ok,true);assert.equal(r.state.player.business.price,6)});
-test("business payroll is a real daily expense and hiring is capped",()=>{let s=freshGame();s=act(s,{type:"business",energy:0}).state;let r=act(s,{type:"business-hire",energy:0});assert.equal(r.ok,true);assert.equal(r.state.player.business.dailyWages,2);r=advanceTime(r.state,1);assert.equal(r.state.player.business.lastDay.costs,11);assert.equal(r.state.player.business.lastDay.profit,5)});
+test("business payroll is a real daily expense and hiring is capped",()=>{let s=freshGame();s=act(s,{type:"business",energy:0}).state;let r=act(s,{type:"business-hire",energy:0});assert.equal(r.ok,true);assert.equal(r.state.player.business.dailyWages,2);r=advanceTime(r.state,1);assert.equal(r.state.player.business.lastDay.operatingCosts,3);assert.equal(r.state.player.business.lastDay.costs,r.state.player.business.lastDay.cogs+3);assert.equal(r.state.player.business.lastDay.profit,r.state.player.business.lastDay.revenue-r.state.player.business.lastDay.costs)});
 test("personal savings deposits and withdrawals preserve total wallet plus savings",()=>{let s=freshGame();let r=act(s,{type:"deposit",amount:20,energy:0});assert.equal(r.ok,true);assert.equal(r.state.player.money+r.state.player.finance.savings,50);r=act(r.state,{type:"withdraw",amount:5,energy:0});assert.equal(r.ok,true);assert.equal(r.state.player.money,35);assert.equal(r.state.player.finance.savings,15)});
 test("daily NPC simulation maintains activity and dated memory records",()=>{const s=freshGame();const r=advanceTime(s,1);assert.equal(r.ok,true);assert.ok(r.state.world.npcs.every(n=>typeof n.activity==="string"));assert.ok(r.state.world.npcs.every(n=>Array.isArray(n.memories)))});
 
@@ -589,4 +589,102 @@ test("regional migration is deterministic for the same seeded ledger",()=>{
    ledger.monthsSimulated=1;
  }
  assert.deepEqual(simulatePopulationMigration(first),simulatePopulationMigration(second));
+});
+
+
+import { purchaseBusinessInputs, produceBusinessGoods, settleBusinessSales, businessMarketDemandFactor } from "./business-market.js";
+
+test("business input purchases draw from the regional market and debit business cash",()=>{
+ let state=freshGame({seed:24024});
+ state=act(state,{type:"business",energy:0}).state;
+ const before=state.world.livingLedger.kingdoms.vaeldorn;
+ const grainBefore=before.goods.grain.supply;
+ const cashBefore=state.player.business.cash;
+ const result=act(state,{type:"business-restock",quantity:5,energy:0});
+ assert.equal(result.ok,true);
+ const market=result.state.world.livingLedger.kingdoms.vaeldorn;
+ assert.equal(result.state.player.business.inventory.inputs.grain,5);
+ assert.equal(result.state.player.business.inventory.goods,7);
+ assert.ok(result.state.player.business.cash<cashBefore);
+ assert.ok(market.goods.grain.supply<grainBefore);
+ assert.ok(market.businessMarket.supplierReceipts>0);
+ assert.equal(market.businessMarket.transactions.at(-1).type,"input-purchase");
+});
+
+test("business production and retail sales change regional supply and demand",()=>{
+ let state=freshGame({seed:24025});
+ state=act(state,{type:"business",energy:0}).state;
+ state.player.business.inventory.inputs.grain=5;
+ const before=state.world.livingLedger.kingdoms.vaeldorn;
+ const breadSupply=before.goods.bread.supply;
+ const beforeProduced=before.businessMarket.unitsProduced;
+ const beforeSold=before.businessMarket.unitsSold;
+ const advanced=advanceTime(state,1);
+ assert.equal(advanced.ok,true);
+ const business=advanced.state.player.business;
+ const market=advanced.state.world.livingLedger.kingdoms.vaeldorn;
+ assert.equal(business.productionTotal,2);
+ assert.equal(market.businessMarket.unitsProduced-beforeProduced,2);
+ assert.equal(market.businessMarket.unitsSold-beforeSold,business.lastDay.unitsSold);
+ assert.ok(market.goods.bread.supply>=breadSupply- business.lastDay.unitsSold+2-1);
+ assert.ok(market.businessMarket.transactions.some(record=>record.type==="production"));
+ if(business.lastDay.unitsSold>0)assert.ok(market.businessMarket.transactions.some(record=>record.type==="retail-sale"));
+ assert.ok(businessMarketDemandFactor(market,"bread")>=0.5);
+});
+
+test("hiring staff increases production capacity without minting business inventory",()=>{
+ const business={...createBusiness(),inventory:{goods:0,inputs:{grain:10}}};
+ const market=freshGame().world.livingLedger.kingdoms.vaeldorn;
+ const solo=produceBusinessGoods(business,market);
+ const staffed=produceBusinessGoods({...business,employees:[{id:"worker-1",role:"Shop assistant",dailyWage:2}]},market);
+ assert.equal(solo.produced,2);
+ assert.equal(staffed.produced,4);
+ assert.equal(staffed.business.inventory.inputs.grain,6);
+});
+
+
+test("legacy v11 business records remain valid and can receive production inputs",()=>{
+ const legacy={...createBusiness(),inventory:{goods:7}};
+ delete legacy.inputGoodId;delete legacy.productGoodId;delete legacy.productionTotal;delete legacy.marketPurchasesTotal;
+ assert.equal(validateBusiness(legacy),true);
+ const market=freshGame().world.livingLedger.kingdoms.vaeldorn;
+ const result=purchaseBusinessInputs(legacy,market,1);
+ assert.equal(result.ok,true);
+ assert.equal(result.business.inventory.inputs.grain,1);
+});
+
+
+test("NPC-owned businesses pay workers, transform inputs, and preserve market cash",()=>{
+ const state=freshGame({seed:24026});
+ const market=state.world.livingLedger.kingdoms.vaeldorn;
+ market.month=1;
+ const moneyBefore=market.npcMarket.exchangePool+market.npcMarket.actors.reduce((sum,actor)=>sum+actor.cash,0);
+ const next=simulateNpcMarketMonth(market);
+ const moneyAfter=next.npcMarket.exchangePool+next.npcMarket.actors.reduce((sum,actor)=>sum+actor.cash,0);
+ const provisioner=next.npcMarket.actors.find(actor=>actor.id==="regional-provisioner");
+ const craftGuild=next.npcMarket.actors.find(actor=>actor.id==="craft-guild");
+ const toolmakers=next.npcMarket.actors.find(actor=>actor.id==="toolmakers");
+ assert.ok(provisioner.business.productionTotal>0);
+ assert.ok(craftGuild.business.productionTotal>0);
+ assert.ok(toolmakers.business.productionTotal>0);
+ const toolmakerInputTrades=next.npcMarket.lastTrades.filter(trade=>trade.actorId==="toolmakers"&&trade.goodId==="iron-ore").reduce((sum,trade)=>sum+(trade.side==="buy"?trade.quantity:-trade.quantity),0);
+ assert.equal(toolmakers.inventory["iron-ore"],10+toolmakerInputTrades-toolmakers.business.productionTotal*2);
+ assert.ok(next.npcMarket.payrollTotal>0);
+ assert.ok(next.npcMarket.businessRecords.some(record=>record.type==="production"));
+ assert.ok(next.npcMarket.businessRecords.some(record=>record.type==="payroll"));
+ assert.equal(moneyAfter,moneyBefore);
+});
+
+test("legacy NPC market actors gain business blueprints without resetting their balances",()=>{
+ const state=freshGame({seed:24027});
+ const market=state.world.livingLedger.kingdoms.vaeldorn;
+ const cashBefore=market.npcMarket.actors.map(actor=>actor.cash);
+ delete market.npcMarket.businessRecords;
+ delete market.npcMarket.payrollTotal;
+ for(const actor of market.npcMarket.actors){delete actor.business;actor.preferences=[];}
+ market.month=1;
+ const next=simulateNpcMarketMonth(market);
+ assert.ok(next.npcMarket.actors.some(actor=>actor.business?.productionTotal>=0));
+ assert.deepEqual(next.npcMarket.actors.map(actor=>actor.id),market.npcMarket.actors.map(actor=>actor.id));
+ assert.equal(next.npcMarket.actors[0].cash,cashBefore[0]);
 });
