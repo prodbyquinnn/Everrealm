@@ -1,3 +1,4 @@
+import { validatePopulationMigration } from "./population-migration.js";
 // The Living Ledger: deterministic regional economy foundation.
 // Compatible expansion data only; unconfirmed kingdom names remain deliberately unnamed.
 // This is a local simulation module, not a secure server-authoritative ledger.
@@ -18,11 +19,11 @@ const HOUSEHOLD_COHORT_DEFAULTS = [
 ];
 const NPC_ACTOR_DEFAULTS = [
  {id:"vaeldorn-farmers",role:"farmers",cash:900,budget:80,maxOrder:4,preferences:["grain","vegetables","meat"],inventory:{"grain":12,"vegetables":8}},
- {id:"regional-provisioner",role:"provisioner",cash:1100,budget:100,maxOrder:4,preferences:["bread","fish","vegetables"],inventory:{bread:10,fish:6}},
- {id:"craft-guild",role:"craft-guild",cash:1500,budget:120,maxOrder:3,preferences:["iron-ingot","basic-tools","repair-kit"],inventory:{"iron-ingot":4,"basic-tools":3}},
+ {id:"regional-provisioner",role:"provisioner",cash:1100,budget:100,maxOrder:4,preferences:["grain","bread","fish","vegetables"],inventory:{grain:8,bread:10,fish:6},business:{inputGoodId:"grain",outputGoodId:"bread",inputPerOutput:1,workers:2,dailyWage:1,priceMultiplier:1.15,maxMonthlyOutput:20,productionTotal:0,wagesPaid:0,lastProcessedMonth:-1}},
+ {id:"craft-guild",role:"craft-guild",cash:1500,budget:120,maxOrder:3,preferences:["iron-ingot","basic-tools","repair-kit"],inventory:{"iron-ingot":12,"basic-tools":3},business:{inputGoodId:"iron-ingot",outputGoodId:"basic-tools",inputPerOutput:1,workers:2,dailyWage:2,priceMultiplier:1.2,maxMonthlyOutput:18,productionTotal:0,wagesPaid:0,lastProcessedMonth:-1}},
  {id:"merchant-caravan",role:"merchant-caravan",cash:1800,budget:150,maxOrder:4,preferences:["cloth","tea","books"],inventory:{cloth:8,tea:4}},
  {id:"mana-broker",role:"mana-broker",cash:2200,budget:180,maxOrder:3,preferences:["mana-crystal","mana-ink","ward-stone"],inventory:{"mana-crystal":4,"mana-ink":5}},
- {id:"toolmakers",role:"toolmakers",cash:1300,budget:110,maxOrder:3,preferences:["timber","iron-ore","workshop-tools"],inventory:{timber:8,"iron-ore":5}}
+ {id:"toolmakers",role:"toolmakers",cash:1300,budget:110,maxOrder:3,preferences:["timber","iron-ore","iron-ingot","workshop-tools"],inventory:{timber:8,"iron-ore":10},business:{inputGoodId:"iron-ore",outputGoodId:"iron-ingot",inputPerOutput:2,workers:2,dailyWage:2,priceMultiplier:1.2,maxMonthlyOutput:16,productionTotal:0,wagesPaid:0,lastProcessedMonth:-1}}
 ];
 const MAGE_RANK_BASE_WAGES = {F:1,E:2,D:3,C:5,B:8,A:13,S:21,SS:34};
 
@@ -74,7 +75,7 @@ export function calculateMarketPrice(good,supply,demand){
 }
 export function createHouseholdDemandState(){return {version:1,lastSimulatedMonth:0,cohorts:structuredClone(HOUSEHOLD_COHORT_DEFAULTS),lastSummary:{requestedValue:0,budgetCeiling:0,affordableValue:0,requestedUnits:0,affordableUnits:0,unmetNeedUnits:0,serviceDemand:0,byGood:{}}};}
 
-export function createNpcMarketState(){return {merchantCount:NPC_ACTOR_DEFAULTS.length,tradeVolume:0,lastTrades:[],exchangePool:25000,openingExchangePool:25000,totalTransferred:0,actors:structuredClone(NPC_ACTOR_DEFAULTS).map(actor=>({...actor,transactions:0,totalBought:0,totalSold:0}))};}
+export function createNpcMarketState(){return {merchantCount:NPC_ACTOR_DEFAULTS.length,tradeVolume:0,lastTrades:[],businessRecords:[],payrollTotal:0,exchangePool:25000,openingExchangePool:25000,totalTransferred:0,actors:structuredClone(NPC_ACTOR_DEFAULTS).map(actor=>({...actor,transactions:0,totalBought:0,totalSold:0}))};}
 export function createMageLaborState(){return {version:1,workers:12,serviceDemand:0,scarcityIndex:1,monthlyOpenings:2,wageMultiplier:1,wageByRank:{...MAGE_RANK_BASE_WAGES},lastSettlement:{month:0,openings:2,scarcityIndex:1,wageMultiplier:1}};}
 export function createRegionalMarket(kingdomId,seed=1){
  if(!kingdomCatalog.some(k=>k.id===kingdomId))throw new Error("Unknown kingdom market.");
@@ -87,19 +88,23 @@ export function createRegionalMarket(kingdomId,seed=1){
   const demand=35+(state%66);
   goods[good.id]={supply,demand,price:calculateMarketPrice(good,supply,demand),lastPrice:good.basePrice,monthlyTrades:0};
  }
- return {kingdomId,month:0,seed:state,goods,npcMarket:createNpcMarketState(),mageLabor:createMageLaborState(),events:[],treasury:{balance:250000,stress:8,confidence:100,debasementCount:0},routes:{risk:0,active:true},shocks:[],activeShocks:[],householdDemand:createHouseholdDemandState()};
+ return {kingdomId,month:0,seed:state,goods,npcMarket:createNpcMarketState(),mageLabor:createMageLaborState(),businessMarket:{version:1,supplierReceipts:0,retailDisbursements:0,operatingReceipts:0,unitsProduced:0,unitsSold:0,transactionsTotal:0,transactions:[]},events:[],treasury:{balance:250000,stress:8,confidence:100,debasementCount:0},routes:{risk:0,active:true},shocks:[],activeShocks:[],householdDemand:createHouseholdDemandState()};
 }
 export function createLivingLedger(seed=1042){
- return {version:1,seed:stableSeed(seed),monthsSimulated:0,kingdoms:Object.fromEntries(kingdomCatalog.map(k=>[k.id,createRegionalMarket(k.id,seed)])),chronicle:[]};
+ return {version:1,seed:stableSeed(seed),monthsSimulated:0,kingdoms:Object.fromEntries(kingdomCatalog.map(k=>[k.id,createRegionalMarket(k.id,seed)])),chronicle:[],migration:{version:1,lastMonth:0,totalMoved:0,records:[]}};
 }
 export function validateLivingLedger(ledger){
  if(!ledger||ledger.version!==1||!Number.isInteger(ledger.seed)||ledger.seed<1||!Number.isInteger(ledger.monthsSimulated)||ledger.monthsSimulated<0||!ledger.kingdoms)throw new Error("Invalid Living Ledger state.");
+ if(ledger.migration)validatePopulationMigration(ledger.migration);
  for(const kingdom of kingdomCatalog){
   const market=ledger.kingdoms[kingdom.id];
   if(!market||market.kingdomId!==kingdom.id||!Number.isInteger(market.month)||market.month<0||!market.goods||!market.npcMarket||!Number.isInteger(market.npcMarket.merchantCount)||market.npcMarket.merchantCount<1||!Number.isFinite(market.npcMarket.tradeVolume)||market.npcMarket.tradeVolume<0||!Array.isArray(market.npcMarket.lastTrades)||!Number.isFinite(market.npcMarket.exchangePool??25000)||(market.npcMarket.exchangePool??25000)<0||!market.treasury||!Number.isFinite(market.treasury.balance)||market.treasury.balance<0||!Number.isFinite(market.treasury.stress)||market.treasury.stress<0||market.treasury.stress>100||!Number.isFinite(market.treasury.confidence)||market.treasury.confidence<0||market.treasury.confidence>100)throw new Error("Invalid kingdom ledger: "+kingdom.id);
-  if(market.npcMarket.actors){if(!Array.isArray(market.npcMarket.actors))throw new Error("Invalid NPC market actors.");for(const actor of market.npcMarket.actors){if(typeof actor.id!=="string"||!Number.isFinite(actor.cash)||actor.cash<0||!Number.isFinite(actor.budget)||actor.budget<0||!Number.isInteger(actor.maxOrder)||actor.maxOrder<1||!Array.isArray(actor.preferences)||!actor.inventory||Object.values(actor.inventory).some(value=>!Number.isFinite(value)||value<0))throw new Error("Invalid NPC market actor.");}}
+  if(!Array.isArray(market.npcMarket.businessRecords??[])||(market.npcMarket.businessRecords??[]).length>100||!Number.isFinite(market.npcMarket.payrollTotal??0)||(market.npcMarket.payrollTotal??0)<0)throw new Error("Invalid NPC business history.");
+  if(market.npcMarket.actors){if(!Array.isArray(market.npcMarket.actors))throw new Error("Invalid NPC market actors.");for(const actor of market.npcMarket.actors){if(typeof actor.id!=="string"||!Number.isFinite(actor.cash)||actor.cash<0||!Number.isFinite(actor.budget)||actor.budget<0||!Number.isInteger(actor.maxOrder)||actor.maxOrder<1||!Array.isArray(actor.preferences)||!actor.inventory||Object.values(actor.inventory).some(value=>!Number.isFinite(value)||value<0))throw new Error("Invalid NPC market actor.");if(actor.business&&(!goodsCatalog.some(good=>good.id===actor.business.inputGoodId)||!goodsCatalog.some(good=>good.id===actor.business.outputGoodId)||!Number.isInteger(actor.business.workers)||actor.business.workers<1||!Number.isInteger(actor.business.inputPerOutput)||actor.business.inputPerOutput<1||!Number.isFinite(actor.business.dailyWage)||actor.business.dailyWage<0||!Number.isFinite(actor.business.priceMultiplier)||actor.business.priceMultiplier<0.5||actor.business.priceMultiplier>2||!Number.isInteger(actor.business.lastProcessedMonth)||!Number.isFinite(actor.business.productionTotal)||actor.business.productionTotal<0||!Number.isFinite(actor.business.wagesPaid)||actor.business.wagesPaid<0))throw new Error("Invalid NPC business record.");}}
+  if((market.npcMarket.businessRecords??[]).some(record=>!record||typeof record.id!=="string"||!["production","payroll"].includes(record.type)||typeof record.actorId!=="string"||!Number.isInteger(record.month)||record.month<0))throw new Error("Invalid NPC business history.");
   if(market.mageLabor&&(!Number.isFinite(market.mageLabor.workers)||market.mageLabor.workers<0||!Number.isFinite(market.mageLabor.monthlyOpenings)||market.mageLabor.monthlyOpenings<0||!market.mageLabor.wageByRank||Object.values(market.mageLabor.wageByRank).some(value=>!Number.isFinite(value)||value<0)))throw new Error("Invalid mage labor market.");
   if(market.events&&!Array.isArray(market.events))throw new Error("Invalid regional event history.");
+  if(market.businessMarket){const book=market.businessMarket;if(book.version!==1||![book.supplierReceipts,book.retailDisbursements??0,book.operatingReceipts??0,book.unitsProduced,book.unitsSold].every(value=>Number.isFinite(value)&&value>=0)||!Number.isInteger(book.transactionsTotal)||book.transactionsTotal<0||!Array.isArray(book.transactions)||book.transactions.length>100||book.transactionsTotal<book.transactions.length||book.transactions.some(record=>!record||typeof record.id!=="string"||!["input-purchase","contract-purchase","production","retail-sale","operating-expense"].includes(record.type)||typeof record.businessId!=="string"||!Number.isInteger(record.quantity)||record.quantity<1||(record.value!==undefined&&(!Number.isFinite(record.value)||record.value<0))))throw new Error("Invalid business market history.");}
   if(market.householdDemand){const h=market.householdDemand;if(h.version!==1||!Number.isInteger(h.lastSimulatedMonth)||h.lastSimulatedMonth<0||!Array.isArray(h.cohorts)||!h.lastSummary||!Number.isFinite(h.lastSummary.budgetCeiling)||h.lastSummary.budgetCeiling<0||!Number.isFinite(h.lastSummary.affordableValue)||h.lastSummary.affordableValue<0)throw new Error("Invalid household demand state.");for(const cohort of h.cohorts){if(typeof cohort.id!=="string"||!Number.isFinite(cohort.households)||cohort.households<0||!Number.isFinite(cohort.monthlyBudgetPerHousehold)||cohort.monthlyBudgetPerHousehold<0||!cohort.needs||Object.values(cohort.needs).some(value=>!Number.isFinite(value)||value<0))throw new Error("Invalid household demand cohort.");}}
   for(const good of goodsCatalog){const row=market.goods[good.id];if(!row||!Number.isFinite(row.supply)||row.supply<=0||!Number.isFinite(row.demand)||row.demand<0||!Number.isFinite(row.price)||row.price<1||!Number.isFinite(row.lastPrice)||row.lastPrice<1)throw new Error("Invalid regional good: "+good.id)}
  }
@@ -180,6 +185,15 @@ export function simulateHouseholdDemand(market){
 export function simulateNpcMarketMonth(market){
  const next=structuredClone(market);
  if(!next.npcMarket.actors)next.npcMarket=createNpcMarketState();
+ next.npcMarket.businessRecords ||= [];
+ next.npcMarket.payrollTotal ||= 0;
+ for(const actor of next.npcMarket.actors){
+  const blueprint=NPC_ACTOR_DEFAULTS.find(item=>item.id===actor.id);
+  if(blueprint?.business&&!actor.business){
+   actor.business=structuredClone(blueprint.business);
+   actor.preferences=[...new Set([...(actor.preferences||[]),actor.business.inputGoodId,actor.business.outputGoodId])];
+  }
+ }
  const trades=[];
  for(const actor of next.npcMarket.actors){
   next.seed=nextRandom(next.seed);
@@ -202,7 +216,7 @@ export function simulateNpcMarketMonth(market){
    trades.push({id:"trade-"+next.kingdomId+"-"+next.month+"-"+actor.id+"-"+trades.length,actorId:actor.id,role:actor.role,goodId,side:"buy",quantity,unitPrice,total,cashAfter:actor.cash});
   }else{
    const stock=Math.floor(actor.inventory[goodId]||0);
-   const unitPrice=Math.max(1,roundBronze(row.price*0.9));
+   const unitPrice=Math.max(1,roundBronze(row.price*(actor.business?.priceMultiplier??0.9)));
    const quantity=Math.min(requested,stock,Math.floor(next.npcMarket.exchangePool/unitPrice));
    if(quantity<1)continue;
    const total=quantity*unitPrice;
@@ -212,6 +226,29 @@ export function simulateNpcMarketMonth(market){
    trades.push({id:"trade-"+next.kingdomId+"-"+next.month+"-"+actor.id+"-"+trades.length,actorId:actor.id,role:actor.role,goodId,side:"sell",quantity,unitPrice,total,cashAfter:actor.cash});
   }
  }
+ // NPC-owned producers pay workers, transform purchased inputs, and retain output stock for later sales.
+ const businessRecords=[...(next.npcMarket.businessRecords||[])];
+ for(const actor of next.npcMarket.actors){
+  const business=actor.business;
+  if(!business||business.lastProcessedMonth>=next.month)continue;
+  const available=Math.floor(actor.inventory[business.inputGoodId]||0);
+  const inputPerOutput=business.inputPerOutput||1;
+  const produced=Math.min(Math.floor(available/inputPerOutput),business.workers*10,business.maxMonthlyOutput||20);
+  if(produced>0){
+   const wages=business.workers*business.dailyWage*30;
+   if(actor.cash>=wages){
+    actor.cash-=wages;next.npcMarket.exchangePool+=wages;next.npcMarket.payrollTotal=(next.npcMarket.payrollTotal||0)+wages;
+    next.npcMarket.totalTransferred+=wages;
+    actor.inventory[business.inputGoodId]-=produced*inputPerOutput;
+    actor.inventory[business.outputGoodId]=(actor.inventory[business.outputGoodId]||0)+produced;
+    business.productionTotal+=produced;business.wagesPaid+=wages;
+    businessRecords.push({id:"npc-business-"+next.kingdomId+"-"+next.month+"-"+actor.id+"-production",type:"production",actorId:actor.id,inputGoodId:business.inputGoodId,outputGoodId:business.outputGoodId,quantity:produced,wagesPaid:wages,month:next.month});
+    businessRecords.push({id:"npc-business-"+next.kingdomId+"-"+next.month+"-"+actor.id+"-payroll",type:"payroll",actorId:actor.id,workers:business.workers,wagesPaid:wages,month:next.month});
+   }
+  }
+  business.lastProcessedMonth=next.month;
+ }
+ next.npcMarket.businessRecords=businessRecords.slice(-100);
  next.npcMarket.lastTrades=trades;
  next.npcMarket.tradeVolume+=trades.reduce((sum,trade)=>sum+trade.quantity,0);
  next.npcMarket.totalTransferred+=trades.reduce((sum,trade)=>sum+trade.total,0);
