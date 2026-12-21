@@ -77,7 +77,7 @@ export function settleBusinessSales(market,business,sold){
  const productGoodId=business.productGoodId||"bread";
  if(!market.goods?.[productGoodId])return market;
  const next=marketBook(market);
- const revenue=business.lastDay?.revenue??sold*business.price;
+ const revenue=business.lastDay?.unitsSold===sold?business.lastDay.revenue:sold*business.price;
  const operatingPaid=business.lastDay?.operatingPaid??0;
  const availablePool=next.npcMarket?.exchangePool??25000;
  if(revenue>availablePool)throw new Error("Business sale exceeds the regional buyer settlement pool.");
@@ -108,7 +108,7 @@ export function businessMarketDemandFactor(market,productGoodId="bread"){
 }
 
 export function validateBusinessMarketState(state){
- if(!state||state.version!==1||![state.supplierReceipts,state.unitsProduced,state.unitsSold].every(value=>Number.isFinite(value)&&value>=0)||!Array.isArray(state.transactions)||state.transactions.length>HISTORY_LIMIT)throw new Error("Invalid business market history.");
+ if(!state||state.version!==1||![state.supplierReceipts,state.retailDisbursements??0,state.operatingReceipts??0,state.unitsProduced,state.unitsSold].every(value=>Number.isFinite(value)&&value>=0)||!Array.isArray(state.transactions)||state.transactions.length>HISTORY_LIMIT)throw new Error("Invalid business market history.");
  for(const record of state.transactions){
   if(!record||typeof record.id!=="string"||!["input-purchase","contract-purchase","production","retail-sale","operating-expense"].includes(record.type)||typeof record.businessId!=="string"||!Number.isInteger(record.quantity)||record.quantity<1)throw new Error("Invalid business market transaction.");
  }
