@@ -1,28 +1,57 @@
-# Everrealm Accounts, Cloud Saves, Owner Console & Feedback
+# Everrealm Accounts, Two Life Slots, Owner Console & Feedback
+
+## What this system is designed to provide
+- Email/password registration and sign-in.
+- Password reset by email and signed-in password changes.
+- Two separate cloud life slots per account. Players can save, load/switch, update, and delete either slot without overwriting the other.
+- A third or later slot is intentionally not enabled. Extra slots are reserved as a possible optional paid upgrade in a later phase.
+- Guest feedback submission and a private Owner-only feedback inbox.
+- Server-authorized Owner tools that act only on the Owner's selected life slot.
 
 ## Provider
-Supabase Auth + Postgres. The frontend uses only the project's publishable/anon key. Never put a service-role key or owner secret in Vite client variables.
+Supabase Auth + Postgres. The frontend uses only the project's public anon/publishable key. Never put a service-role key or Owner password in Vite client variables.
 
-## Setup required before live use
+## External setup required before accounts can actually work
 1. Create a Supabase project.
-2. In its SQL Editor, run `supabase/schema.sql`.
-3. Enable Email + Password authentication and set the desired email-confirmation policy.
-4. Copy Project URL and publishable/anon key into local `.env` using `.env.example`. Configure the same variables in GitHub Pages build settings / repository Actions secrets or variables.
-5. Build and deploy the development branch to a preview environment. GitHub Pages does not read local .env automatically.
-6. Register your account in Everrealm.
-7. In Supabase SQL Editor, run the one-time owner assignment from schema.sql, replacing `YOUR_SIGNUP_EMAIL` with the exact email you registered. This is intentionally manual and must never be exposed as a public client action.
-8. Test account signup, email confirmation, sign-in, sign-out, save upload/download, cross-device save, and feedback submission/read with two accounts.
+2. In Supabase SQL Editor, run the complete `supabase/schema.sql` file.
+3. In Authentication -> Providers, enable Email. Set the confirmation behavior you want. Email/password is the current implemented provider.
+4. In Authentication -> URL Configuration, add the exact preview/deployed game URL to the allowed redirect URLs.
+5. Copy the Supabase Project URL and public anon/publishable key into a local `.env` based on `.env.example`.
+6. Add those same two values to the development deployment's build environment. A local `.env` file is not automatically available to GitHub Pages.
+7. Build and deploy a development preview with those variables. Do not deploy to production until the Creative Director approves it.
+8. Open the preview on desktop, create an account using an email you control, and confirm it if email confirmation is enabled.
+9. In Supabase SQL Editor, run the one-time Owner promotion statement at the bottom of `supabase/schema.sql`, replacing the placeholder with the exact email used for registration.
+10. Sign out and sign back in. The Owner console should then appear after the app reads the server-stored role.
 
-## Security model
-- RLS limits cloud saves to the owning user.
-- Feedback can be submitted by guests or signed-in players; reading is owner-only.
-- Profiles are created as player by an auth trigger. Owner role is assigned only through private project SQL/admin control.
-- Owner cheats run through a SECURITY DEFINER RPC that checks the authenticated profile role and updates the owner's cloud save. Never trust a role value from browser state.
-- This initial implementation's owner RPC acts on the owner account's saved game only. For applying cheats to an active unsynced browser state, the client must upload first, invoke the cheat, then load the returned save; this workflow should be polished in the next integration pass.
-- Email/password only for the first version. OAuth providers can be added after their provider credentials are configured.
+## Player use
+- Sign up or sign in from Account & Feedback.
+- Save the current guest character into an empty life slot.
+- To create a second independent life, use the empty-slot new-life action. Slot 1 remains unchanged.
+- Select a slot and choose Switch to load that character. Save current life updates only the selected slot.
+- The database enforces a maximum of two starting slots per account using a unique (user_id, slot_number) constraint and a slot number check.
+- Extra paid slots are not active and no payment provider is configured.
 
-## Owner powers in this prototype
-+10,000 bronze, all listed test traits, max skill values, test inventory quantities, and SS magic test flag. The exact trait and inventory catalog must be reconciled with the full game content before release.
+## Owner powers
+- Grant 10,000 gold. The current game currency conversion is 500 bronze per gold, so the server adds 5,000,000 bronze.
+- Unlock the Owner trait set.
+- Set all current skill values to 100.
+- Restore health, energy, mood, focus, and mana.
+- Set magic progression to the current prototype's SS marker.
+- Review player feedback from the private Owner inbox.
 
-## Known limitation
-The React account panel is added to the development UI, but Supabase services remain unavailable until project credentials, schema, auth settings, owner assignment, and a deployed build are configured. Never claim cloud accounts are live before that end-to-end test.
+Owner actions are database RPC calls. The database checks the authenticated profile role and the selected slot owner. The client cannot grant itself Owner status. Owner assignment is a one-time private SQL action after account creation.
+
+## Feedback visibility
+Players can submit feedback with or without signing in. Only a profile whose database role is `owner` can read or update the feedback inbox. ChatGPT cannot automatically see the Supabase inbox unless a supported connection or explicit export is provided; the Owner console is the direct review location.
+
+## Security and data notes
+- Row-level security restricts cloud saves to their owning account.
+- Feedback insertion is public, but reading is Owner-only.
+- New profiles are always created with role `player`.
+- Owner cheats can only change a life slot owned by the authenticated Owner account.
+- The browser only receives the public anon key. Never expose the service-role key.
+- Save updates use the slot's `updated_at` value as a conflict token. If another device changed the slot, refresh it before saving again.
+- Deleting a cloud slot is permanent. Local guest saves are not automatically deleted.
+
+## Honest current status
+The development branch now contains the account UI, Supabase client/service, two-slot cloud-save contract, Owner-only feedback/cheat SQL, and setup instructions. **This is not live or end-to-end verified yet.** A Supabase project, redirect configuration, environment values, account registration, and private Owner promotion are external setup steps that cannot be completed from the repository alone. Exact-head CI and a real desktop signup/two-slot/Owner/feedback test are still required before calling the feature complete.
