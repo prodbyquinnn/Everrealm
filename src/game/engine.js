@@ -304,7 +304,7 @@ export function act(state,action){
 }
 function dailyUpdate(state){
  const p=state.player,w=state.world,nextDay=w.stats.days+1;
- ensureBusinessPortfolio(p);
+ ensureBusinessPortfolio(p);ensureHousingState(p);
  p.energy=clamp(p.energy+14);p.health=clamp(p.health+2);p.mood=clamp(p.mood-1);p.needs.rest=clamp(p.needs.rest+5);
  if(p.job){p.money+=p.job.salary;p.finance.lifetimeIncome+=p.job.salary;p.experience++;p.jobPerformance++;if(p.jobPerformance>=30){p.jobPerformance=0;p.reputation=clamp(p.reputation+2);log(state,"A monthly review at "+p.job.employer+" improved your reputation.","career")}}
  if(p.businesses.length){
