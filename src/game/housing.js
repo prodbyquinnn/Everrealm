@@ -155,3 +155,11 @@ export function settleHousingDay(player,npcs,ledger,day){
  validateHousingState(housing,nextPlayer.properties);
  return {player:nextPlayer,npcs:nextNpcs,ledger:nextLedger,records};
 }
+
+
+export function leaveRentalHome(player){
+ const housing=ensureHousingState(player);
+ if(!housing.rentalHome)return {ok:false,message:"You do not have an active room rental."};
+ housing.rentalHome=null;housing.homeId=null;
+ return {ok:true,message:"Your room rental has ended. You no longer owe daily rent."};
+}
