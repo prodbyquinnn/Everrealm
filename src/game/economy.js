@@ -42,7 +42,7 @@ export const createBusiness = (ownerName="Traveling Goods",kind="merchant-stall"
 export function validateBusiness(b){
  if(!b||typeof b.name!=="string"||!b.name.trim()||!Number.isFinite(b.cash)||b.cash<0||!Number.isFinite(b.debt)||b.debt<0||
  !Number.isInteger(b.daysOpen)||b.daysOpen<0||!Number.isInteger(b.price)||b.price<1||b.price>1000||
- !Number.isInteger(b.inventory?.goods)||b.inventory.goods<0||(b.inventory.inputs&&Object.values(b.inventory.inputs).some(value=>!Number.isInteger(value)||value<0))||(b.inputGoodId!==undefined&&typeof b.inputGoodId!=="string")||(b.productGoodId!==undefined&&typeof b.productGoodId!=="string")||(b.productionTotal!==undefined&&(!Number.isFinite(b.productionTotal)||b.productionTotal<0))||(b.marketPurchasesTotal!==undefined&&(!Number.isFinite(b.marketPurchasesTotal)||b.marketPurchasesTotal<0))||!Array.isArray(b.employees)||!Array.isArray(b.supplierContracts??[])||(b.supplierContracts??[]).length>20||
+ !Number.isInteger(b.inventory?.goods)||b.inventory.goods<0||(b.inventory.inputs&&Object.values(b.inventory.inputs).some(value=>!Number.isInteger(value)||value<0))||(b.inputGoodId!==undefined&&typeof b.inputGoodId!=="string")||(b.productGoodId!==undefined&&typeof b.productGoodId!=="string")||(b.productionTotal!==undefined&&(!Number.isFinite(b.productionTotal)||b.productionTotal<0))||(b.marketPurchasesTotal!==undefined&&(!Number.isFinite(b.marketPurchasesTotal)||b.marketPurchasesTotal<0))||!Array.isArray(b.employees)||!Array.isArray(b.supplierContracts??[])||(b.supplierContracts??[]).length>20||(b.supplierContracts??[]).some(contract=>!contract||typeof contract.id!=="string"||typeof contract.goodId!=="string"||!Number.isInteger(contract.quantityRemaining)||contract.quantityRemaining<0||!Number.isFinite(contract.discountPercent)||contract.discountPercent<0.01||contract.discountPercent>0.2||!Number.isInteger(contract.expiresMonth)||contract.expiresMonth<0)||
  !Number.isFinite(b.unitCost)||b.unitCost<1||!Number.isFinite(b.referencePrice)||b.referencePrice<1||
  !Number.isFinite(b.baseDemand)||b.baseDemand<0||!Number.isFinite(b.fixedCosts)||b.fixedCosts<0||
  !Number.isFinite(b.dailyWages)||b.dailyWages<0||
@@ -113,6 +113,7 @@ export function hireBusinessWorker(b,roleId="shop-assistant"){
  if(b.employees.length>=5)return {ok:false,business:b,message:"This business has reached its current staffing limit."};
  const role=BUSINESS_ROLES.find(item=>item.id===roleId);
  if(!role)return {ok:false,business:b,message:"Choose a valid business role."};
+ if(b.cash<role.dailyWage*3)return {ok:false,business:b,message:"Keep at least three days of the new role's wages in working capital before hiring."};
  const next=structuredClone(b),id="worker-"+(next.employees.length+1);
  next.employees.push({id,role:role.id,title:role.name,dailyWage:role.dailyWage,productionBonus:role.productionBonus});
  next.dailyWages+=role.dailyWage;
