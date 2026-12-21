@@ -331,6 +331,7 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 - [x] Add up to three owned businesses with active-business switching.
 - [x] Add role-specific staff, wages, staffing limits, operating costs, and profit/loss reporting.
 - [x] Add monthly supplier contracts with price caps, scheduled deliveries, missed-delivery tracking, and cancellation.
+- [x] Settle player-business retail revenue and paid operating costs against finite regional buyer liquidity; add idempotent settlement and cash-conservation regression tests.
 - [x] Add legacy-save portfolio hydration and strict supplier-contract validation.
-- [x] Exact-head CI: 162/162 tests, Supabase configuration check, production build passed (run 50760040470).
+- [x] Exact-head CI: 166/166 tests, Supabase configuration check, production build passed (run 50760040470).
 - [ ] Manual iPhone/desktop playtest remains outstanding.
