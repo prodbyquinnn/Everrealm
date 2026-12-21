@@ -590,3 +590,21 @@ test("regional migration is deterministic for the same seeded ledger",()=>{
  }
  assert.deepEqual(simulatePopulationMigration(first),simulatePopulationMigration(second));
 });
+
+
+test("regional migration cannot bypass blocked or closed trade routes",()=>{
+ const ledger=freshGame({seed:88021}).world.livingLedger;
+ for(const market of Object.values(ledger.kingdoms)){
+  market.treasury.stress=market.kingdomId==="vaeldorn"?95:0;
+  market.routes.risk=market.kingdomId==="vaeldorn"?10:0;
+  market.routes.active=market.kingdomId==="vaeldorn";
+  market.treasury.confidence=100;
+  market.householdDemand.lastSummary={...market.householdDemand.lastSummary,budgetCeiling:100,affordableValue:100};
+  market.mageLabor.monthlyOpenings=10;
+ }
+ ledger.monthsSimulated=1;
+ const result=simulatePopulationMigration(ledger);
+ assert.equal(result.moved,0,"a single reachable region cannot receive migrants");
+ assert.equal(result.records.length,0);
+ assert.equal(result.ledger.migration.lastMonth,1);
+});
