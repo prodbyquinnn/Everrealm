@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: everrealm-api
+    runtime: python
+    plan: free
+    branch: main
+    autoDeploy: true
+    buildCommand: pip install -e ./backend
+    startCommand: uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.0
+      - key: SUPABASE_URL
+        value: https://wbzxbgmubsyoqmnxqpgo.supabase.co
+      - key: EVERREALM_CORS_ORIGINS
+        value: https://prodbyquinnn.github.io
