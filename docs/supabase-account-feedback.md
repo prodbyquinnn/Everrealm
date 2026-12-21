@@ -48,6 +48,8 @@ Players can submit feedback with or without signing in. Only a profile whose dat
 - Row-level security restricts cloud saves to their owning account.
 - Feedback insertion is public, but reading is Owner-only.
 - New profiles are always created with role `player`.
+- A database-level unique constraint permits only one `owner` profile for the entire game.
+- The Owner panel remains hidden until the signed-in account's role has been fetched and verified.
 - Owner cheats can only change a life slot owned by the authenticated Owner account.
 - The browser only receives the public anon key. Never expose the service-role key.
 - Save updates use the slot's `updated_at` value as a conflict token. If another device changed the slot, refresh it before saving again.
