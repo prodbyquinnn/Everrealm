@@ -74,18 +74,31 @@ Foundation slices added on the development branch:
 | 13 | Player/world state separation and command validation | Commands validated by the engine; engine owns costs, time, location, inventory and action requirements; UI cannot supply trusted prices, costs, or energy values. **Foundation validator and canonical action-cost lookup implemented; existing engine still needs full adoption and player/world separation.** |
 | 14 | Persistence, migration, replay, and test foundation | Versioned pure migrations; backup/restore recovery; corruption handling; deterministic replay fixtures; independent random streams; browser smoke-test harness; performance budgets. **Pure save envelope, canonical checksum, integrity validation and deterministic command replay helpers implemented; migration registry and browser smoke harness remain to be integrated.** |
 
+## Phases 17–22 implementation checkpoint — 2026-12-21
+
+Added `src/game/npc-simulation.js` and tests, then integrated its daily tick into `engine.js`:
+- Tier classification distinguishes distant/cohort, local, player-relevant, and explicitly canon-protected NPCs. This bounds detail for current seeded NPCs; a statistical world-population cohort system is still future work.
+- NPC memory records are dated and capped at 24; goal and lifecycle events append memory entries.
+- Weekly goal progression can produce persistent completion outcomes and trigger compatible job progression.
+- Each NPC has a household ledger with income, expenses, cash, savings, and arrears. Daily settlement pays only from available cash and records unpaid expenses.
+- NPC age progression is deterministic; records marked `canonProtected` or `canon-approved` are excluded from autonomous aging.
+- NPC employment records track job title, wage, tenure, and performance. Goal completion may change a job title, while employer/qualification/competition systems remain future work.
+- Engine persists bounded NPC outcome and household settlement histories and surfaces goal/employment events in the chronicle.
+
+**Caution:** Current household wage/expense values are transparent simulation estimates derived from NPC wealth/job category. They are not yet linked to a real employer treasury or NPC business accounting. This batch is implemented; exact-head CI and full playtest remain verification gates.
+
 ## Phases 15–30 — Main gameplay and living-world systems
 
 | Phase | Deliverable | Acceptance criteria |
 |---:|---|---|
 | 15 | NPC location and presence model | NPCs occupy valid locations; movement and presence are consistent with time, travel and interaction rules. **Presence resolver, location validation, co-location interaction gate and event-linked movement helpers implemented; existing engine interactions still need full adoption.** |
 | 16 | NPC schedule simulation | Daily schedules resolve into actual activities and locations; conflicts and missed schedules have deterministic fallback behavior. **Stored-schedule resolution and deterministic fallback helpers implemented; engine-wide schedule-to-location integration remains.** |
-| 17 | Tiered NPC simulation architecture | Distant population cohorts, nearby scheduled NPCs, detailed player-relevant NPCs, and protected canon-character handling; simulation cost remains bounded. |
-| 18 | Persistent NPC memory and relationship consequences | Memories are dated, scoped, bounded and relevant; relationships change only from valid events and interactions. |
-| 19 | NPC goals that create world outcomes | Completed goals create real state changes such as jobs, shops, travel, training or relationships; no cosmetic-only completion. |
-| 20 | Household and personal finance model | NPC households have income, expenses, savings, needs and bounded budgets; money accounting is conserved. |
-| 21 | NPC life-cycle foundations | Age progression, life milestones, household formation and job changes operate under approved world rules; canon characters are protected. |
-| 22 | NPC employment and career ecosystem | Employers, vacancies, qualifications, wages, promotions and job competition connect to actual NPC and regional state. |
+| 17 | Tiered NPC simulation architecture | Distant population cohorts, nearby scheduled NPCs, detailed player-relevant NPCs, and protected canon-character handling; simulation cost remains bounded. **Implemented in NPC daily tick with tier classification; broader statistical population cohorts still pending.** |
+| 18 | Persistent NPC memory and relationship consequences | Memories are dated, scoped, bounded and relevant; relationships change only from valid events and interactions. **Bounded dated memory helper and goal/lifecycle memory records integrated; deeper relationship consequence mapping remains.** |
+| 19 | NPC goals that create world outcomes | Completed goals create real state changes such as jobs, shops, travel, training or relationships; no cosmetic-only completion. **Goal completion now emits persistent outcome records and can trigger employment progression; NPC business creation remains future integration.** |
+| 20 | Household and personal finance model | NPC households have income, expenses, savings, needs and bounded budgets; money accounting is conserved. **Per-NPC household ledger, daily income/expense settlement and arrears records integrated. Current wages/expenses are calibrated estimates, not yet tied to employer treasury ledgers.** |
+| 21 | NPC life-cycle foundations | Age progression, life milestones, household formation and job changes operate under approved world rules; canon characters are protected. **Age progression and birthday memory added; records explicitly marked canon-protected skip autonomous aging. Household formation remains future work.** |
+| 22 | NPC employment and career ecosystem | Employers, vacancies, qualifications, wages, promotions and job competition connect to actual NPC and regional state. **Employment records and goal-based job progression integrated; employer vacancies, qualification gating and job competition remain.** |
 | 23 | Migration and population movement | NPC cohorts and eligible individuals move in response to safety, work, household and regional conditions; travel constraints apply. |
 | 24 | Business-to-Ledger integration | Player and NPC businesses purchase inputs, produce goods/services, employ workers, set prices, sell stock and affect regional supply/demand. |
 | 25 | Business ownership and operations expansion | Multiple business types, roles, operating costs, suppliers, contracts, stock, staffing and profit/loss reporting; no passive money exploits. |
