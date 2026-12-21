@@ -36,6 +36,14 @@ alter table public.profiles enable row level security;
 alter table public.cloud_saves enable row level security;
 alter table public.feedback enable row level security;
 
+-- SQL privileges are separate from RLS policies. Grant only the operations
+-- required by the browser client; RLS below continues to enforce row ownership.
+grant usage on schema public to anon, authenticated;
+grant select on public.profiles to authenticated;
+grant select, insert, update, delete on public.cloud_saves to authenticated;
+grant insert on public.feedback to anon, authenticated;
+grant select, update on public.feedback to authenticated;
+
 drop policy if exists "profile read own" on public.profiles;
 create policy "profile read own" on public.profiles for select to authenticated using (id=auth.uid());
 drop policy if exists "players read own slots" on public.cloud_saves;
