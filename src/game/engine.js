@@ -311,7 +311,7 @@ function dailyUpdate(state){
    activeMarket=settleBusinessSales(activeMarket,updatedBusiness,updatedBusiness.lastDay.unitsSold);
    w.livingLedger.kingdoms[regionId]=activeMarket;
    if(production.produced>0)log(state,updatedBusiness.name+" produced "+production.produced+" "+updatedBusiness.productGoodId+" for the local market.","economy");
-   if(updatedBusiness.lastDay.unitsSold>0||updatedBusiness.lastDay.profit!==0)log(state,updatedBusiness.name+" day: sold "+updatedBusiness.lastDay.unitsSold+" units, revenue "+formatCurrency(updatedBusiness.lastDay.revenue)+", costs "+formatCurrency(updatedBusiness.lastDay.costs)+", net "+formatCurrency(updatedBusiness.lastDay.profit)+".","economy");
+   if(updatedBusiness.lastDay.unitsSold>0)log(state,updatedBusiness.name+" day: sold "+updatedBusiness.lastDay.unitsSold+" units, revenue "+formatCurrency(updatedBusiness.lastDay.revenue)+", costs "+formatCurrency(updatedBusiness.lastDay.costs)+", net "+formatCurrency(updatedBusiness.lastDay.profit)+".","economy");else if(updatedBusiness.debt>business.debt)log(state,updatedBusiness.name+" could not cover its operating costs and recorded additional debt.","economy");
    return updatedBusiness;
   });
   p.business=clone(p.businesses.find(item=>item.id===p.activeBusinessId)||p.businesses[0]);
