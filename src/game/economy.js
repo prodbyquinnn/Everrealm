@@ -1,5 +1,13 @@
 // Deterministic local business simulation. This is a gameplay model, not a secure server ledger.
 export const BUSINESS_STARTUP_COST = 35;
+export const BUSINESS_LIMIT = 3;
+export const BUSINESS_CATALOG = [
+ {id:"merchant-stall",name:"Traveling Goods Stall",kind:"merchant-stall",startupCost:35,openingCash:20,inputGoodId:"grain",productGoodId:"bread",inputPerOutput:1,initialStock:7,price:4,unitCost:2,baseDemand:4,fixedCosts:1,workerRole:"Shop assistant",workerWage:2,maxWorkers:3,baseProduction:2,productionPerWorker:2},
+ {id:"smithy",name:"Smithy",kind:"workshop",startupCost:120,openingCash:55,inputGoodId:"iron-ore",productGoodId:"iron-ingot",inputPerOutput:2,initialStock:0,price:22,unitCost:8,baseDemand:2,fixedCosts:4,workerRole:"Smith",workerWage:4,maxWorkers:4,baseProduction:1,productionPerWorker:2},
+ {id:"carpenter",name:"Carpenter's Workshop",kind:"workshop",startupCost:90,openingCash:45,inputGoodId:"timber",productGoodId:"basic-tools",inputPerOutput:1,initialStock:0,price:20,unitCost:7,baseDemand:3,fixedCosts:3,workerRole:"Carpenter",workerWage:3,maxWorkers:3,baseProduction:2,productionPerWorker:2},
+ {id:"weaver",name:"Weaver's House",kind:"atelier",startupCost:100,openingCash:45,inputGoodId:"cloth",productGoodId:"fine-cloth",inputPerOutput:2,initialStock:0,price:32,unitCost:10,baseDemand:2,fixedCosts:3,workerRole:"Weaver",workerWage:3,maxWorkers:3,baseProduction:1,productionPerWorker:2}
+];
+export const getBusinessType = id => BUSINESS_CATALOG.find(item=>item.id===id)||null;
 export const BRONZE_PER_SILVER = 5;
 export const SILVER_PER_GOLD = 100;
 export const BRONZE_PER_GOLD = BRONZE_PER_SILVER * SILVER_PER_GOLD;
@@ -18,18 +26,21 @@ export function formatCurrency(amount) {
  return (negative?"-":"")+parts.join(" ");
 }
 
-export const createBusiness = (ownerName="Traveling Goods") => ({
- id:"traveling-goods",name:ownerName,kind:"merchant-stall",loreStatus:"compatible-expansion",
- daysOpen:0,cash:20,inventory:{goods:7,inputs:{grain:0}},price:4,referencePrice:4,unitCost:2,baseDemand:4,inputGoodId:"grain",productGoodId:"bread",productionTotal:0,marketPurchasesTotal:0,
- fixedCosts:1,dailyWages:0,employees:[],debt:0,revenueTotal:0,costTotal:0,
- inventoryPurchasesTotal:0,ownerDrawTotal:0,debtRepaidTotal:0,
- profitTotal:0,unitsSold:0,lastDay:{revenue:0,costs:0,profit:0,unitsSold:0,demand:0,cogs:0,operatingCosts:0,cashFlow:0}
-});
+export const createBusiness = (ownerName="Traveling Goods",businessType="merchant-stall",businessId=null) => {
+ const type=getBusinessType(businessType)||BUSINESS_CATALOG[0];
+ return {
+  id:businessId||(type.id==="merchant-stall"?"traveling-goods":type.id+"-1"),name:ownerName||type.name,kind:type.kind,businessType:type.id,loreStatus:"compatible-expansion",
+  daysOpen:0,cash:type.openingCash,inventory:{goods:type.initialStock,inputs:{[type.inputGoodId]:0}},price:type.price,referencePrice:type.price,unitCost:type.unitCost,baseDemand:type.baseDemand,inputGoodId:type.inputGoodId,productGoodId:type.productGoodId,inputPerOutput:type.inputPerOutput,productionTotal:0,marketPurchasesTotal:0,
+  fixedCosts:type.fixedCosts,dailyWages:0,workerRole:type.workerRole,workerWage:type.workerWage,maxWorkers:type.maxWorkers,baseProduction:type.baseProduction,productionPerWorker:type.productionPerWorker,employees:[],debt:0,revenueTotal:0,costTotal:0,
+  inventoryPurchasesTotal:0,ownerDrawTotal:0,debtRepaidTotal:0,supplierContracts:[],
+  profitTotal:0,unitsSold:0,lastDay:{revenue:0,costs:0,profit:0,unitsSold:0,demand:0,cogs:0,operatingCosts:0,cashFlow:0}
+ };
+};
 
 export function validateBusiness(b){
  if(!b||typeof b.name!=="string"||!b.name.trim()||!Number.isFinite(b.cash)||b.cash<0||!Number.isFinite(b.debt)||b.debt<0||
  !Number.isInteger(b.daysOpen)||b.daysOpen<0||!Number.isInteger(b.price)||b.price<1||b.price>1000||
- !Number.isInteger(b.inventory?.goods)||b.inventory.goods<0||(b.inventory.inputs&&Object.values(b.inventory.inputs).some(value=>!Number.isInteger(value)||value<0))||(b.inputGoodId!==undefined&&typeof b.inputGoodId!=="string")||(b.productGoodId!==undefined&&typeof b.productGoodId!=="string")||(b.productionTotal!==undefined&&(!Number.isFinite(b.productionTotal)||b.productionTotal<0))||(b.marketPurchasesTotal!==undefined&&(!Number.isFinite(b.marketPurchasesTotal)||b.marketPurchasesTotal<0))||!Array.isArray(b.employees)||
+ !Number.isInteger(b.inventory?.goods)||b.inventory.goods<0||(b.inventory.inputs&&Object.values(b.inventory.inputs).some(value=>!Number.isInteger(value)||value<0))||(b.inputGoodId!==undefined&&typeof b.inputGoodId!=="string")||(b.productGoodId!==undefined&&typeof b.productGoodId!=="string")||(b.productionTotal!==undefined&&(!Number.isFinite(b.productionTotal)||b.productionTotal<0))||(b.marketPurchasesTotal!==undefined&&(!Number.isFinite(b.marketPurchasesTotal)||b.marketPurchasesTotal<0))||!Array.isArray(b.employees)||(b.supplierContracts!==undefined&&!Array.isArray(b.supplierContracts))||(b.maxWorkers!==undefined&&(!Number.isInteger(b.maxWorkers)||b.maxWorkers<1||b.maxWorkers>20))||(b.workerWage!==undefined&&(!Number.isFinite(b.workerWage)||b.workerWage<0))||(b.inputPerOutput!==undefined&&(!Number.isInteger(b.inputPerOutput)||b.inputPerOutput<1))||
  !Number.isFinite(b.unitCost)||b.unitCost<1||!Number.isFinite(b.referencePrice)||b.referencePrice<1||
  !Number.isFinite(b.baseDemand)||b.baseDemand<0||!Number.isFinite(b.fixedCosts)||b.fixedCosts<0||
  !Number.isFinite(b.dailyWages)||b.dailyWages<0||
@@ -97,10 +108,10 @@ export function repayBusinessDebt(b,amount){
 }
 
 export function hireBusinessWorker(b){
- if(b.employees.length>=3)return {ok:false,business:b,message:"This small venture can support at most three workers."};
- const next=structuredClone(b);const id="worker-"+(next.employees.length+1);
- next.employees.push({id,role:"Shop assistant",dailyWage:2});next.dailyWages+=2;
- validateBusiness(next);return {ok:true,business:next,message:"Hired a shop assistant at 2 bronze per day."};
+ const maxWorkers=b.maxWorkers||3;if(b.employees.length>=maxWorkers)return {ok:false,business:b,message:"This business has reached its staffing limit of "+maxWorkers+" workers."};
+ const next=structuredClone(b),wage=next.workerWage??2,role=next.workerRole||"Shop assistant",id="worker-"+(next.employees.length+1);
+ next.employees.push({id,role,dailyWage:wage});next.dailyWages+=wage;
+ validateBusiness(next);return {ok:true,business:next,message:"Hired a "+role.toLowerCase()+" at "+wage+" bronze per day."};
 }
 
 export function dismissBusinessWorker(b){
