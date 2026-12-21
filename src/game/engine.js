@@ -326,6 +326,7 @@ function dailyUpdate(state){
  }
  const npcTick=simulateNpcDay(w.npcs,nextDay,p.location,buildNpcSchedule,locations);
  w.npcs=npcTick.npcs;
+ const housingSettlement=settleHousingDay(p,w.npcs,w.livingLedger,nextDay);Object.assign(p,housingSettlement.player);w.npcs=housingSettlement.npcs;w.livingLedger=housingSettlement.ledger;w.npcHouseholdRecords=[...(w.npcHouseholdRecords||[]),...housingSettlement.records].slice(-100);
  w.npcOutcomes=[...(w.npcOutcomes||[]),...npcTick.outcomes].slice(-100);
  w.npcHouseholdRecords=[...(w.npcHouseholdRecords||[]),...npcTick.householdRecords].slice(-100);
  for(const outcome of npcTick.outcomes){
