@@ -43,6 +43,18 @@
 | 10 | Multi-year economy calibration and conservation QA | **Verified** | Deterministic 36-month calibration across 12 kingdoms and 25 goods checks actor-money conservation, prices, supply, demand and household affordability. Included in exact-head run 50681872675. |
 
 
+## Phases 11–16 implementation checkpoint — 2026-12-21
+
+Foundation slices added on the development branch:
+- regional-state.js: validated generic regional vectors, bounded updates, revision tracking and stable-key snapshots.
+- world-events.js: typed/versioned event records, stable ID collision protection, bounded event history and idempotent consumer state.
+- command-validation.js: engine-side command catalog validation and cost/time lookup; this is a foundation helper and does not yet replace every legacy action path.
+- save-integrity.js: canonical serialization, integrity checksum envelope, schema guard, migration hook and deterministic command replay helper.
+- npc-routines.js: NPC presence resolution, schedule fallback, co-location interaction gate and event-tagged movement.
+- living-world-foundations.test.js: regression coverage for these contracts and failure cases.
+
+**Status discipline:** These are implemented foundation slices for phases 11–16, not a claim that the complete shared-world architecture is finished. Full integration into the legacy engine, live schedule/location simulation, migration of existing saves to the envelope, and browser/mobile smoke testing remain follow-up work. Exact-head CI must pass before marking them verified.
+
 ## Phases 1–14 — Backend and simulation foundation
 
 | Phase | Deliverable | Acceptance criteria |
@@ -57,17 +69,17 @@
 | 8 | Consequence integration for economic shocks | Shock effects update regional supply, treasury stress, route risk, relevant NPC/household state, and chronicle/event records exactly once. |
 | 9 | Player-facing market and world bulletin UI | Regional prices, trends, scarcity, active events, rumors/warnings and treasury context are readable; responsive mobile/desktop layout; no hidden-state dump. |
 | 10 | Multi-year economy calibration and conservation QA | Seeded multi-year runs; commoner household affordability/survival metrics; wealth concentration and price bounds; money-source/sink audit; exploit tests; limitations documented. |
-| 11 | Shared regional-state model | Each region has validated state vectors such as safety, prosperity, food security, route risk, unrest, and mana conditions; only supported, canon-compatible variables are activated. |
-| 12 | Deterministic world-event bus and event history | Typed, versioned events with stable IDs, scope, source, timestamps/ticks, and idempotent consumers; append-only audit history with bounded archival strategy. |
-| 13 | Player/world state separation and command validation | Commands validated by the engine; engine owns costs, time, location, inventory and action requirements; UI cannot supply trusted prices, costs, or energy values. **Partial:** action energy and property prices/names are engine-owned; chronicle IDs are collision-safe; multi-day advancement pauses at new events; corrupted primary saves fall back through valid backup/legacy candidates. Broader command validation and full player/world separation remain open. |
-| 14 | Persistence, migration, replay, and test foundation | Versioned pure migrations; backup/restore recovery; corruption handling; deterministic replay fixtures; independent random streams; browser smoke-test harness; performance budgets. |
+| 11 | Shared regional-state model | Each region has validated state vectors such as safety, prosperity, food security, route risk, unrest, and mana conditions; only supported, canon-compatible variables are activated. **Foundation module implemented; existing regional economy not yet fully migrated onto it.** |
+| 12 | Deterministic world-event bus and event history | Typed, versioned events with stable IDs, scope, source, timestamps/ticks, and idempotent consumers; append-only audit history with bounded archival strategy. **Foundation module implemented: typed event validation, stable IDs, collision detection, bounded history, exactly-once consumer helper. Full cross-system adoption remains.** |
+| 13 | Player/world state separation and command validation | Commands validated by the engine; engine owns costs, time, location, inventory and action requirements; UI cannot supply trusted prices, costs, or energy values. **Foundation validator and canonical action-cost lookup implemented; existing engine still needs full adoption and player/world separation.** |
+| 14 | Persistence, migration, replay, and test foundation | Versioned pure migrations; backup/restore recovery; corruption handling; deterministic replay fixtures; independent random streams; browser smoke-test harness; performance budgets. **Pure save envelope, canonical checksum, integrity validation and deterministic command replay helpers implemented; migration registry and browser smoke harness remain to be integrated.** |
 
 ## Phases 15–30 — Main gameplay and living-world systems
 
 | Phase | Deliverable | Acceptance criteria |
 |---:|---|---|
-| 15 | NPC location and presence model | NPCs occupy valid locations; movement and presence are consistent with time, travel and interaction rules. |
-| 16 | NPC schedule simulation | Daily schedules resolve into actual activities and locations; conflicts and missed schedules have deterministic fallback behavior. |
+| 15 | NPC location and presence model | NPCs occupy valid locations; movement and presence are consistent with time, travel and interaction rules. **Presence resolver, location validation, co-location interaction gate and event-linked movement helpers implemented; existing engine interactions still need full adoption.** |
+| 16 | NPC schedule simulation | Daily schedules resolve into actual activities and locations; conflicts and missed schedules have deterministic fallback behavior. **Stored-schedule resolution and deterministic fallback helpers implemented; engine-wide schedule-to-location integration remains.** |
 | 17 | Tiered NPC simulation architecture | Distant population cohorts, nearby scheduled NPCs, detailed player-relevant NPCs, and protected canon-character handling; simulation cost remains bounded. |
 | 18 | Persistent NPC memory and relationship consequences | Memories are dated, scoped, bounded and relevant; relationships change only from valid events and interactions. |
 | 19 | NPC goals that create world outcomes | Completed goals create real state changes such as jobs, shops, travel, training or relationships; no cosmetic-only completion. |
