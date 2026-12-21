@@ -313,3 +313,24 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 - [x] Add deterministic monthly NPC merchant activity: 12 seeded orders per regional market tick from farmer, craft guild, caravan, mana broker, household buyer, and toolmaker actor classes.
 - [x] Add integration tests for player trading, inventory ownership, invalid orders, and reproducible NPC market activity.
 - [ ] CI/build verification is pending for the latest commits. Player market UI currently uses Vaeldorn market; location-to-kingdom mapping and cross-border routes remain to be implemented.
+
+
+## Phase 24 — Business-to-Ledger integration (2026-12-21)
+
+- [x] Connect player business input purchases to regional market prices and supply.
+- [x] Connect production recipes, staffing capacity, payroll, sales, and regional demand/supply.
+- [x] Add three NPC-owned producers with finite exchange-pool trading and payroll.
+- [x] Bound transaction and production histories; preserve compatible legacy saves.
+- [x] Add Business/Economy UI summaries and regression tests.
+- [x] Exact-head CI: 153/153 tests, Supabase configuration check, production build passed (run 50758530703).
+- [ ] Manual iPhone/desktop playtest remains outstanding.
+
+## Phase 25 — Business ownership and operations expansion (2026-12-21)
+
+- [x] Add four distinct business types and per-type recipes/input ratios.
+- [x] Add up to three owned businesses with active-business switching.
+- [x] Add role-specific staff, wages, staffing limits, operating costs, and profit/loss reporting.
+- [x] Add monthly supplier contracts with price caps, scheduled deliveries, missed-delivery tracking, and cancellation.
+- [x] Add legacy-save portfolio hydration and strict supplier-contract validation.
+- [x] Exact-head CI: 162/162 tests, Supabase configuration check, production build passed (run 50760040470).
+- [ ] Manual iPhone/desktop playtest remains outstanding.
