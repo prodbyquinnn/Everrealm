@@ -83,11 +83,9 @@ export function simulateNpcDay(npcs, day, playerLocation, scheduleBuilder, locat
     npc.simulationTier=classifyNpcTier(npc,playerLocation,day);
     const schedule=scheduleBuilder(npc,day);
     npc.schedule=schedule;
-    if(npc.simulationTier>=NPC_SIMULATION_TIERS.local) {
-      const activity=schedule.afternoon;
-      if(npc.activity!==activity) npc.memories=[...npc.memories,{day,type:"schedule-change",activity,location:npc.location,schedule:structuredClone(schedule)}].slice(-MEMORY_LIMIT);
-      npc.activity=activity;
-    }
+    const activity=schedule.afternoon;
+    if(npc.activity!==activity) npc.memories=[...npc.memories,{day,type:"schedule-change",activity,location:npc.location,schedule:structuredClone(schedule)}].slice(-MEMORY_LIMIT);
+    if(npc.simulationTier>=NPC_SIMULATION_TIERS.local) npc.activity=activity;
     const settled=settleNpcHousehold(npc,day);npc=settled.npc;householdRecords.push(settled.record);
     npc=applyNpcLifecycle(npc,day);
     if(day%7===0){const goal=applyNpcGoalProgress(npc,day);npc=goal.npc;if(goal.outcome)outcomes.push(goal.outcome);}
