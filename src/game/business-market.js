@@ -81,6 +81,8 @@ export function settleBusinessSales(market,business,sold){
  const operatingPaid=business.lastDay?.operatingPaid??0;
  const availablePool=next.npcMarket?.exchangePool??25000;
  if(revenue>availablePool)throw new Error("Business sale exceeds the regional buyer settlement pool.");
+ const settlementId=business.id+"-day-"+business.daysOpen;
+ if(next.businessMarket.transactions.some(record=>record.settlementId===settlementId))return next;
  const row=next.goods[productGoodId];
  row.supply=Math.max(1,row.supply-sold);
  row.demand=Math.max(0,row.demand-sold);
@@ -89,8 +91,8 @@ export function settleBusinessSales(market,business,sold){
  next.businessMarket.retailDisbursements+=revenue;
  next.businessMarket.operatingReceipts+=operatingPaid;
  next.npcMarket.exchangePool=availablePool-revenue+operatingPaid;
- if(sold>0)recordTransaction(next,{type:"retail-sale",businessId:business.id,goodId:productGoodId,quantity:sold,value:revenue});
- if(operatingPaid>0)recordTransaction(next,{type:"operating-expense",businessId:business.id,goodId:productGoodId,quantity:1,value:operatingPaid});
+ if(sold>0)recordTransaction(next,{type:"retail-sale",businessId:business.id,goodId:productGoodId,quantity:sold,value:revenue,settlementId});
+ if(operatingPaid>0)recordTransaction(next,{type:"operating-expense",businessId:business.id,goodId:productGoodId,quantity:1,value:operatingPaid,settlementId});
  return next;
 }
 
