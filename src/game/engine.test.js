@@ -725,3 +725,21 @@ test("specialized staff roles increase production capacity and require working c
  const broke=hireBusinessWorker({...business,cash:1},"foreman");
  assert.equal(broke.ok,false);
 });
+
+
+test("engine can found different business types and execute supplier contracts",()=>{
+ let state=freshGame({seed:25025});
+ state.player.money=1000;
+ const founded=act(state,{type:"business",kind:"smithy",energy:0});
+ assert.equal(founded.ok,true);
+ assert.equal(founded.state.player.business.kind,"smithy");
+ assert.equal(founded.state.player.business.inputGoodId,"iron-ore");
+ assert.equal(founded.state.player.business.productGoodId,"iron-ingot");
+ const signed=act(founded.state,{type:"business-contract",quantity:10,discountPercent:0.1,fee:5,energy:0});
+ assert.equal(signed.ok,true);
+ const contract=signed.state.player.business.supplierContracts[0];
+ const ordered=act(signed.state,{type:"business-restock",quantity:5,contractId:contract.id,energy:0});
+ assert.equal(ordered.ok,true);
+ assert.equal(ordered.state.player.business.inventory.inputs["iron-ore"],5);
+ assert.equal(ordered.state.player.business.supplierContracts[0].quantityRemaining,5);
+});
