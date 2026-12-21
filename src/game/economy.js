@@ -29,7 +29,7 @@ export const createBusiness = (ownerName="Traveling Goods") => ({
 export function validateBusiness(b){
  if(!b||typeof b.name!=="string"||!b.name.trim()||!Number.isFinite(b.cash)||b.cash<0||!Number.isFinite(b.debt)||b.debt<0||
  !Number.isInteger(b.daysOpen)||b.daysOpen<0||!Number.isInteger(b.price)||b.price<1||b.price>1000||
- !Number.isInteger(b.inventory?.goods)||b.inventory.goods<0||!b.inventory.inputs||Object.values(b.inventory.inputs).some(value=>!Number.isInteger(value)||value<0)||typeof b.inputGoodId!=="string"||typeof b.productGoodId!=="string"||!Number.isFinite(b.productionTotal)||b.productionTotal<0||!Number.isFinite(b.marketPurchasesTotal)||b.marketPurchasesTotal<0||!Array.isArray(b.employees)||
+ !Number.isInteger(b.inventory?.goods)||b.inventory.goods<0||(b.inventory.inputs&&Object.values(b.inventory.inputs).some(value=>!Number.isInteger(value)||value<0))||(b.inputGoodId!==undefined&&typeof b.inputGoodId!=="string")||(b.productGoodId!==undefined&&typeof b.productGoodId!=="string")||(b.productionTotal!==undefined&&(!Number.isFinite(b.productionTotal)||b.productionTotal<0))||(b.marketPurchasesTotal!==undefined&&(!Number.isFinite(b.marketPurchasesTotal)||b.marketPurchasesTotal<0))||!Array.isArray(b.employees)||
  !Number.isFinite(b.unitCost)||b.unitCost<1||!Number.isFinite(b.referencePrice)||b.referencePrice<1||
  !Number.isFinite(b.baseDemand)||b.baseDemand<0||!Number.isFinite(b.fixedCosts)||b.fixedCosts<0||
  !Number.isFinite(b.dailyWages)||b.dailyWages<0||
