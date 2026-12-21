@@ -69,9 +69,9 @@ export function setHome(player,propertyId){
  housing.homeId=propertyId;housing.rentalHome=null;
  return {ok:true,message:"Made "+propertyFor(propertyId).name+" your home."};
 }
-export function leaseProperty(player,tenantId,npcs){
+export function leaseProperty(player,propertyId,tenantId,npcs){
  const housing=ensureHousingState(player);
- const property=housing.ownedProperties.find(item=>item.id!==housing.homeId&&!item.occupantId);
+ const property=housing.ownedProperties.find(item=>item.id===propertyId&&item.id!==housing.homeId&&!item.occupantId);
  if(!property)return {ok:false,message:"You need an unoccupied property that is not your current home."};
  const tenant=npcs.find(npc=>npc.id===tenantId);
  if(!tenant||tenant.canonProtected===true||tenant.loreStatus==="canon-approved")return {ok:false,message:"That tenant is not eligible for an autonomous rental agreement."};
