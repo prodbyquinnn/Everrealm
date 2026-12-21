@@ -24,7 +24,7 @@ Approved by the Creative Director:
 ## Verification status
 **In progress. Not live, not end-to-end verified, and not ready to call complete.**
 
-The previous CI run on commit `227c1e9` failed one NPC household test (140/141 passed). The failure was diagnosed: existing household income/expense values were being overwritten during NPC normalization. The normalization code was corrected in commit `2ee6d65`. Account and slot changes were then added in subsequent commits. A fresh exact-head CI run is required.
+The previous CI run on commit `227c1e9` failed one NPC household test (140/141 passed). The failure was diagnosed: existing household income/expense values were being overwritten during NPC normalization. The normalization code was corrected in commit `2ee6d65`. Account and slot changes were then added in subsequent commits. After fixing the household normalization and the account component's escaped-newline build error, exact-head GitHub Actions run `50747219632` on commit `93cfada0d1b2f94df55dbe7c545212ee38400e5e` passed the full 141-test suite and production build. The account UI is build-verified, but real Supabase integration and desktop end-to-end testing remain open.
 
 External setup still required:
 1. Create the Supabase project.
