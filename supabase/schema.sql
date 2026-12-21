@@ -7,6 +7,9 @@ create table if not exists public.profiles (
  role text not null default 'player' check (role in ('player','owner')),
  created_at timestamptz not null default now()
 );
+-- Enforce exactly one Owner account across the entire game.
+create unique index if not exists profiles_single_owner_idx on public.profiles(role) where role='owner';
+
 create table if not exists public.cloud_saves (
  id uuid primary key default gen_random_uuid(),
  user_id uuid not null references auth.users(id) on delete cascade,
