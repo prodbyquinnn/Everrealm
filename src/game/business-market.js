@@ -15,7 +15,7 @@ const clamp = (value,min,max)=>Math.max(min,Math.min(max,value));
 
 function marketBook(market){
  const next=structuredClone(market);
- next.businessMarket ||= {version:1,supplierReceipts:0,unitsProduced:0,unitsSold:0,transactionsTotal:0,transactions:[]};
+ next.businessMarket = {version:1,supplierReceipts:0,retailDisbursements:0,operatingReceipts:0,unitsProduced:0,unitsSold:0,transactionsTotal:0,transactions:[],...(next.businessMarket||{})};
  return next;
 }
 
@@ -77,13 +77,28 @@ export function settleBusinessSales(market,business,sold){
  const productGoodId=business.productGoodId||"bread";
  if(!market.goods?.[productGoodId])return market;
  const next=marketBook(market);
+ const revenue=business.lastDay?.revenue??sold*business.price;
+ const operatingPaid=business.lastDay?.operatingPaid??0;
+ const availablePool=next.npcMarket?.exchangePool??25000;
+ if(revenue>availablePool)throw new Error("Business sale exceeds the regional buyer settlement pool.");
  const row=next.goods[productGoodId];
  row.supply=Math.max(1,row.supply-sold);
  row.demand=Math.max(0,row.demand-sold);
  row.monthlyTrades+=sold;
  next.businessMarket.unitsSold+=sold;
- if(sold>0)recordTransaction(next,{id:"business-sale",type:"retail-sale",businessId:business.id,goodId:productGoodId,quantity:sold,value:sold*business.price});
+ next.businessMarket.retailDisbursements+=revenue;
+ next.businessMarket.operatingReceipts+=operatingPaid;
+ next.npcMarket.exchangePool=availablePool-revenue+operatingPaid;
+ if(sold>0)recordTransaction(next,{type:"retail-sale",businessId:business.id,goodId:productGoodId,quantity:sold,value:revenue});
+ if(operatingPaid>0)recordTransaction(next,{type:"operating-expense",businessId:business.id,goodId:productGoodId,quantity:1,value:operatingPaid});
  return next;
+}
+
+export function businessMarketSettlementCapacity(market,business){
+ const pool=market?.npcMarket?.exchangePool??25000;
+ const price=business?.price??1;
+ if(!Number.isFinite(pool)||pool<0||!Number.isFinite(price)||price<1)return 0;
+ return Math.floor(pool/price);
 }
 
 export function businessMarketDemandFactor(market,productGoodId="bread"){
@@ -95,7 +110,7 @@ export function businessMarketDemandFactor(market,productGoodId="bread"){
 export function validateBusinessMarketState(state){
  if(!state||state.version!==1||![state.supplierReceipts,state.unitsProduced,state.unitsSold].every(value=>Number.isFinite(value)&&value>=0)||!Array.isArray(state.transactions)||state.transactions.length>HISTORY_LIMIT)throw new Error("Invalid business market history.");
  for(const record of state.transactions){
-  if(!record||typeof record.id!=="string"||!["input-purchase","contract-purchase","production","retail-sale"].includes(record.type)||typeof record.businessId!=="string"||!Number.isInteger(record.quantity)||record.quantity<1)throw new Error("Invalid business market transaction.");
+  if(!record||typeof record.id!=="string"||!["input-purchase","contract-purchase","production","retail-sale","operating-expense"].includes(record.type)||typeof record.businessId!=="string"||!Number.isInteger(record.quantity)||record.quantity<1)throw new Error("Invalid business market transaction.");
  }
  return true;
 }
