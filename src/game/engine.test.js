@@ -803,3 +803,20 @@ test("business portfolio enforces its three-venture ownership limit",()=>{
  assert.equal(rejected.state,state);
  assert.equal(state.player.businesses.length,3);
 });
+
+
+test("business validation rejects malformed or duplicate supplier contract schedules",()=>{
+ const business=createBusiness("Smithy","smithy","smithy-validation");
+ const market=freshGame().world.livingLedger.kingdoms.vaeldorn;
+ const signed=createBusinessSupplierContract({...business,cash:1000},market,2);
+ assert.equal(signed.ok,true);
+ const invalidFrequency=structuredClone(signed.business);
+ invalidFrequency.supplierContracts[0].frequencyMonths=0;
+ assert.throws(()=>validateBusiness(invalidFrequency));
+ const wrongInput=structuredClone(signed.business);
+ wrongInput.supplierContracts[0].goodId="grain";
+ assert.throws(()=>validateBusiness(wrongInput));
+ const duplicate=structuredClone(signed.business);
+ duplicate.supplierContracts.push({...duplicate.supplierContracts[0]});
+ assert.throws(()=>validateBusiness(duplicate));
+});
