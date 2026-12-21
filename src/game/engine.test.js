@@ -534,7 +534,7 @@ test("repair rejects full condition and insufficient funds without mutating stat
 
 test("v5 saves migrate into the expanded finance and business schema",()=>{const old=freshGame();old.version=5;delete old.player.finance;const migrated=migrateSave(old);assert.equal(migrated.version,11);assert.deepEqual(migrated.player.finance,{savings:0,debt:0,lifetimeIncome:0,lifetimeExpenses:0});assert.equal(validateState(migrated),true)});
 test("business has separate cash, stock, price, costs, and a daily profit-and-loss record",()=>{let s=freshGame();s=act(s,{type:"business",energy:0}).state;assert.equal(s.player.money,15);assert.equal(s.player.business.cash,20);assert.equal(s.player.business.inventory.goods,7);const r=advanceTime(s,1);assert.equal(r.ok,true);assert.equal(r.state.player.business.daysOpen,1);assert.equal(r.state.player.business.lastDay.unitsSold,4);assert.equal(r.state.player.business.lastDay.revenue,16);assert.equal(r.state.player.business.lastDay.costs,9);assert.equal(r.state.player.business.lastDay.profit,7);assert.equal(r.state.player.money,15)});
-test("business restocking uses business cash and rejects unaffordable orders",()=>{let s=freshGame();s=act(s,{type:"business",energy:0}).state;let r=act(s,{type:"business-restock",quantity:5,energy:0});assert.equal(r.ok,true);assert.equal(r.state.player.business.cash,10);assert.equal(r.state.player.business.inventory.goods,12);const poor={...r.state,player:{...r.state.player,business:{...r.state.player.business,cash:0}}};r=act(poor,{type:"business-restock",quantity:5,energy:0});assert.equal(r.ok,false)});
+test("business restocking uses business cash and rejects unaffordable orders",()=>{let s=freshGame();s=act(s,{type:"business",energy:0}).state;let r=act(s,{type:"business-restock",quantity:5,energy:0});assert.equal(r.ok,true);assert.ok(r.state.player.business.cash<20);assert.equal(r.state.player.business.inventory.goods,7);assert.equal(r.state.player.business.inventory.inputs.grain,5);const poor={...r.state,player:{...r.state.player,business:{...r.state.player.business,cash:0}}};r=act(poor,{type:"business-restock",quantity:5,energy:0});assert.equal(r.ok,false)});
 test("owner investment moves money into business cash without creating profit",()=>{let s=freshGame();s=act(s,{type:"business",energy:0}).state;const r=act(s,{type:"business-invest",amount:5,energy:0});assert.equal(r.ok,true);assert.equal(r.state.player.money,10);assert.equal(r.state.player.business.cash,25);assert.equal(r.state.player.business.profitTotal,0)});
 test("business pricing changes actual customer demand and validates price bounds",()=>{const base=createBusiness();const normal=operateBusinessDay(base,5);const higher=operateBusinessDay({...base,price:6},5);const extreme=operateBusinessDay({...base,price:1000},5);assert.equal(normal.lastDay.demand,4);assert.equal(higher.lastDay.demand,3);assert.equal(extreme.lastDay.demand,0);let s=freshGame();s=act(s,{type:"business",energy:0}).state;const r=act(s,{type:"business-price",price:6,energy:0});assert.equal(r.ok,true);assert.equal(r.state.player.business.price,6)});
 test("business payroll is a real daily expense and hiring is capped",()=>{let s=freshGame();s=act(s,{type:"business",energy:0}).state;let r=act(s,{type:"business-hire",energy:0});assert.equal(r.ok,true);assert.equal(r.state.player.business.dailyWages,2);r=advanceTime(r.state,1);assert.equal(r.state.player.business.lastDay.costs,11);assert.equal(r.state.player.business.lastDay.profit,5)});
@@ -589,4 +589,55 @@ test("regional migration is deterministic for the same seeded ledger",()=>{
    ledger.monthsSimulated=1;
  }
  assert.deepEqual(simulatePopulationMigration(first),simulatePopulationMigration(second));
+});
+
+
+import { purchaseBusinessInputs, produceBusinessGoods, settleBusinessSales, businessMarketDemandFactor } from "./business-market.js";
+
+test("business input purchases draw from the regional market and debit business cash",()=>{
+ let state=freshGame({seed:24024});
+ state=act(state,{type:"business",energy:0}).state;
+ const before=state.world.livingLedger.kingdoms.vaeldorn;
+ const grainBefore=before.goods.grain.supply;
+ const cashBefore=state.player.business.cash;
+ const result=act(state,{type:"business-restock",quantity:5,energy:0});
+ assert.equal(result.ok,true);
+ const market=result.state.world.livingLedger.kingdoms.vaeldorn;
+ assert.equal(result.state.player.business.inventory.inputs.grain,5);
+ assert.equal(result.state.player.business.inventory.goods,7);
+ assert.ok(result.state.player.business.cash<cashBefore);
+ assert.ok(market.goods.grain.supply<grainBefore);
+ assert.ok(market.businessMarket.supplierReceipts>0);
+ assert.equal(market.businessMarket.transactions.at(-1).type,"input-purchase");
+});
+
+test("business production and retail sales change regional supply and demand",()=>{
+ let state=freshGame({seed:24025});
+ state=act(state,{type:"business",energy:0}).state;
+ state.player.business.inventory.inputs.grain=5;
+ const before=state.world.livingLedger.kingdoms.vaeldorn;
+ const breadSupply=before.goods.bread.supply;
+ const beforeProduced=before.businessMarket.unitsProduced;
+ const beforeSold=before.businessMarket.unitsSold;
+ const advanced=advanceTime(state,1);
+ assert.equal(advanced.ok,true);
+ const business=advanced.state.player.business;
+ const market=advanced.state.world.livingLedger.kingdoms.vaeldorn;
+ assert.equal(business.productionTotal,2);
+ assert.equal(market.businessMarket.unitsProduced-beforeProduced,2);
+ assert.equal(market.businessMarket.unitsSold-beforeSold,business.lastDay.unitsSold);
+ assert.ok(market.goods.bread.supply>=breadSupply- business.lastDay.unitsSold+2-1);
+ assert.ok(market.businessMarket.transactions.some(record=>record.type==="production"));
+ if(business.lastDay.unitsSold>0)assert.ok(market.businessMarket.transactions.some(record=>record.type==="retail-sale"));
+ assert.ok(businessMarketDemandFactor(market,"bread")>=0.5);
+});
+
+test("hiring staff increases production capacity without minting business inventory",()=>{
+ const business={...createBusiness(),inventory:{goods:0,inputs:{grain:10}}};
+ const market=freshGame().world.livingLedger.kingdoms.vaeldorn;
+ const solo=produceBusinessGoods(business,market);
+ const staffed=produceBusinessGoods({...business,employees:[{id:"worker-1",role:"Shop assistant",dailyWage:2}]},market);
+ assert.equal(solo.produced,2);
+ assert.equal(staffed.produced,4);
+ assert.equal(staffed.business.inventory.inputs.grain,6);
 });
