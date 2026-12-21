@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {freshGame,act,advanceTime,validateState,exportSave,importSave,migrateSave,resetGame,loadGame,saveGame,SAVE_KEY,courses,jobs,getEventsForLocation,trainingInstructors,swordStyles,sparringOpponents} from "./engine.js";
+import {freshGame,act,advanceTime,advanceMonth,validateState,exportSave,importSave,migrateSave,resetGame,loadGame,saveGame,SAVE_KEY,courses,jobs,getEventsForLocation,trainingInstructors,swordStyles,sparringOpponents} from "./engine.js";
 import { ACTION_RULES, resolveActionCost } from "./command-validation.js";
 import {createBusiness,operateBusinessDay,restockBusiness,drawBusiness,repayBusinessDebt,formatCurrency,validateBusiness,BUSINESS_CATALOG} from "./economy.js";
 function advanceDaysResolvingEvents(state,days){
@@ -1020,4 +1020,38 @@ test("save import accepts a valid integrity envelope and rejects a modified enve
   if(original===undefined)delete globalThis.localStorage;
   else globalThis.localStorage=original;
  }
+});
+
+
+test("monthly progression advances exactly one calendar month and simulates the world",()=>{
+ const state=freshGame({name:"Monthly Test",seed:99127});
+ const startDays=state.world.stats.days;
+ const startMonth=state.player.month,startSeason=state.player.season,startYear=state.player.year;
+ const result=advanceMonth(state);
+ assert.equal(result.ok,true);
+ assert.notEqual(result.state.player.month+"-"+result.state.player.season+"-"+result.state.player.year,startMonth+"-"+startSeason+"-"+startYear);
+ assert.ok(result.state.world.stats.days>startDays);
+ assert.ok(result.state.world.stats.days-startDays<=30);
+ assert.equal(result.state.player.day,1);
+ assert.equal(result.state.world.livingLedger.monthsSimulated,state.world.livingLedger.monthsSimulated+1);
+ assert.equal(validateState(result.state),true);
+});
+
+test("monthly progression cannot skip an unresolved world event",()=>{
+ const state=freshGame({name:"Event Gate",seed:99128});
+ state.world.pendingEvent=getEventsForLocation(state.player.location)[0].id;
+ const result=advanceMonth(state);
+ assert.equal(result.ok,false);
+ assert.match(result.message,/Resolve the active event/);
+ assert.equal(result.state,state);
+});
+
+test("sleep restores energy without advancing the calendar",()=>{
+ const state=freshGame({name:"Rest Test",seed:99129});
+ state.player.energy=10;
+ const result=act(state,{type:"sleep",energy:0});
+ assert.equal(result.ok,true);
+ assert.equal(result.state.world.stats.days,state.world.stats.days);
+ assert.equal(result.state.player.month,state.player.month);
+ assert.equal(result.state.player.energy,60);
 });
