@@ -26,7 +26,7 @@ Supabase Auth + Postgres. The frontend uses only the project's public anon/publi
 ## Player use
 - Sign up or sign in from Account & Feedback.
 - Save the current guest character into an empty life slot.
-- To create a second independent life, use the empty-slot new-life action. Slot 1 remains unchanged.
+- To create a second independent life, select your existing slot and use the empty-slot new-life action. The game first saves your current progress into the selected slot, then creates the new character in the empty slot.
 - Select a slot and choose Switch to load that character. Save current life updates only the selected slot.
 - The database enforces a maximum of two starting slots per account using a unique (user_id, slot_number) constraint and a slot number check.
 - Extra paid slots are not active and no payment provider is configured.
