@@ -820,3 +820,13 @@ test("business validation rejects malformed or duplicate supplier contract sched
  duplicate.supplierContracts.push({...duplicate.supplierContracts[0]});
  assert.throws(()=>validateBusiness(duplicate));
 });
+
+
+test("businesses do not flood the chronicle with repeated zero-sales days",()=>{
+ let state=freshGame({seed:25029});
+ state=act(state,{type:"business",businessType:"merchant-stall",energy:0}).state;
+ const advanced=advanceDaysResolvingEvents(state,30);
+ const businessDayEntries=advanced.world.chronicle.filter(entry=>entry.text.includes("Traveling Goods Stall day: sold "));
+ assert.ok(businessDayEntries.length<=3);
+ assert.ok(advanced.player.business.daysOpen>=2);
+});
