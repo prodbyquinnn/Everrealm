@@ -20,7 +20,7 @@ async function cloudRequest(path,userId,options={}){
 
 export async function registerAccount(email,password){
  const client=requireClient(),normalized=String(email||"").trim().toLowerCase();
- if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(normalized))throw new Error("Enter a valid email address.");
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized))throw new Error("Enter a valid email address.");
  if(String(password||"").length<10)throw new Error("Use a password with at least 10 characters.");
  const {data,error}=await client.auth.signUp({email:normalized,password,options:{emailRedirectTo:redirectUrl()}});
  if(error)throw error;return data;
