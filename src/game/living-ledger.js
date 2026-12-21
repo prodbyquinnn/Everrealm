@@ -1,3 +1,4 @@
+import { validatePopulationMigration } from "./population-migration.js";
 // The Living Ledger: deterministic regional economy foundation.
 // Compatible expansion data only; unconfirmed kingdom names remain deliberately unnamed.
 // This is a local simulation module, not a secure server-authoritative ledger.
