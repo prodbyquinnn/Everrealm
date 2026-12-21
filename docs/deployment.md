@@ -1,24 +1,46 @@
-# Everrealm browser deployment
+# Everrealm deployment
 
-## GitHub Pages (free static hosting)
-A deploy workflow is included at `.github/workflows/deploy-pages.yml`.
+## GitHub Pages frontend
 
-One-time repository owner setup:
-1. Open repository Settings → Pages.
-2. Under Build and deployment, choose **GitHub Actions** as the source.
-3. Ensure Actions are allowed to deploy Pages in repository/organization policy.
-4. Push to `main` or manually run the **Deploy Everrealm to GitHub Pages** workflow.
-5. Wait for the build and deploy jobs to pass. The action reports the final site URL.
+The deploy workflow is `.github/workflows/deploy-pages.yml`.
 
-Expected project site URL is `https://prodbyquinnn.github.io/Everrealm/`, subject to the repository owner and Pages settings. Do not claim it is live until the deployment workflow succeeds and the URL is browser-tested.
+- Expected site: https://prodbyquinnn.github.io/Everrealm/
+- Repository Pages source must be set to **GitHub Actions**.
+- The workflow requires the public Supabase publishable/anon key in repository Actions Variables or Secrets as `VITE_SUPABASE_ANON_KEY`.
+- The Supabase project URL is configured in the workflow. Never put a Supabase service-role key in frontend code or Actions build variables.
 
-## What static hosting supports
-- React/Vite app, guest character creation, local simulation, browser local save, JSON save export/import, and offline shell.
-- No server account, cloud save, multiplayer, server-authoritative economy, or synchronized shared world.
-- Player saves remain on each player's own browser/device. Static hosting does not receive save contents.
+The main-branch Pages deployment workflow has succeeded on the current main commit. A successful workflow confirms the static build and deployment, not live account-provider, email, or database behavior.
+
+## Python API deployment
+
+A Render Blueprint is defined in `render.yaml`. To create the API:
+
+1. Sign in to Render using the account that owns the Everrealm deployment.
+2. Choose **New → Blueprint** and connect `prodbyquinnn/Everrealm`.
+3. Select the `main` branch and review the `everrealm-api` web service.
+4. Create the Blueprint. Render reads the service configuration from `render.yaml`.
+5. Wait for deployment, then verify its `/health` endpoint returns `{"status":"ok","service":"everrealm-api"}`.
+
+The Blueprint supplies the public Supabase project URL and restricts browser CORS to the GitHub Pages origin. It does not require a service-role key. Do not add one. The service currently verifies Supabase access tokens and exposes an authenticated identity endpoint; it does not yet own gameplay mutations or cloud-save persistence.
+
+The free Render web-service plan may sleep when idle and is suitable for initial integration checks, not a production uptime promise. The frontend is not switched to use this API until authoritative gameplay endpoints and parity tests exist.
+
+## Supabase configuration still requiring dashboard verification
+
+- Confirm Email/Password sign-in is enabled.
+- Confirm the deployed site URL and redirect URL `https://prodbyquinnn.github.io/Everrealm/` are in Auth URL Configuration.
+- Confirm the schema in `supabase/schema.sql` and the permission migration in `supabase/migrations/` have been applied to the existing project.
+- Confirm the designated Owner profile is correct. Never share or commit an account password.
+- Test registration, sign-in, password reset, cloud slot isolation, and Owner-only feedback access with separate player and Owner accounts.
+
+The GitHub integration can deploy source code, but it cannot inspect or change private Supabase dashboard settings or deploy a Render service without the project owner's authorization.
 
 ## Local development
-`npm install`, `npm run dev`, `npm test`, `npm run build`.
+
+Frontend: `npm install`, `npm run dev`, `npm test`, `npm run build`.
+
+Backend: from `backend/`, install `python -m pip install -e ".[dev]"`, then run `uvicorn app.main:app --reload` and `pytest`.
 
 ## Release safety
-Before public release, test the deployed URL on mobile/desktop, install/offline behavior, save recovery/export/import, keyboard navigation, reduced motion, browser console errors, and age/privacy disclosures. A green CI build is not the same as a real browser playtest.
+
+A green CI build is not a browser playtest. Before public release, test mobile and desktop, install/offline behavior, save recovery/export/import, keyboard navigation, reduced motion, browser console errors, privacy disclosures, and real Supabase account flows.
