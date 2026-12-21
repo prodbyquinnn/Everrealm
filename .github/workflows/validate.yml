@@ -13,4 +13,11 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm test
+      - name: Verify Supabase public key is configured
+        env:
+          SUPABASE_PUBLIC_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || secrets.VITE_SUPABASE_ANON_KEY }}
+        run: test -n "$SUPABASE_PUBLIC_KEY" || (echo "::error::Add VITE_SUPABASE_ANON_KEY under repository Actions Variables or Secrets." && exit 1)
       - run: npm run build
+        env:
+          VITE_SUPABASE_URL: "https://wbzxbgmubsyoqmnxqpgo.supabase.co"
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || secrets.VITE_SUPABASE_ANON_KEY }}

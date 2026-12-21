@@ -10,7 +10,7 @@
 - Local play: `npm run dev` then open the Vite URL
 - Engine tests: `npm test`
 - Full validation: `npm run check` (tests + production build)
-- Save system: browser localStorage with backup, JSON export/import, and v1→v2 migration; no cloud sync yet
+- Save system: browser localStorage with backup, JSON export/import, and schema v1→v11 migration; no cloud sync yet
 - PWA: installable web manifest and lightweight offline shell / asset caching
 
 ## World foundation
@@ -33,8 +33,9 @@
 - Locations, travel unlocks, and discovery
 - Choice-driven world events and chronicle
 - Market purchases, starter business, organizations, and property
+- Living Ledger foundation: 12 regional markets, 25 goods, supply/demand pricing, seeded monthly NPC trade activity, player buy/sell inventory, market depth/spreads, economic shocks, and Treasury Stress
 
-GitHub Actions Node 22 validation has passed: npm install, 19 engine tests, and production build. The later PWA/offline changes are awaiting CI rerun. This is a functional prototype across the 15 planned phases, not a fully balanced or release-certified simulation. Deep NPC schedules/memory, business operations, property upkeep, cloud saves, multiplayer, and full browser playtesting remain future work.
+GitHub Actions has validated earlier pre-alpha milestones; the latest Living Ledger and save-schema v11 changes are awaiting a fresh CI run. The full simulation and mobile/desktop playtests remain incomplete. This is a functional prototype across the 15 planned phases, not a fully balanced or release-certified simulation. Deep NPC schedules/memory, business operations, property upkeep, cloud saves, multiplayer, and full browser playtesting remain future work.
 
 ## Documentation
 - [15-phase roadmap](docs/15-phase-rebuild.md)

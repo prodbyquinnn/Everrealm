@@ -39,3 +39,21 @@
 - Added save schema v3 migration so v1/v2 players keep their character progress and chronicle while their old placeholder world is safely replaced with the new setting.
 - Added regression coverage for Vaeldorn travel, lore metadata, and v2 migration.
 - GitHub Actions validation has been triggered; awaiting results.
+
+
+## 2026-12-20 — Living Ledger Phase 1: regional market foundation
+- Created a separate development branch, `development/living-ledger-phase-1`, to keep main unchanged during this feature pass.
+- Added 12 regional market states, preserving the three named canon anchors and leaving other kingdom names pending Creative Director approval.
+- Added 25 market goods in five categories, demand/supply price calculations, bounded price movement, trade spread/depth, deterministic monthly drift, treasury stress, and seeded economic shock primitives.
+- Added treasury eligibility rules so debasement cannot happen from stress alone; it also requires a critically low treasury and exhausted recovery options.
+- Integrated ledger into fresh saves and schema v11 migration. Each 30-day game month advances regional markets while the existing fixed starter shop remains available.
+- Added Economy UI overview and a Vaeldorn price catalog. New system is clearly labeled as a foundation; NPC trading, player inventory trade, credit, and market-event UI are not claimed complete.
+- Added focused unit/integration tests. GitHub Actions verification is pending; no local build or browser playtest is claimed.
+
+
+## 2026-12-20 — Living Ledger Phase 1 follow-through
+- Connected the Vaeldorn regional market to the player's wallet and item inventory with buy/sell actions.
+- Added a persistent inventory field with validation and legacy-save defaults.
+- Added 12 deterministic NPC market orders per regional monthly tick across six actor classes, so regional supply/demand is shaped by simulated local participants rather than price drift alone.
+- Expanded integration coverage for player trade accounting, inventory ownership, invalid order rejection, and deterministic NPC market ticks.
+- CI is pending; the current branch remains a draft PR and must not merge until tests and production build both pass.

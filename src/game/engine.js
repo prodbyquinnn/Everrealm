@@ -1,10 +1,12 @@
 import { seasons, locations, courses, jobs, spells, npcSeed, events, organizations, trainingInstructors, swordStyles, sparringOpponents } from "./content.js";
 import { canon } from "./canon.js";
+import { createLivingLedger, validateLivingLedger, simulateMarketMonth, tradeGoods, goodsCatalog } from "./living-ledger.js";
 import { BUSINESS_STARTUP_COST, createBusiness, validateBusiness, operateBusinessDay, restockBusiness, investBusiness, changeBusinessPrice, drawBusiness, repayBusinessDebt, hireBusinessWorker, dismissBusinessWorker, formatCurrency } from "./economy.js";
+import { simulateNpcDay } from "./npc-simulation.js";
 
-export const SAVE_KEY = "everrealm-save-v10";
+export const SAVE_KEY = "everrealm-save-v11";
 export const LEGACY_SAVE_KEY = "everrealm-save-v1";
-export const SAVE_VERSION = 10;
+export const SAVE_VERSION = 11;
 const freshTraining = () => ({magic:{control:0,theory:0,sessions:0,practiceXP:0,dailySessions:0,lastTrainingDay:-1},swordsmanship:{technique:0,footwork:0,sessions:0,practiceXP:0,dailySessions:0,lastTrainingDay:-1}});
 const clone = value => JSON.parse(JSON.stringify(value));
 const clamp = (value,min=0,max=100) => Math.max(min,Math.min(max,value));
@@ -42,8 +44,13 @@ function migrateNpcRecord(npc,day){
  migrated.activity=typeof npc.activity==="string"&&npc.activity!=="At home"?npc.activity:migrated.schedule.afternoon;
  return migrated;
 }
-const ACTION_MINUTES = {study:90,"study-course":120,train:60,craft:90,social:60,explore:180,training:90,"repair-weapon":30,spar:60,magic:60,rest:60,course:30,apply:30,spell:30,travel:60,buy:15,event:15,"event-roll":15,join:30,business:120,"business-invest":15,"business-restock":30,"business-price":15,"business-hire":30,"business-fire":30,"business-draw":10,"business-repay":10,deposit:10,withdraw:10,property:60};
-const makeId = state => "log-"+state.world.stats.days+"-"+state.world.stats.actions+"-"+state.world.chronicle.length;
+const ACTION_MINUTES = {study:90,"study-course":120,train:60,craft:90,social:60,explore:180,training:90,"repair-weapon":30,spar:60,magic:60,rest:60,course:30,apply:30,spell:30,travel:60,buy:15,event:15,"event-roll":15,join:30,business:120,"business-invest":15,"business-restock":30,"business-price":15,"business-hire":30,"business-fire":30,"business-draw":10,"business-repay":10,"market-trade":15,deposit:10,withdraw:10,property:60};
+const ACTION_ENERGY_COST = {sleep:0,rest:0,"event-roll":0,"repair-weapon":0,property:0,business:0,"business-invest":0,"business-restock":0,"business-price":0,"business-hire":0,"business-fire":0,"business-draw":0,"business-repay":0,deposit:0,withdraw:0,training:12,spar:14};
+const PROPERTY_CATALOG = [
+ {id:"room",name:"Market-side room",cost:40},
+ {id:"cottage",name:"Garden cottage",cost:90}
+];
+const makeId = state => {const base="log-"+state.world.stats.days+"-"+state.world.stats.actions+"-"+state.world.chronicle.length;let id=base,suffix=1;while(state.world.chronicle.some(entry=>entry.id===id)){id=base+"-"+suffix++;}return id;};
 const log = (state,text,kind="personal") => {
   state.world.chronicle.unshift({id:makeId(state),date:dateLabel(state),text,kind});
   state.world.chronicle=state.world.chronicle.slice(0,100);
@@ -68,8 +75,8 @@ export function getEventsForLocation(locationName) {
 export function freshGame(character={}) {
  return {
   version:SAVE_VERSION,
-  player:{name:character.name?.trim()||"Arielle Veyne",pronouns:character.pronouns||"they/them",age:16,year:1042,season:0,month:1,day:1,timeOfDay:8*60,location:"Vaeldorn",occupation:"Unemployed",education:"No qualifications yet",magic:"Unawakened",money:50,health:100,energy:85,mood:75,focus:70,reputation:5,influence:0,needs:{rest:70,social:50,learning:50},skills:{knowledge:1,magic:0,swordsmanship:0,business:1,craft:0,exploration:0,social:1,fitness:1},training:freshTraining(),combat:{swordStyle:"balanced-form",weapon:{id:"practice-sword",condition:100},proficiency:{practiceSword:0}},traits:["Curious","Determined"],courses:[],courseProgress:{},credentials:[],job:null,experience:0,jobPerformance:0,spellbook:[],properties:[],business:null,finance:{savings:0,debt:0,lifetimeIncome:0,lifetimeExpenses:0},relationships:{}},
-  world:{setting:{title:canon.title,canonAuthority:"approved-story-bible",timelineMode:"canon-respectful"},locations:locations.map(item=>({...item})),npcs:npcSeed.map(createNpcState),organizations:organizations.map(item=>({...item})),market:{food:4,books:8,herbs:5,materials:10},events:[],pendingEvent:null,chronicle:[],rng:{seed:createWorldSeed(character),draws:0},stats:{actions:0,days:0,years:0,events:0}},
+  player:{name:character.name?.trim()||"Arielle Veyne",pronouns:character.pronouns||"they/them",age:16,year:1042,season:0,month:1,day:1,timeOfDay:8*60,location:"Vaeldorn",occupation:"Unemployed",education:"No qualifications yet",magic:"Unawakened",money:50,health:100,energy:85,mood:75,focus:70,reputation:5,influence:0,needs:{rest:70,social:50,learning:50},skills:{knowledge:1,magic:0,swordsmanship:0,business:1,craft:0,exploration:0,social:1,fitness:1},training:freshTraining(),combat:{swordStyle:"balanced-form",weapon:{id:"practice-sword",condition:100},proficiency:{practiceSword:0}},traits:["Curious","Determined"],courses:[],courseProgress:{},credentials:[],job:null,experience:0,jobPerformance:0,spellbook:[],properties:[],business:null,inventory:{},finance:{savings:0,debt:0,lifetimeIncome:0,lifetimeExpenses:0},relationships:{}},
+  world:{setting:{title:canon.title,canonAuthority:"approved-story-bible",timelineMode:"canon-respectful"},npcOutcomes:[],npcHouseholdRecords:[],locations:locations.map(item=>({...item})),npcs:npcSeed.map(createNpcState),organizations:organizations.map(item=>({...item})),market:{food:4,books:8,herbs:5,materials:10},livingLedger:createLivingLedger(createWorldSeed(character)),events:[],pendingEvent:null,chronicle:[],rng:{seed:createWorldSeed(character),draws:0},stats:{actions:0,days:0,years:0,events:0}},
   settings:{autosave:true,compact:false}
  };
 }
@@ -78,6 +85,8 @@ export function validateState(state){
  const p=state.player,w=state.world;
  if(typeof p.name!=="string"||!p.name.trim()||p.name.length>64)throw new Error("Invalid character name");
  if(!Number.isFinite(p.money)||p.money<0||p.money>Number.MAX_SAFE_INTEGER)throw new Error("Wallet must be a valid non-negative number");
+ if(!p.inventory||typeof p.inventory!=="object"||Array.isArray(p.inventory))throw new Error("Invalid player inventory");
+ for(const [id,quantity] of Object.entries(p.inventory)){if(!goodsCatalog.some(good=>good.id===id)||!Number.isInteger(quantity)||quantity<0||quantity>1000000)throw new Error("Invalid inventory stack");}
  for(const key of ["health","energy","mood","focus","reputation","influence"])if(!Number.isFinite(p[key])||p[key]<0||p[key]>100)throw new Error(key+" must be between 0 and 100");
  if(!Number.isInteger(p.age)||p.age<0||!Number.isInteger(p.year)||p.year<1)throw new Error("Invalid age or year");
  if(!Number.isInteger(p.day)||p.day<1||p.day>30||!Number.isInteger(p.month)||p.month<1||p.month>3||!Number.isInteger(p.season)||p.season<0||p.season>3)throw new Error("Invalid game calendar");
@@ -100,6 +109,7 @@ export function validateState(state){
  if(w.npcs.some(npc=>typeof npc.name!=="string"||!Number.isFinite(npc.age)||npc.age<0||!Number.isFinite(npc.wealth)||npc.wealth<0||!Number.isFinite(npc.relationship)||npc.relationship<0||npc.relationship>100||!Number.isInteger(npc.routineSeed)||npc.routineSeed<1||npc.routineSeed>0xffffffff||!Number.isFinite(npc.goalProgress)||npc.goalProgress<0||npc.goalProgress>100||!["active","completed"].includes(npc.goalStatus)||!npc.schedule||!["morning","afternoon","evening"].every(slot=>typeof npc.schedule[slot]==="string")))throw new Error("Invalid NPC record");
  if(w.organizations.some(org=>!Number.isFinite(org.members)||org.members<0||!Number.isFinite(org.treasury)||org.treasury<0))throw new Error("Invalid organization data");
  if(!w.market||Object.values(w.market).some(price=>!Number.isFinite(price)||price<1))throw new Error("Invalid market prices");
+ validateLivingLedger(w.livingLedger);
  if(w.pendingEvent&&!events.some(event=>event.id===w.pendingEvent))throw new Error("Unknown pending event");
  if(!w.stats||Object.values(w.stats).some(value=>!Number.isInteger(value)||value<0))throw new Error("Invalid simulation counters");
  return true;
@@ -134,7 +144,7 @@ function advanceCourse(player,id){
  return `${course.name} progress: ${player.courseProgress[id]}/3 study sessions.`;
 }
 export function act(state,action){
- const s=clone(state),p=s.player,cost=action.energy??(action.type==="training"?12:action.type==="spar"?14:action.type==="sleep"?0:8);
+ const s=clone(state),p=s.player,cost=ACTION_ENERGY_COST[action.type]??8;
  if(s.world.pendingEvent&&action.type!=="event")return fail(state,"Resolve the active event before taking another action.");
  if(action.type==="sleep"){
   if(p.timeOfDay<19*60&&p.energy>10)return fail(state,"It is too early to sleep. Finish your day or rest when exhausted.");
@@ -206,6 +216,7 @@ export function act(state,action){
  case "spell":{const sp=spells.find(item=>item.id===action.id);if(!sp)return fail(state,"Spell not found.");if(p.skills.magic<sp.skill)return fail(state,"Magic skill is too low to learn this spell.");if(!p.spellbook.includes(sp.id))p.spellbook.push(sp.id);p.focus=clamp(p.focus-2);if(sp.id==="mend"){p.health=clamp(p.health+5);p.energy=clamp(p.energy+4)}log(s,`Learned ${sp.name}: ${sp.description}`,"magic");break}
  case "travel":{const l=s.world.locations.find(item=>item.id===action.id);if(!l)return fail(state,"Location not found.");if(!l.unlocked){if(p.money<l.cost)return fail(state,"Not enough money to unlock this journey.");p.money-=l.cost;l.unlocked=true}p.location=l.name;p.energy=clamp(p.energy-12);p.reputation=clamp(p.reputation+1);log(s,`Traveled to ${l.name} in the ${l.region}.`,"discovery");break}
  case "buy":{const item=action.item,price=s.world.market[item];if(!price)return fail(state,"Item unavailable.");if(p.money<price)return fail(state,"Not enough bronze.");p.money-=price;if(item==="food"){p.health=clamp(p.health+8);p.mood=clamp(p.mood+4)}if(item==="books")p.focus=clamp(p.focus+8);if(item==="herbs")p.health=clamp(p.health+12);if(item==="materials")skillUp(p,"craft");log(s,"Purchased "+item+" for "+formatCurrency(price)+".","economy");break}
+ case "market-trade":{const good=goodsCatalog.find(item=>item.id===action.item),quantity=action.quantity,side=action.side;if(!good||!Number.isInteger(quantity)||quantity<1||quantity>100||!["buy","sell"].includes(side))return fail(state,"Choose a valid item, quantity, and trade direction.");const market=s.world.livingLedger.kingdoms.vaeldorn;if(side==="sell"&&(p.inventory[good.id]||0)<quantity)return fail(state,"You do not have enough of that good to sell.");const trade=tradeGoods(market,good.id,quantity,side);if(!trade.ok)return fail(state,trade.message);if(side==="buy"){if(p.money<trade.total)return fail(state,"Not enough bronze for this market order.");p.money-=trade.total;p.inventory[good.id]=(p.inventory[good.id]||0)+quantity}else{p.inventory[good.id]-=quantity;p.money+=trade.total} s.world.livingLedger.kingdoms.vaeldorn=trade.market;log(s,trade.message+" Total: "+formatCurrency(trade.total)+".","economy");break}
  case "event":{const ev=events.find(item=>item.id===s.world.pendingEvent),choice=ev?.choices.find(item=>item.label===action.choice);if(!choice)return fail(state,"Event choice not found.");for(const [key,value]of Object.entries(choice.effect)){if(key==="money")p.money=Math.max(0,p.money+value);else if(p.skills[key]!==undefined)skillUp(p,key,value);else if(p[key]!==undefined)p[key]=clamp(p[key]+value);else if(key==="relationship"){const n=s.world.npcs[0];n.relationship=clamp(n.relationship+value);p.relationships[n.id]=n.relationship}}log(s,choice.result,"event");s.world.pendingEvent=null;s.world.stats.events++;break}
  case "event-roll":{if(s.world.pendingEvent)return fail(state,"Resolve your current event first.");const pool=getEventsForLocation(p.location);if(!pool.length)return fail(state,"There are no local events available here yet.");s.world.pendingEvent=pool[randomIndex(s,pool.length)].id;log(s,"A new opportunity or challenge appeared nearby.","event");break}
  case "join":{const o=s.world.organizations.find(item=>item.id===action.id);if(!o)return fail(state,"Organization not found.");if(p.relationships[o.id])return fail(state,"Already a member.");p.relationships[o.id]=1;o.members++;p.influence=clamp(p.influence+2);log(s,`Joined ${o.name}. New opportunities may open.`,"social");break}
@@ -219,7 +230,7 @@ export function act(state,action){
  case "business-fire":{if(!p.business)return fail(state,"You do not own a business.");const r=dismissBusinessWorker(p.business);if(!r.ok)return fail(state,r.message);p.business=r.business;log(s,r.message,"economy");break}
  case "deposit":{const amount=action.amount;if(!Number.isInteger(amount)||amount<1||amount>p.money)return fail(state,"Deposit must be a whole-coin amount within your wallet.");p.money-=amount;p.finance.savings+=amount;log(s,"Deposited "+formatCurrency(amount)+" into personal savings.","economy");break}
  case "withdraw":{const amount=action.amount;if(!Number.isInteger(amount)||amount<1||amount>p.finance.savings)return fail(state,"Withdrawal must be within your savings balance.");p.finance.savings-=amount;p.money+=amount;log(s,"Withdrew "+formatCurrency(amount)+" from personal savings.","economy");break}
- case "property":if(p.properties.includes(action.id))return fail(state,"Already owned.");if(p.money<action.cost)return fail(state,"Not enough bronze.");p.money-=action.cost;p.properties.push(action.id);p.mood=clamp(p.mood+4);log(s,`Purchased ${action.name}. Your home life gained a little comfort.`,"economy");break;
+ case "property":{const property=PROPERTY_CATALOG.find(item=>item.id===action.id);if(!property)return fail(state,"Property not found.");if(p.properties.includes(property.id))return fail(state,"Already owned.");if(p.money<property.cost)return fail(state,"Not enough bronze.");p.money-=property.cost;p.properties.push(property.id);p.mood=clamp(p.mood+4);log(s,`Purchased ${property.name}. Your home life gained a little comfort.`,"economy");break;}
  case "advance":return advanceTime(s,action.days||1);
  default:return fail(state,"Unknown action.");
  }
@@ -230,37 +241,34 @@ function dailyUpdate(state){
  p.energy=clamp(p.energy+14);p.health=clamp(p.health+2);p.mood=clamp(p.mood-1);p.needs.rest=clamp(p.needs.rest+5);
  if(p.job){p.money+=p.job.salary;p.finance.lifetimeIncome+=p.job.salary;p.experience++;p.jobPerformance++;if(p.jobPerformance>=30){p.jobPerformance=0;p.reputation=clamp(p.reputation+2);log(state,"A monthly review at "+p.job.employer+" improved your reputation.","career")}}
  if(p.business){p.business=operateBusinessDay(p.business,p.reputation);if(p.business.lastDay.unitsSold>0||p.business.lastDay.profit!==0)log(state,"Business day: sold "+p.business.lastDay.unitsSold+" units, revenue "+formatCurrency(p.business.lastDay.revenue)+", costs "+formatCurrency(p.business.lastDay.costs)+", net "+formatCurrency(p.business.lastDay.profit)+".","economy")}
- for(const n of w.npcs){
-  const schedule=buildNpcSchedule(n,nextDay),activity=schedule.afternoon;
-  n.schedule=schedule;
-  if(n.activity!==activity){n.activity=activity;n.memories=(n.memories||[]).concat([{day:nextDay,activity,location:n.location,schedule:{...schedule}}]).slice(-20)}
-  n.ageDays=(n.ageDays||0)+1;
-  if(n.ageDays>=360){n.age++;n.ageDays=0;log(state,n.name+" celebrated another birthday.","world")}
-  if(nextDay%7===0){
-   n.wealth=Math.max(0,n.wealth+(n.job.toLowerCase().includes("student")?0:2));
-   if(n.goal&&n.memories?.length>0&&n.skill<20)n.skill=Math.min(20,n.skill+1);
-   if(n.goalStatus==="active")n.goalProgress=Math.min(100,(n.goalProgress||0)+(n.job.toLowerCase().includes("student")?1:2));
-   if(n.goalProgress>=100&&n.goalStatus==="active"){n.goalStatus="completed";log(state,n.name+" completed a long-term personal goal: "+n.goal+".","world")}
-  }
-  if(nextDay%30===0){
-   const job=n.job.toLowerCase(),chance=job.includes("caravan")||job.includes("planner")?0.35:job.includes("merchant")||job.includes("market")?0.2:0.08;
-   if(randomUnit(state)<chance){
-    const destinations=locations.filter(place=>place.name!==n.location);
-    if(destinations.length){const previous=n.location;n.location=destinations[randomIndex(state,destinations.length)].name;n.memories=(n.memories||[]).concat([{day:nextDay,activity:"Traveled from "+previous+" to "+n.location,location:n.location}]).slice(-20)}
-   }
-  }
+ const npcTick=simulateNpcDay(w.npcs,nextDay,p.location,buildNpcSchedule,locations);
+ w.npcs=npcTick.npcs;
+ w.npcOutcomes=[...(w.npcOutcomes||[]),...npcTick.outcomes].slice(-100);
+ w.npcHouseholdRecords=[...(w.npcHouseholdRecords||[]),...npcTick.householdRecords].slice(-100);
+ for(const outcome of npcTick.outcomes){
+  if(outcome.type==="goal-completed")log(state,outcome.npcId+" completed a personal goal: "+outcome.goal+".","world");
+  if(outcome.type==="employment-change")log(state,outcome.npcId+" advanced into "+outcome.job+".","career");
  }
  w.stats.days++;
  p.timeOfDay=DAY_START_MINUTES;
- p.day++;if(p.day>30){p.day=1;p.month++;if(p.month>3){p.month=1;p.season=(p.season+1)%4;if(p.season===0){p.age++;p.year++;w.stats.years++;log(state,"A new year begins. You are now "+p.age+".","milestone")}}}
+ p.day++;if(p.day>30){p.day=1;p.month++;for(const market of Object.values(w.livingLedger.kingdoms)){
+ const updated=simulateMarketMonth(market);w.livingLedger.kingdoms[market.kingdomId]=updated;
+ for(const event of updated.events||[]){
+  if(!w.livingLedger.chronicle.some(entry=>entry.id===event.id)){w.livingLedger.chronicle.unshift(event);w.livingLedger.chronicle=w.livingLedger.chronicle.slice(0,200);}
+  if(!w.chronicle.some(entry=>entry.eventId===event.id)){
+   const description=event.type==="regional-shock"?(event.payload.shockType+" affected regional conditions"):(event.type==="shock-recovery"?(event.payload.shockType+" recovery was recorded"):"A regional market event was recorded");
+   log(state,description+" in "+market.kingdomId+".","world-event");w.chronicle[0].eventId=event.id;
+  }
+ }
+}w.livingLedger.monthsSimulated++;if(p.month>3){p.month=1;p.season=(p.season+1)%4;if(p.season===0){p.age++;p.year++;w.stats.years++;log(state,"A new year begins. You are now "+p.age+".","milestone")}}}
  if(!w.pendingEvent&&randomUnit(state)<0.08){const pool=getEventsForLocation(p.location);if(pool.length){const ev=pool[randomIndex(state,pool.length)];w.pendingEvent=ev.id;log(state,"A local event is unfolding: "+ev.title+".","event")}}
 }
-export function advanceTime(state,days=1){if(!Number.isInteger(days)||days<1||days>360)return fail(state,"Advance between 1 and 360 days at a time.");if(state.world.pendingEvent)return fail(state,"Resolve the active event before advancing time.");const s=clone(state);for(let day=0;day<days;day++){dailyUpdate(s);}log(s,`Time advanced by ${days} day(s).`,"time");validateState(s);return {state:s,ok:true,message:`Advanced ${days} day(s).`}}
+export function advanceTime(state,days=1){if(!Number.isInteger(days)||days<1||days>360)return fail(state,"Advance between 1 and 360 days at a time.");if(state.world.pendingEvent)return fail(state,"Resolve the active event before advancing time.");const s=clone(state);let advancedDays=0;for(let day=0;day<days;day++){dailyUpdate(s);advancedDays++;if(s.world.pendingEvent)break;}log(s,`Time advanced by ${advancedDays} day(s).`,"time");validateState(s);return {state:s,ok:true,message:advancedDays<days?`Advanced ${advancedDays} day(s). A local event needs your attention.`:`Advanced ${advancedDays} day(s).`}}
 export function saveGame(state){try{validateState(state);const payload=JSON.stringify(state);localStorage.setItem(SAVE_KEY,payload);localStorage.setItem(SAVE_KEY+"-backup",payload);return true}catch{return false}}
-export function loadGame(){try{const raw=localStorage.getItem(SAVE_KEY)||localStorage.getItem(SAVE_KEY+"-backup")||localStorage.getItem("everrealm-save-v9-backup")||localStorage.getItem("everrealm-save-v9")||localStorage.getItem("everrealm-save-v8-backup")||localStorage.getItem("everrealm-save-v8")||localStorage.getItem("everrealm-save-v7-backup")||localStorage.getItem("everrealm-save-v7")||localStorage.getItem("everrealm-save-v6-backup")||localStorage.getItem("everrealm-save-v6")||localStorage.getItem("everrealm-save-v5-backup")||localStorage.getItem("everrealm-save-v5")||localStorage.getItem("everrealm-save-v4")||localStorage.getItem("everrealm-save-v3")||localStorage.getItem("everrealm-save-v2")||localStorage.getItem("everrealm-save-v1");if(!raw)return null;const parsed=JSON.parse(raw);if(parsed.version< SAVE_VERSION)return migrateSave(parsed);validateState(parsed);return parsed}catch{try{const backup=JSON.parse(localStorage.getItem(SAVE_KEY+"-backup"));if(backup.version<SAVE_VERSION)return migrateSave(backup);validateState(backup);return backup}catch{return null}}}
+export function loadGame(){const keys=[SAVE_KEY,SAVE_KEY+"-backup","everrealm-save-v10-backup","everrealm-save-v10","everrealm-save-v9-backup","everrealm-save-v9","everrealm-save-v8-backup","everrealm-save-v8","everrealm-save-v7-backup","everrealm-save-v7","everrealm-save-v6-backup","everrealm-save-v6","everrealm-save-v5-backup","everrealm-save-v5","everrealm-save-v4","everrealm-save-v3","everrealm-save-v2","everrealm-save-v1"];for(const key of keys){try{const raw=localStorage.getItem(key);if(!raw)continue;const parsed=JSON.parse(raw);const candidate=parsed.version<SAVE_VERSION?migrateSave(parsed):parsed;validateState(candidate);return candidate}catch{continue}}return null}
 function migrateBusinessRecord(oldBusiness){if(!oldBusiness)return null;const base=createBusiness(oldBusiness.name||"Traveling Goods");if(Number.isFinite(oldBusiness.cash)){const unitCost=Number.isFinite(oldBusiness.unitCost)?oldBusiness.unitCost:base.unitCost;return {...base,...oldBusiness,referencePrice:Number.isFinite(oldBusiness.referencePrice)?oldBusiness.referencePrice:unitCost*2,inventory:{...base.inventory,...oldBusiness.inventory},employees:Array.isArray(oldBusiness.employees)?oldBusiness.employees:[],lastDay:{...base.lastDay,...(oldBusiness.lastDay||{})},inventoryPurchasesTotal:oldBusiness.inventoryPurchasesTotal??0,ownerDrawTotal:oldBusiness.ownerDrawTotal??0,debtRepaidTotal:oldBusiness.debtRepaidTotal??0}}return {...base,cash:Math.max(0,oldBusiness.capital??20),daysOpen:Math.max(0,oldBusiness.daysOpen||0),profitTotal:oldBusiness.profit||0}} 
-export function migrateSave(old){if(!old||![1,2,3,4,5,6,7,8,9].includes(old.version))throw new Error("Unsupported legacy save");const s=freshGame(old.player||{});s.player={...s.player,...old.player,skills:{...s.player.skills,...old.player?.skills,swordsmanship:old.player?.skills?.swordsmanship||0},training:{magic:{...freshTraining().magic,...old.player?.training?.magic},swordsmanship:{...freshTraining().swordsmanship,...old.player?.training?.swordsmanship}},combat:old.player?.combat||{swordStyle:"balanced-form",weapon:{id:"practice-sword",condition:100},proficiency:{practiceSword:0}},location:"Vaeldorn",courseProgress:old.player?.courseProgress||{},jobPerformance:old.player?.jobPerformance||0,business:migrateBusinessRecord(old.player?.business),finance:old.player?.finance||{savings:0,debt:0,lifetimeIncome:0,lifetimeExpenses:0}};const previousWorld=old.world||{},previousDays=previousWorld.stats?.days||0;s.world={...s.world,chronicle:Array.isArray(previousWorld.chronicle)?previousWorld.chronicle:[],stats:previousWorld.stats||s.world.stats,market:previousWorld.market||s.world.market,events:Array.isArray(previousWorld.events)?previousWorld.events:[],pendingEvent:previousWorld.pendingEvent||null,rng:previousWorld.rng&&Number.isInteger(previousWorld.rng.seed)&&previousWorld.rng.seed>0&&previousWorld.rng.seed<=0xffffffff&&Number.isInteger(previousWorld.rng.draws)&&previousWorld.rng.draws>=0?previousWorld.rng:{seed:hashSeed(s.player.name+"|"+previousDays),draws:0},npcs:Array.isArray(previousWorld.npcs)?previousWorld.npcs.map(npc=>migrateNpcRecord(npc,previousDays)):s.world.npcs};s.version=SAVE_VERSION;validateState(s);return s}
+export function migrateSave(old){if(!old||![1,2,3,4,5,6,7,8,9,10].includes(old.version))throw new Error("Unsupported legacy save");const s=freshGame(old.player||{});s.player={...s.player,...old.player,skills:{...s.player.skills,...old.player?.skills,swordsmanship:old.player?.skills?.swordsmanship||0},training:{magic:{...freshTraining().magic,...old.player?.training?.magic},swordsmanship:{...freshTraining().swordsmanship,...old.player?.training?.swordsmanship}},combat:old.player?.combat||{swordStyle:"balanced-form",weapon:{id:"practice-sword",condition:100},proficiency:{practiceSword:0}},location:"Vaeldorn",courseProgress:old.player?.courseProgress||{},jobPerformance:old.player?.jobPerformance||0,business:migrateBusinessRecord(old.player?.business),inventory:old.player?.inventory||{},finance:old.player?.finance||{savings:0,debt:0,lifetimeIncome:0,lifetimeExpenses:0}};const previousWorld=old.world||{},previousDays=previousWorld.stats?.days||0;s.world={...s.world,chronicle:Array.isArray(previousWorld.chronicle)?previousWorld.chronicle:[],stats:previousWorld.stats||s.world.stats,market:previousWorld.market||s.world.market,livingLedger:previousWorld.livingLedger||s.world.livingLedger,events:Array.isArray(previousWorld.events)?previousWorld.events:[],pendingEvent:previousWorld.pendingEvent||null,rng:previousWorld.rng&&Number.isInteger(previousWorld.rng.seed)&&previousWorld.rng.seed>0&&previousWorld.rng.seed<=0xffffffff&&Number.isInteger(previousWorld.rng.draws)&&previousWorld.rng.draws>=0?previousWorld.rng:{seed:hashSeed(s.player.name+"|"+previousDays),draws:0},npcs:Array.isArray(previousWorld.npcs)?previousWorld.npcs.map(npc=>migrateNpcRecord(npc,previousDays)):s.world.npcs,npcOutcomes:Array.isArray(previousWorld.npcOutcomes)?previousWorld.npcOutcomes:[],npcHouseholdRecords:Array.isArray(previousWorld.npcHouseholdRecords)?previousWorld.npcHouseholdRecords:[]};s.version=SAVE_VERSION;validateState(s);return s}
 export function exportSave(state){return JSON.stringify(state,null,2)}
 export function importSave(json){const parsed=JSON.parse(json);const migrated=parsed.version<SAVE_VERSION?migrateSave(parsed):parsed;validateState(migrated);return migrated}
-export function resetGame(){localStorage.removeItem(SAVE_KEY);localStorage.removeItem(SAVE_KEY+"-backup");localStorage.removeItem("everrealm-save-v9");localStorage.removeItem("everrealm-save-v9-backup");localStorage.removeItem("everrealm-save-v8");localStorage.removeItem("everrealm-save-v8-backup");localStorage.removeItem("everrealm-save-v7");localStorage.removeItem("everrealm-save-v7-backup");localStorage.removeItem("everrealm-save-v6");localStorage.removeItem("everrealm-save-v6-backup");localStorage.removeItem("everrealm-save-v5");localStorage.removeItem("everrealm-save-v4");localStorage.removeItem("everrealm-save-v3");localStorage.removeItem("everrealm-save-v2");localStorage.removeItem(LEGACY_SAVE_KEY);return freshGame()}
+export function resetGame(){localStorage.removeItem(SAVE_KEY);localStorage.removeItem(SAVE_KEY+"-backup");localStorage.removeItem("everrealm-save-v10");localStorage.removeItem("everrealm-save-v10-backup");localStorage.removeItem("everrealm-save-v9");localStorage.removeItem("everrealm-save-v9-backup");localStorage.removeItem("everrealm-save-v8");localStorage.removeItem("everrealm-save-v8-backup");localStorage.removeItem("everrealm-save-v7");localStorage.removeItem("everrealm-save-v7-backup");localStorage.removeItem("everrealm-save-v6");localStorage.removeItem("everrealm-save-v6-backup");localStorage.removeItem("everrealm-save-v5");localStorage.removeItem("everrealm-save-v4");localStorage.removeItem("everrealm-save-v3");localStorage.removeItem("everrealm-save-v2");localStorage.removeItem(LEGACY_SAVE_KEY);return freshGame()}
 export {courses,jobs,spells,locations,events,trainingInstructors,swordStyles,sparringOpponents};
