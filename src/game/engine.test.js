@@ -805,7 +805,7 @@ test("business portfolio enforces its three-venture ownership limit",()=>{
 });
 
 
-import { PROPERTY_CATALOG, settleHousingDay } from "./housing.js";
+import { PROPERTY_CATALOG, settleHousingDay, ensureHousingState, validateHousingState } from "./housing.js";
 
 test("renting a room transfers daily rent to the regional landlord pool exactly once",()=>{
  let state=freshGame({seed:26026});
