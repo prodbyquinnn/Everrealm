@@ -842,6 +842,7 @@ test("player business sales and paid operating costs settle against finite regio
  const marketBefore=state.world.livingLedger.kingdoms.vaeldorn;
  const cashBefore=state.player.business.cash;
  const poolBefore=marketBefore.npcMarket.exchangePool;
+ marketBefore.goods.bread.demand=marketBefore.goods.bread.supply;
  const advanced=advanceTime(state,1);
  assert.equal(advanced.ok,true);
  const business=advanced.state.player.business;
