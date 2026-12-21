@@ -50,12 +50,14 @@ export function produceBusinessGoods(business,market){
  nextBusiness.inventory.inputs ||= {};
  const available=nextBusiness.inventory.inputs[inputGoodId]||0;
  const capacity=Math.min(20,2+nextBusiness.employees.length*2);
- const produced=Math.min(available,capacity,Math.max(0,1000-nextBusiness.inventory.goods));
+ const inputPerOutput=nextBusiness.inputPerOutput||1;
+ const productionCapacity=(nextBusiness.baseProduction??2)+nextBusiness.employees.length*(nextBusiness.productionPerWorker??2);
+ const produced=Math.min(Math.floor(available/inputPerOutput),productionCapacity,capacity,Math.max(0,1000-nextBusiness.inventory.goods));
  if(produced<1)return {business:nextBusiness,market:nextMarket,produced:0};
- nextBusiness.inventory.inputs[inputGoodId]-=produced;
+ nextBusiness.inventory.inputs[inputGoodId]-=produced*inputPerOutput;
  nextBusiness.inventory.goods+=produced;
  nextBusiness.productionTotal=(nextBusiness.productionTotal||0)+produced;
- nextBusiness.unitCost=Math.max(1,Math.round((nextBusiness.unitCost||2)*0.5+(nextMarket.goods[inputGoodId].price||1)*0.5));
+ nextBusiness.unitCost=Math.max(1,Math.round((nextBusiness.unitCost||2)*0.5+(nextMarket.goods[inputGoodId].price||1)*inputPerOutput*0.5));
  nextMarket.goods[productGoodId].supply+=produced;
  nextMarket.businessMarket.unitsProduced+=produced;
  recordTransaction(nextMarket,{id:"business-production",type:"production",businessId:business.id,inputGoodId,productGoodId,quantity:produced});
