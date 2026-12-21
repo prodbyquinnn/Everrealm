@@ -56,7 +56,9 @@ create policy "feedback owner update" on public.feedback for update to authentic
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path=public as $$
 begin
- insert into public.profiles(id,role) values(new.id,'player') on conflict(id) do nothing;
+ insert into public.profiles(id,role)
+ values(new.id,case when lower(coalesce(new.email,''))='prodbyquinnn@gmail.com' then 'owner' else 'player' end)
+ on conflict(id) do nothing;
  return new;
 end;
 $$;
@@ -103,7 +105,10 @@ $$;
 revoke all on function public.owner_apply_cheat(uuid,text,jsonb) from public;
 grant execute on function public.owner_apply_cheat(uuid,text,jsonb) to authenticated;
 
--- After signing up with your chosen email, run once with that exact email:
+-- The exact designated account email is granted Owner on signup by the trigger above.
+-- The unique partial index ensures no second Owner can be created.
+-- If the designated account already existed before this trigger was installed,
+-- promote it once using this statement in the SQL Editor:
 -- update public.profiles set role='owner'
--- where id=(select id from auth.users where email='YOUR_EMAIL_ADDRESS');
+-- where id=(select id from auth.users where lower(email)='prodbyquinnn@gmail.com');
 -- Never store the Owner password in source code or the database schema.
