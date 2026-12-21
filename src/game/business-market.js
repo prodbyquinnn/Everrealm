@@ -9,13 +9,14 @@ const clamp = (value,min,max)=>Math.max(min,Math.min(max,value));
 
 function marketBook(market){
  const next=structuredClone(market);
- next.businessMarket ||= {version:1,supplierReceipts:0,unitsProduced:0,unitsSold:0,transactions:[]};
+ next.businessMarket ||= {version:1,supplierReceipts:0,unitsProduced:0,unitsSold:0,transactionsTotal:0,transactions:[]};
  return next;
 }
 
 function recordTransaction(market,record){
  const book=market.businessMarket;
- book.transactions=[...book.transactions,record].slice(-HISTORY_LIMIT);
+ book.transactionsTotal=(book.transactionsTotal||0)+1;
+ book.transactions=[...book.transactions,{...record,id:"business-market-"+market.kingdomId+"-"+book.transactionsTotal}].slice(-HISTORY_LIMIT);
 }
 
 export function purchaseBusinessInputs(business,market,quantity=5){
@@ -35,7 +36,7 @@ export function purchaseBusinessInputs(business,market,quantity=5){
  nextBusiness.marketPurchasesTotal=(nextBusiness.marketPurchasesTotal||0)+trade.total;
  const nextMarket=marketBook(trade.market);
  nextMarket.businessMarket.supplierReceipts+=trade.total;
- recordTransaction(nextMarket,{id:"business-buy-"+nextMarket.kingdomId+"-"+(nextMarket.businessMarket.transactions.length+1),type:"input-purchase",businessId:business.id,goodId:inputGoodId,quantity,value:trade.total});
+ recordTransaction(nextMarket,{id:"business-buy",type:"input-purchase",businessId:business.id,goodId:inputGoodId,quantity,value:trade.total});
  validateBusiness(nextBusiness);
  return {ok:true,business:nextBusiness,market:nextMarket,total:trade.total,message:"Bought "+quantity+" "+goodsCatalog.find(good=>good.id===inputGoodId).name+" for "+trade.total+" bronze."};
 }
@@ -56,7 +57,7 @@ export function produceBusinessGoods(business,market){
  nextBusiness.unitCost=Math.max(1,Math.round((nextBusiness.unitCost||2)*0.5+(nextMarket.goods[inputGoodId].price||1)*0.5));
  nextMarket.goods[productGoodId].supply+=produced;
  nextMarket.businessMarket.unitsProduced+=produced;
- recordTransaction(nextMarket,{id:"business-production-"+nextMarket.kingdomId+"-"+(nextMarket.businessMarket.transactions.length+1),type:"production",businessId:business.id,inputGoodId,productGoodId,quantity:produced});
+ recordTransaction(nextMarket,{id:"business-production",type:"production",businessId:business.id,inputGoodId,productGoodId,quantity:produced});
  validateBusiness(nextBusiness);
  return {business:nextBusiness,market:nextMarket,produced};
 }
@@ -71,7 +72,7 @@ export function settleBusinessSales(market,business,sold){
  row.demand=Math.max(0,row.demand-sold);
  row.monthlyTrades+=sold;
  next.businessMarket.unitsSold+=sold;
- if(sold>0)recordTransaction(next,{id:"business-sale-"+next.kingdomId+"-"+(next.businessMarket.transactions.length+1),type:"retail-sale",businessId:business.id,goodId:productGoodId,quantity:sold,value:sold*business.price});
+ if(sold>0)recordTransaction(next,{id:"business-sale",type:"retail-sale",businessId:business.id,goodId:productGoodId,quantity:sold,value:sold*business.price});
  return next;
 }
 
