@@ -14,3 +14,6 @@ jobs:
       - run: npm install
       - run: npm test
       - run: npm run build
+        env:
+          VITE_SUPABASE_URL: "https://wbzxbgmubsyoqmnxqpgo.supabase.co"
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
