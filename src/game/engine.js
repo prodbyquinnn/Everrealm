@@ -241,7 +241,7 @@ export function act(state,action){
   break;
  }
  case "magic":{const progress=awardPractice(s,"magic",30);p.magic=p.skills.magic>=5?"Adept":p.skills.magic>=3?"Apprentice":p.skills.magic>=1?"Novice":"Unawakened";p.focus=clamp(p.focus-4);log(s,"Practiced magic. +"+progress.gainedXP+" practice XP; "+progress.remainingXP+"/"+progress.nextThreshold+" toward the next skill level.","magic");break}
- case "sleep":{dailyUpdate(s);p.energy=clamp(p.energy+50);p.health=clamp(p.health+4);p.mood=clamp(p.mood+6);p.needs.rest=clamp(p.needs.rest+25);log(s,"Slept through the night and began a new day.","time");break}
+ case "sleep":{p.energy=clamp(p.energy+50);p.health=clamp(p.health+4);p.mood=clamp(p.mood+6);p.needs.rest=clamp(p.needs.rest+25);log(s,"You rested for the night. The calendar advances only when you choose to begin the next month.","time");break}
  case "rest":p.energy=clamp(p.energy+35);p.health=clamp(p.health+5);p.mood=clamp(p.mood+6);p.needs.rest=clamp(p.needs.rest+20);log(s,"Rested and recovered.");break;
  case "course":{const c=getCourse(action.id);if(!c)return fail(state,"Course not found.");if(p.money<c.cost)return fail(state,"Not enough money for tuition.");if(p.courses.includes(c.id))return fail(state,"Already enrolled in this course.");p.money-=c.cost;p.courses.push(c.id);p.courseProgress[c.id]=0;log(s,`Enrolled in ${c.name}. Complete three focused study sessions to earn the credential.`,"education");break}
  case "apply":{const j=getJob(action.id);if(!j)return fail(state,"Job not found.");if(p.skills[j.skill]<j.required)return fail(state,`Need ${j.required} ${j.skill} skill to qualify.`);p.job={...j};p.occupation=j.title;p.jobPerformance=0;log(s,`Accepted a position as ${j.title} at ${j.employer}.`,"career");break}
@@ -297,12 +297,13 @@ export function act(state,action){
  case "property-unlease":{const result=cancelPropertyLease(p,action.id);if(!result.ok)return fail(state,result.message);log(s,result.message,"economy");break;}
  case "property-maintain":{const result=maintainProperty(p,action.id);if(!result.ok)return fail(state,result.message);log(s,result.message,"economy");break;}
  case "property-leave-rental":{const result=leaveRentalHome(p);if(!result.ok)return fail(state,result.message);log(s,result.message,"economy");break;}
+ case "advance-month":return advanceMonth(s);
  case "advance":return advanceTime(s,action.days||1);
  default:return fail(state,"Unknown action.");
  }
  p.health=clamp(p.health);p.energy=clamp(p.energy);p.focus=clamp(p.focus);p.mood=clamp(p.mood);p.reputation=clamp(p.reputation);syncActiveBusiness(p);validateState(s);return {state:s,ok:true,message:"Action completed."};
 }
-function dailyUpdate(state){
+function dailyUpdate(state,{suppressEvents=false}={}){
  const p=state.player,w=state.world,nextDay=w.stats.days+1;
  ensureBusinessPortfolio(p);ensureHousingState(p);
  p.energy=clamp(p.energy+14);p.health=clamp(p.health+2);p.mood=clamp(p.mood-1);p.needs.rest=clamp(p.needs.rest+5);
@@ -354,7 +355,25 @@ function dailyUpdate(state){
  }
  p.business=clone(p.businesses.find(item=>item.id===p.activeBusinessId)||p.businesses[0]||null);
 w.livingLedger.monthsSimulated++;const migration=simulatePopulationMigration(w.livingLedger);w.livingLedger=migration.ledger;if(migration.moved>0)log(state,migration.moved+" household(s) migrated between regions in response to safety, work, affordability, and regional conditions.","world-event");if(p.month>3){p.month=1;p.season=(p.season+1)%4;if(p.season===0){p.age++;p.year++;w.stats.years++;log(state,"A new year begins. You are now "+p.age+".","milestone")}}}
- if(!w.pendingEvent&&randomUnit(state)<0.08){const pool=getEventsForLocation(p.location);if(pool.length){const ev=pool[randomIndex(state,pool.length)];w.pendingEvent=ev.id;log(state,"A local event is unfolding: "+ev.title+".","event")}}
+ if(!suppressEvents&&!w.pendingEvent&&randomUnit(state)<0.08){const pool=getEventsForLocation(p.location);if(pool.length){const ev=pool[randomIndex(state,pool.length)];w.pendingEvent=ev.id;log(state,"A local event is unfolding: "+ev.title+".","event")}}
+}
+export function advanceMonth(state){
+ if(state.world.pendingEvent)return fail(state,"Resolve the active event before advancing the month.");
+ const s=clone(state),start={month:s.player.month,season:s.player.season,year:s.player.year};
+ let advancedDays=0;
+ while(advancedDays<31&&s.player.month===start.month&&s.player.season===start.season&&s.player.year===start.year){
+  dailyUpdate(s,{suppressEvents:true});advancedDays++;
+ }
+ if(s.player.month===start.month&&s.player.season===start.season&&s.player.year===start.year)return fail(state,"The calendar could not complete the current month.");
+ log(s,"A new month begins. Your work, studies, relationships, and the wider realm have moved forward.","time");
+ const pool=getEventsForLocation(s.player.location);
+ if(pool.length&&randomUnit(s)<0.55){
+  const event=pool[randomIndex(s,pool.length)];
+  s.world.pendingEvent=event.id;
+  log(s,"A new monthly event awaits your decision: "+event.title+".","event");
+ }
+ validateState(s);
+ return {state:s,ok:true,message:s.world.pendingEvent?"A month has passed. A new event needs your attention.":"A month has passed. Your life and the world have progressed."};
 }
 export function advanceTime(state,days=1){if(!Number.isInteger(days)||days<1||days>360)return fail(state,"Advance between 1 and 360 days at a time.");if(state.world.pendingEvent)return fail(state,"Resolve the active event before advancing time.");const s=clone(state);let advancedDays=0;for(let day=0;day<days;day++){dailyUpdate(s);advancedDays++;if(s.world.pendingEvent)break;}log(s,`Time advanced by ${advancedDays} day(s).`,"time");validateState(s);return {state:s,ok:true,message:advancedDays<days?`Advanced ${advancedDays} day(s). A local event needs your attention.`:`Advanced ${advancedDays} day(s).`}}
 export function saveGame(state){try{if(typeof localStorage==="undefined")return false;validateState(state);const backupKey=SAVE_KEY+"-backup";const current=localStorage.getItem(SAVE_KEY);let lastKnownGood=localStorage.getItem(backupKey);if(current){try{const parsed=JSON.parse(current);const previous=parsed?.format==="everrealm-save"?unwrapSave(parsed):parsed;const candidate=previous.version<SAVE_VERSION?migrateSave(previous):previous;ensureBusinessPortfolio(candidate.player);ensureHousingState(candidate.player);validateState(candidate);lastKnownGood=current}catch{}}const envelope=wrapSave(state,{tick:(state.world.stats.days*100000)+(state.world.stats.actions||0)});const payload=JSON.stringify(envelope);if(lastKnownGood)localStorage.setItem(backupKey,lastKnownGood);else if(!localStorage.getItem(backupKey))localStorage.setItem(backupKey,payload);localStorage.setItem(SAVE_KEY,payload);return true}catch{return false}}
