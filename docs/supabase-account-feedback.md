@@ -57,3 +57,10 @@ Players can submit feedback with or without signing in. Only a profile whose dat
 
 ## Honest current status
 The development branch now contains the account UI, Supabase client/service, two-slot cloud-save contract, Owner-only feedback/cheat SQL, and setup instructions. **This is not live or end-to-end verified yet.** A Supabase project, redirect configuration, environment values, account registration, and private Owner promotion are external setup steps that cannot be completed from the repository alone. Exact-head CI and a real desktop signup/two-slot/Owner/feedback test are still required before calling the feature complete.
+
+
+## Connected project configuration
+
+The project URL is configured in the GitHub Actions validation and Pages build workflows. Add the Supabase publishable key as a GitHub Actions repository variable named `VITE_SUPABASE_ANON_KEY` (Settings → Secrets and variables → Actions → Variables). This is a public browser key, not a service-role secret. Never add a service-role key to Vite or browser code.
+
+The signup trigger assigns the Owner role only to `prodbyquinnn@gmail.com`; every other new account receives the player role. The database's unique partial index prevents a second Owner. If that email already registered before the updated trigger was installed, run the one-time promotion SQL at the bottom of `supabase/schema.sql`.
