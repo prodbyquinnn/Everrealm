@@ -5,6 +5,12 @@ import { tradeGoods, goodsCatalog } from "./living-ledger.js";
 import { validateBusiness } from "./economy.js";
 
 const HISTORY_LIMIT = 100;
+export const BUSINESS_SUPPLIERS = [
+ {id:"grain-cooperative",name:"Vaeldorn Grain Cooperative",goodId:"grain"},
+ {id:"iron-traders",name:"Stonewake Iron Traders",goodId:"iron-ore"},
+ {id:"timber-collective",name:"Westmere Timber Collective",goodId:"timber"},
+ {id:"cloth-exchange",name:"Bellmarket Cloth Exchange",goodId:"cloth"}
+];
 const clamp = (value,min,max)=>Math.max(min,Math.min(max,value));
 
 function marketBook(market){
@@ -88,7 +94,80 @@ export function businessMarketDemandFactor(market,productGoodId="bread"){
 export function validateBusinessMarketState(state){
  if(!state||state.version!==1||![state.supplierReceipts,state.unitsProduced,state.unitsSold].every(value=>Number.isFinite(value)&&value>=0)||!Array.isArray(state.transactions)||state.transactions.length>HISTORY_LIMIT)throw new Error("Invalid business market history.");
  for(const record of state.transactions){
-  if(!record||typeof record.id!=="string"||!["input-purchase","production","retail-sale"].includes(record.type)||typeof record.businessId!=="string"||!Number.isInteger(record.quantity)||record.quantity<1)throw new Error("Invalid business market transaction.");
+  if(!record||typeof record.id!=="string"||!["input-purchase","contract-purchase","production","retail-sale"].includes(record.type)||typeof record.businessId!=="string"||!Number.isInteger(record.quantity)||record.quantity<1)throw new Error("Invalid business market transaction.");
  }
  return true;
+}
+
+
+export function createBusinessSupplierContract(business,market,quantity=5){
+ if(!business||!market||!Number.isInteger(quantity)||quantity<1||quantity>100)return {ok:false,business,message:"Choose a valid monthly supplier order between 1 and 100 units."};
+ const goodId=business.inputGoodId||"grain";
+ const supplier=BUSINESS_SUPPLIERS.find(item=>item.goodId===goodId);
+ if(!supplier)return {ok:false,business,message:"No approved regional supplier serves this business's input."};
+ const next=structuredClone(business);
+ next.supplierContracts ||= [];
+ if(next.supplierContracts.some(contract=>contract.active&&contract.goodId===goodId))return {ok:false,business,message:"An active contract already supplies this input."};
+ const contract={
+  id:business.id+"-supplier-"+(next.supplierContracts.length+1),
+  supplierId:supplier.id,
+  supplierName:supplier.name,
+  goodId,
+  quantity,
+  unitPriceCap:Math.max(1,Math.ceil((market.goods[goodId]?.price||1)*1.6)),
+  frequencyMonths:1,
+  nextDeliveryMonth:market.month+1,
+  deliveries:0,
+  totalSpent:0,
+  missedDeliveries:0,
+  lastDeliveryMonth:null,
+  active:true
+ };
+ next.supplierContracts.push(contract);
+ return {ok:true,business:next,contract,message:"Signed a monthly supply contract with "+supplier.name+" for "+quantity+" "+goodId+"."};
+}
+
+export function cancelBusinessSupplierContract(business,contractId){
+ if(!business||!Array.isArray(business.supplierContracts))return {ok:false,business,message:"No supplier contracts are recorded."};
+ const next=structuredClone(business),contract=next.supplierContracts.find(item=>item.id===contractId&&item.active);
+ if(!contract)return {ok:false,business,message:"Active supplier contract not found."};
+ contract.active=false;
+ return {ok:true,business:next,message:"Cancelled the supply contract with "+contract.supplierName+"."};
+}
+
+export function processBusinessSupplierContracts(business,market){
+ if(!business||!market)return {business,market,deliveries:[]};
+ let nextBusiness=structuredClone(business),nextMarket=market;
+ const deliveries=[];
+ nextBusiness.supplierContracts ||= [];
+ for(const contract of nextBusiness.supplierContracts){
+  if(!contract.active||contract.nextDeliveryMonth>nextMarket.month)continue;
+  const row=nextMarket.goods[contract.goodId];
+  if(!row||row.price>contract.unitPriceCap||row.supply<contract.quantity+1){
+   contract.missedDeliveries++;
+   contract.nextDeliveryMonth=nextMarket.month+contract.frequencyMonths;
+   continue;
+  }
+  const trade=tradeGoods(nextMarket,contract.goodId,contract.quantity,"buy");
+  if(!trade.ok||trade.unitPrice>contract.unitPriceCap||nextBusiness.cash<trade.total){
+   contract.missedDeliveries++;
+   contract.nextDeliveryMonth=nextMarket.month+contract.frequencyMonths;
+   continue;
+  }
+  nextBusiness.cash-=trade.total;
+  nextBusiness.inventory.inputs ||= {};
+  nextBusiness.inventory.inputs[contract.goodId]=(nextBusiness.inventory.inputs[contract.goodId]||0)+contract.quantity;
+  nextBusiness.marketPurchasesTotal=(nextBusiness.marketPurchasesTotal||0)+trade.total;
+  nextBusiness.inventoryPurchasesTotal+=trade.total;
+  contract.deliveries++;
+  contract.totalSpent+=trade.total;
+  contract.lastDeliveryMonth=nextMarket.month;
+  contract.nextDeliveryMonth=nextMarket.month+contract.frequencyMonths;
+  nextMarket=marketBook(trade.market);
+  nextMarket.businessMarket.supplierReceipts+=trade.total;
+  recordTransaction(nextMarket,{type:"contract-purchase",businessId:business.id,goodId:contract.goodId,quantity:contract.quantity,value:trade.total});
+  deliveries.push({contractId:contract.id,goodId:contract.goodId,quantity:contract.quantity,total:trade.total,supplierName:contract.supplierName});
+ }
+ validateBusiness(nextBusiness);
+ return {business:nextBusiness,market:nextMarket,deliveries};
 }
