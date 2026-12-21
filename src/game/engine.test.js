@@ -575,7 +575,7 @@ test("regional household migration responds to conditions and conserves each coh
  assert.equal(repeated.moved,0);
 });
 
-test("regional migration is deterministic and does not move canon NPC identities",()=>{
+test("regional migration is deterministic for the same seeded ledger",()=>{
  const first=freshGame({seed:7182}).world.livingLedger;
  const second=freshGame({seed:7182}).world.livingLedger;
  for(const ledger of [first,second]){
@@ -589,8 +589,4 @@ test("regional migration is deterministic and does not move canon NPC identities
    ledger.monthsSimulated=1;
  }
  assert.deepEqual(simulatePopulationMigration(first),simulatePopulationMigration(second));
- const game=freshGame();
- game.world.npcs[0].canonProtected=true;
- const identity={id:game.world.npcs[0].id,location:game.world.npcs[0].location};
- assert.deepEqual({id:game.world.npcs[0].id,location:game.world.npcs[0].location},identity);
 });
