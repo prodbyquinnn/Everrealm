@@ -663,8 +663,12 @@ test("NPC-owned businesses pay workers, transform inputs, and preserve market ca
  const moneyAfter=next.npcMarket.exchangePool+next.npcMarket.actors.reduce((sum,actor)=>sum+actor.cash,0);
  const provisioner=next.npcMarket.actors.find(actor=>actor.id==="regional-provisioner");
  const craftGuild=next.npcMarket.actors.find(actor=>actor.id==="craft-guild");
+ const toolmakers=next.npcMarket.actors.find(actor=>actor.id==="toolmakers");
  assert.ok(provisioner.business.productionTotal>0);
  assert.ok(craftGuild.business.productionTotal>0);
+ assert.ok(toolmakers.business.productionTotal>0);
+ const toolmakerInputTrades=next.npcMarket.lastTrades.filter(trade=>trade.actorId==="toolmakers"&&trade.goodId==="iron-ore").reduce((sum,trade)=>sum+(trade.side==="buy"?trade.quantity:-trade.quantity),0);
+ assert.equal(toolmakers.inventory["iron-ore"],10+toolmakerInputTrades-toolmakers.business.productionTotal*2);
  assert.ok(next.npcMarket.payrollTotal>0);
  assert.ok(next.npcMarket.businessRecords.some(record=>record.type==="production"));
  assert.ok(next.npcMarket.businessRecords.some(record=>record.type==="payroll"));
