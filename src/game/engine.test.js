@@ -22,7 +22,7 @@ function advanceDaysResolvingEvents(state,days){
  return current;
 }
 
-import {applyKingdomShock} from "./living-ledger.js";
+import {applyKingdomShock,simulateNpcMarketMonth} from "./living-ledger.js";
 
 
 test("engine owns action energy costs and ignores caller overrides",()=>{
@@ -651,4 +651,36 @@ test("legacy v11 business records remain valid and can receive production inputs
  const result=purchaseBusinessInputs(legacy,market,1);
  assert.equal(result.ok,true);
  assert.equal(result.business.inventory.inputs.grain,1);
+});
+
+
+test("NPC-owned businesses pay workers, transform inputs, and preserve market cash",()=>{
+ const state=freshGame({seed:24026});
+ const market=state.world.livingLedger.kingdoms.vaeldorn;
+ market.month=1;
+ const moneyBefore=market.npcMarket.exchangePool+market.npcMarket.actors.reduce((sum,actor)=>sum+actor.cash,0);
+ const next=simulateNpcMarketMonth(market);
+ const moneyAfter=next.npcMarket.exchangePool+next.npcMarket.actors.reduce((sum,actor)=>sum+actor.cash,0);
+ const provisioner=next.npcMarket.actors.find(actor=>actor.id==="regional-provisioner");
+ const craftGuild=next.npcMarket.actors.find(actor=>actor.id==="craft-guild");
+ assert.ok(provisioner.business.productionTotal>0);
+ assert.ok(craftGuild.business.productionTotal>0);
+ assert.ok(next.npcMarket.payrollTotal>0);
+ assert.ok(next.npcMarket.businessRecords.some(record=>record.type==="production"));
+ assert.ok(next.npcMarket.businessRecords.some(record=>record.type==="payroll"));
+ assert.equal(moneyAfter,moneyBefore);
+});
+
+test("legacy NPC market actors gain business blueprints without resetting their balances",()=>{
+ const state=freshGame({seed:24027});
+ const market=state.world.livingLedger.kingdoms.vaeldorn;
+ const cashBefore=market.npcMarket.actors.map(actor=>actor.cash);
+ delete market.npcMarket.businessRecords;
+ delete market.npcMarket.payrollTotal;
+ for(const actor of market.npcMarket.actors)delete actor.business;
+ market.month=1;
+ const next=simulateNpcMarketMonth(market);
+ assert.ok(next.npcMarket.actors.some(actor=>actor.business?.productionTotal>=0));
+ assert.deepEqual(next.npcMarket.actors.map(actor=>actor.id),market.npcMarket.actors.map(actor=>actor.id));
+ assert.equal(next.npcMarket.actors[0].cash,cashBefore[0]);
 });
