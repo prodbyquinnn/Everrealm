@@ -98,8 +98,14 @@ export function maintainProperty(player,propertyId){
  return {ok:true,message:"Maintained "+spec.name+". Condition is now "+Math.round(property.condition)+"%."};
 }
 export function settleHousingDay(player,npcs,ledger,day){
- const nextPlayer=clone(player),nextNpcs=clone(npcs),nextLedger=clone(ledger),housing=ensureHousingState(nextPlayer);
- if(housing.lastSettledDay>=day)return {player:nextPlayer,npcs:nextNpcs,ledger:nextLedger,records:[]};
+ const nextPlayer=clone(player),housing=ensureHousingState(nextPlayer);
+ if(housing.lastSettledDay>=day)return {player:nextPlayer,npcs,ledger,records:[]};
+ if(!housing.rentalHome&&!housing.ownedProperties.length){
+  housing.lastSettledDay=day;
+  return {player:nextPlayer,npcs,ledger,records:[]};
+ }
+ const hasTenants=housing.ownedProperties.some(property=>property.occupantId);
+ const nextNpcs=hasTenants?clone(npcs):npcs,nextLedger=clone(ledger);
  const records=[];
  const homeSpec=housing.homeId==="rented-room"?{id:"rented-room",service:"market-access"}:propertyFor(housing.homeId);
  const homeMarket=nextLedger.kingdoms.vaeldorn;
