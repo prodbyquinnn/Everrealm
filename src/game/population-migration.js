@@ -43,10 +43,17 @@ export function simulatePopulationMigration(ledger) {
     market,
     ...regionalAttractiveness(market),
   })).sort((a, b) => a.id.localeCompare(b.id));
+  // Household cohorts can only move when both ends have an open, traversable
+  // regional route. A blockade or severe route risk must not be bypassed by
+  // the aggregate migration layer.
+  const reachable = regions.filter(region =>
+    region.market.routes?.active !== false && (region.market.routes?.risk ?? 0) < 70
+  );
   const records = [];
   for (const cohortId of ["modest", "working", "affluent"]) {
-    const source = [...regions].sort((a, b) => a.score - b.score || a.id.localeCompare(b.id))[0];
-    const destination = [...regions].filter(region => region.id !== source.id)
+    if (reachable.length < 2) break;
+    const source = [...reachable].sort((a, b) => a.score - b.score || a.id.localeCompare(b.id))[0];
+    const destination = [...reachable].filter(region => region.id !== source.id)
       .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))[0];
     if (!source || !destination || destination.score - source.score < 8) continue;
     const sourceCohort = source.market.householdDemand?.cohorts?.find(item => item.id === cohortId);
