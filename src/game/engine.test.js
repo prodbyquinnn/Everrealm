@@ -866,3 +866,15 @@ test("business sales cannot exceed the regional exchange pool",()=>{
  assert.equal(settled.npcMarket.exchangePool,2);
  assert.equal(settled.businessMarket.retailDisbursements,4);
 });
+
+
+test("daily business market settlement is idempotent",()=>{
+ const business=operateBusinessDay({...createBusiness(),cash:20},0,1,10);
+ const market=freshGame().world.livingLedger.kingdoms.vaeldorn;
+ const first=settleBusinessSales(market,business,business.lastDay.unitsSold);
+ const second=settleBusinessSales(first,business,business.lastDay.unitsSold);
+ assert.equal(second.npcMarket.exchangePool,first.npcMarket.exchangePool);
+ assert.equal(second.businessMarket.retailDisbursements,first.businessMarket.retailDisbursements);
+ assert.equal(second.businessMarket.operatingReceipts,first.businessMarket.operatingReceipts);
+ assert.equal(second.businessMarket.transactionsTotal,first.businessMarket.transactionsTotal);
+});
