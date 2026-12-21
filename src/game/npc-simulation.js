@@ -66,12 +66,15 @@ export function applyNpcLifecycle(npc, day, daysPerYear=360) {
 export function resolveEmployment(npc, day) {
   const next=ensureNpcSimulationFields(npc);
   if(next.goalStatus==="completed" && /senior|recognized|independent|establish|open|bursary/i.test(next.goal||"")){
+    const outcomeId="npc-employment-"+next.id+"-"+stableHash(next.goal);
+    if(next.employment.appliedGoalOutcomeId===outcomeId) return {npc:next,outcome:null};
     if(/senior/i.test(next.goal)&&!next.job.toLowerCase().includes("senior")) next.job="Senior "+next.job;
-    else if(/open|independent|establish/i.test(next.goal)&&!next.job.toLowerCase().includes("owner")) next.job=next.job+" (independent)";
+    else if(/open|independent|establish/i.test(next.goal)&&!next.job.toLowerCase().includes("independent")) next.job=next.job+" (independent)";
     else if(/bursary/i.test(next.goal)) next.job="Bursary student";
     next.employment.jobTitle=next.job;
     next.employment.wage=Math.max(next.employment.wage||0,Math.round((next.wealth||0)/75));
-    return {npc:next,outcome:{id:"npc-employment-"+next.id+"-"+day,type:"employment-change",npcId:next.id,day,job:next.job,regionId:next.location}};
+    next.employment.appliedGoalOutcomeId=outcomeId;
+    return {npc:next,outcome:{id:outcomeId,type:"employment-change",npcId:next.id,day,job:next.job,regionId:next.location}};
   }
   return {npc:next,outcome:null};
 }

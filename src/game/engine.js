@@ -1,8 +1,11 @@
 import { seasons, locations, courses, jobs, spells, npcSeed, events, organizations, trainingInstructors, swordStyles, sparringOpponents } from "./content.js";
 import { canon } from "./canon.js";
 import { createLivingLedger, validateLivingLedger, simulateMarketMonth, tradeGoods, goodsCatalog } from "./living-ledger.js";
-import { BUSINESS_STARTUP_COST, createBusiness, validateBusiness, operateBusinessDay, restockBusiness, investBusiness, changeBusinessPrice, drawBusiness, repayBusinessDebt, hireBusinessWorker, dismissBusinessWorker, formatCurrency } from "./economy.js";
+import { BUSINESS_STARTUP_COST, BUSINESS_CATALOG, BUSINESS_LIMIT, getBusinessType, createBusiness, validateBusiness, operateBusinessDay, investBusiness, changeBusinessPrice, drawBusiness, repayBusinessDebt, hireBusinessWorker, dismissBusinessWorker, formatCurrency } from "./economy.js";
 import { simulateNpcDay } from "./npc-simulation.js";
+import { simulatePopulationMigration } from "./population-migration.js";
+import { PROPERTY_CATALOG, createHousingState, ensureHousingState, validateHousingState, purchaseProperty, rentHome, setHome, leaseProperty, cancelPropertyLease, maintainProperty, leaveRentalHome, settleHousingDay } from "./housing.js";
+import { purchaseBusinessInputs, produceBusinessGoods, settleBusinessSales, businessMarketDemandFactor, businessMarketSettlementCapacity, createBusinessSupplierContract, cancelBusinessSupplierContract, processBusinessSupplierContracts } from "./business-market.js";
 
 export const SAVE_KEY = "everrealm-save-v11";
 export const LEGACY_SAVE_KEY = "everrealm-save-v1";
@@ -44,12 +47,8 @@ function migrateNpcRecord(npc,day){
  migrated.activity=typeof npc.activity==="string"&&npc.activity!=="At home"?npc.activity:migrated.schedule.afternoon;
  return migrated;
 }
-const ACTION_MINUTES = {study:90,"study-course":120,train:60,craft:90,social:60,explore:180,training:90,"repair-weapon":30,spar:60,magic:60,rest:60,course:30,apply:30,spell:30,travel:60,buy:15,event:15,"event-roll":15,join:30,business:120,"business-invest":15,"business-restock":30,"business-price":15,"business-hire":30,"business-fire":30,"business-draw":10,"business-repay":10,"market-trade":15,deposit:10,withdraw:10,property:60};
-const ACTION_ENERGY_COST = {sleep:0,rest:0,"event-roll":0,"repair-weapon":0,property:0,business:0,"business-invest":0,"business-restock":0,"business-price":0,"business-hire":0,"business-fire":0,"business-draw":0,"business-repay":0,deposit:0,withdraw:0,training:12,spar:14};
-const PROPERTY_CATALOG = [
- {id:"room",name:"Market-side room",cost:40},
- {id:"cottage",name:"Garden cottage",cost:90}
-];
+const ACTION_MINUTES = {study:90,"study-course":120,train:60,craft:90,social:60,explore:180,training:90,"repair-weapon":30,spar:60,magic:60,rest:60,course:30,apply:30,spell:30,travel:60,buy:15,event:0,"event-roll":15,join:30,business:120,"business-invest":15,"business-restock":30,"business-price":15,"business-hire":30,"business-fire":30,"business-draw":10,"business-repay":10,"business-select":0,"business-contract":15,"business-contract-cancel":0,"market-trade":15,deposit:10,withdraw:10,property:60,"property-rent":30,"property-home":15,"property-lease":30,"property-unlease":0,"property-maintain":30,"property-leave-rental":0};
+const ACTION_ENERGY_COST = {sleep:0,rest:0,event:0,"event-roll":0,"repair-weapon":0,property:0,business:0,"business-invest":0,"business-restock":0,"business-price":0,"business-hire":0,"business-fire":0,"business-draw":0,"business-repay":0,"business-select":0,"business-contract":0,"business-contract-cancel":0,deposit:0,withdraw:0,"property-rent":0,"property-home":0,"property-lease":0,"property-unlease":0,"property-maintain":0,"property-leave-rental":0,training:12,spar:14};
 const makeId = state => {const base="log-"+state.world.stats.days+"-"+state.world.stats.actions+"-"+state.world.chronicle.length;let id=base,suffix=1;while(state.world.chronicle.some(entry=>entry.id===id)){id=base+"-"+suffix++;}return id;};
 const log = (state,text,kind="personal") => {
   state.world.chronicle.unshift({id:makeId(state),date:dateLabel(state),text,kind});
@@ -59,6 +58,31 @@ export const dateLabel = state => `${seasons[state.player.season]} ${state.playe
 export const totalSkill = state => Object.values(state.player.skills).reduce((sum,value)=>sum+value,0);
 export const getCourse = id => courses.find(item=>item.id===id);
 export const getJob = id => jobs.find(item=>item.id===id);
+
+function ensureBusinessPortfolio(player){
+ if(!Array.isArray(player.businesses))player.businesses=player.business?[clone(player.business)]:[];
+ if(player.business){
+  const index=player.businesses.findIndex(item=>item.id===player.business.id);
+  if(index<0)player.businesses.push(clone(player.business));
+  else if(!player.activeBusinessId||player.activeBusinessId===player.business.id)player.businesses[index]=clone(player.business);
+  player.activeBusinessId=player.business.id;
+ }else if(player.activeBusinessId){
+  player.business=clone(player.businesses.find(item=>item.id===player.activeBusinessId)||null);
+ }
+ if(!player.business&&player.businesses.length){
+  player.business=clone(player.businesses[0]);
+  player.activeBusinessId=player.business.id;
+ }
+}
+function syncActiveBusiness(player){
+ if(!player.business)return;
+ if(!Array.isArray(player.businesses))player.businesses=[];
+ const index=player.businesses.findIndex(item=>item.id===player.business.id);
+ if(index<0)player.businesses.push(clone(player.business));
+ else player.businesses[index]=clone(player.business);
+ player.activeBusinessId=player.business.id;
+}
+
 
 const eventLocations = {
  "lost-purse":["bellmarket"], "study-circle":["highward"], "market-festival":["bellmarket"],
@@ -75,7 +99,7 @@ export function getEventsForLocation(locationName) {
 export function freshGame(character={}) {
  return {
   version:SAVE_VERSION,
-  player:{name:character.name?.trim()||"Arielle Veyne",pronouns:character.pronouns||"they/them",age:16,year:1042,season:0,month:1,day:1,timeOfDay:8*60,location:"Vaeldorn",occupation:"Unemployed",education:"No qualifications yet",magic:"Unawakened",money:50,health:100,energy:85,mood:75,focus:70,reputation:5,influence:0,needs:{rest:70,social:50,learning:50},skills:{knowledge:1,magic:0,swordsmanship:0,business:1,craft:0,exploration:0,social:1,fitness:1},training:freshTraining(),combat:{swordStyle:"balanced-form",weapon:{id:"practice-sword",condition:100},proficiency:{practiceSword:0}},traits:["Curious","Determined"],courses:[],courseProgress:{},credentials:[],job:null,experience:0,jobPerformance:0,spellbook:[],properties:[],business:null,inventory:{},finance:{savings:0,debt:0,lifetimeIncome:0,lifetimeExpenses:0},relationships:{}},
+  player:{name:character.name?.trim()||"Arielle Veyne",pronouns:character.pronouns||"they/them",age:16,year:1042,season:0,month:1,day:1,timeOfDay:8*60,location:"Vaeldorn",occupation:"Unemployed",education:"No qualifications yet",magic:"Unawakened",money:50,health:100,energy:85,mood:75,focus:70,reputation:5,influence:0,needs:{rest:70,social:50,learning:50},skills:{knowledge:1,magic:0,swordsmanship:0,business:1,craft:0,exploration:0,social:1,fitness:1},training:freshTraining(),combat:{swordStyle:"balanced-form",weapon:{id:"practice-sword",condition:100},proficiency:{practiceSword:0}},traits:["Curious","Determined"],courses:[],courseProgress:{},credentials:[],job:null,experience:0,jobPerformance:0,spellbook:[],properties:[],housing:createHousingState(),business:null,businesses:[],activeBusinessId:null,inventory:{},finance:{savings:0,debt:0,lifetimeIncome:0,lifetimeExpenses:0},relationships:{}},
   world:{setting:{title:canon.title,canonAuthority:"approved-story-bible",timelineMode:"canon-respectful"},npcOutcomes:[],npcHouseholdRecords:[],locations:locations.map(item=>({...item})),npcs:npcSeed.map(createNpcState),organizations:organizations.map(item=>({...item})),market:{food:4,books:8,herbs:5,materials:10},livingLedger:createLivingLedger(createWorldSeed(character)),events:[],pendingEvent:null,chronicle:[],rng:{seed:createWorldSeed(character),draws:0},stats:{actions:0,days:0,years:0,events:0}},
   settings:{autosave:true,compact:false}
  };
@@ -94,6 +118,10 @@ export function validateState(state){
  if(!p.skills||Object.values(p.skills).some(value=>!Number.isFinite(value)||value<0||value>100000))throw new Error("Invalid skill values");
  if(!p.finance||![p.finance.savings,p.finance.debt,p.finance.lifetimeIncome,p.finance.lifetimeExpenses].every(value=>Number.isFinite(value)&&value>=0))throw new Error("Invalid personal finance ledger");
  if(p.business)validateBusiness(p.business);
+ if(p.housing)validateHousingState(p.housing,p.properties);
+ if(p.businesses!==undefined&&(!Array.isArray(p.businesses)||p.businesses.length>BUSINESS_LIMIT||new Set(p.businesses.map(item=>item.id)).size!==p.businesses.length))throw new Error("Invalid business portfolio");
+ if(Array.isArray(p.businesses))for(const business of p.businesses)validateBusiness(business);
+ if(p.activeBusinessId!==undefined&&p.activeBusinessId!==null&&(!Array.isArray(p.businesses)||!p.businesses.some(item=>item.id===p.activeBusinessId)))throw new Error("Invalid active business selection");
  if(!p.combat||!swordStyles.some(style=>style.id===p.combat.swordStyle)||p.combat.weapon?.id!=="practice-sword"||!Number.isInteger(p.combat.weapon.condition)||p.combat.weapon.condition<0||p.combat.weapon.condition>100||!Number.isInteger(p.combat.proficiency?.practiceSword)||p.combat.proficiency.practiceSword<0)throw new Error("Invalid combat equipment or style");
  if(!p.training||!Number.isInteger(w.stats?.days)||!["magic","swordsmanship"].every(track=>{const record=p.training[track];return record&&["sessions","practiceXP","dailySessions",...(track==="magic"?["control","theory"]:["technique","footwork"])].every(key=>Number.isInteger(record[key])&&record[key]>=0&&record[key]<=1000000)&&Number.isInteger(record.lastTrainingDay)&&record.lastTrainingDay>=-1&&record.lastTrainingDay<=w.stats.days&&record.dailySessions<=100;}))throw new Error("Invalid combat training record");
  if(!p.needs||Object.values(p.needs).some(value=>!Number.isFinite(value)||value<0||value>100))throw new Error("Invalid needs values");
@@ -145,6 +173,7 @@ function advanceCourse(player,id){
 }
 export function act(state,action){
  const s=clone(state),p=s.player,cost=ACTION_ENERGY_COST[action.type]??8;
+ ensureBusinessPortfolio(p);ensureHousingState(p);
  if(s.world.pendingEvent&&action.type!=="event")return fail(state,"Resolve the active event before taking another action.");
  if(action.type==="sleep"){
   if(p.timeOfDay<19*60&&p.energy>10)return fail(state,"It is too early to sleep. Finish your day or rest when exhausted.");
@@ -220,9 +249,37 @@ export function act(state,action){
  case "event":{const ev=events.find(item=>item.id===s.world.pendingEvent),choice=ev?.choices.find(item=>item.label===action.choice);if(!choice)return fail(state,"Event choice not found.");for(const [key,value]of Object.entries(choice.effect)){if(key==="money")p.money=Math.max(0,p.money+value);else if(p.skills[key]!==undefined)skillUp(p,key,value);else if(p[key]!==undefined)p[key]=clamp(p[key]+value);else if(key==="relationship"){const n=s.world.npcs[0];n.relationship=clamp(n.relationship+value);p.relationships[n.id]=n.relationship}}log(s,choice.result,"event");s.world.pendingEvent=null;s.world.stats.events++;break}
  case "event-roll":{if(s.world.pendingEvent)return fail(state,"Resolve your current event first.");const pool=getEventsForLocation(p.location);if(!pool.length)return fail(state,"There are no local events available here yet.");s.world.pendingEvent=pool[randomIndex(s,pool.length)].id;log(s,"A new opportunity or challenge appeared nearby.","event");break}
  case "join":{const o=s.world.organizations.find(item=>item.id===action.id);if(!o)return fail(state,"Organization not found.");if(p.relationships[o.id])return fail(state,"Already a member.");p.relationships[o.id]=1;o.members++;p.influence=clamp(p.influence+2);log(s,`Joined ${o.name}. New opportunities may open.`,"social");break}
- case "business":if(p.business)return fail(state,"You already own a small business.");if(p.money<BUSINESS_STARTUP_COST)return fail(state,"Starting a business costs "+formatCurrency(BUSINESS_STARTUP_COST)+".");p.money-=BUSINESS_STARTUP_COST;p.business=createBusiness();log(s,"Founded a traveling-goods stall with opening cash and initial stock. The business now keeps its own books.","economy");break;
+ case "business":{
+  if(p.businesses.length>=BUSINESS_LIMIT)return fail(state,"Your current portfolio is at its limit of "+BUSINESS_LIMIT+" businesses.");
+  const type=getBusinessType(action.businessType||"merchant-stall");
+  if(!type)return fail(state,"That business type is not available.");
+  if(p.money<type.startupCost)return fail(state,"Starting a "+type.name+" costs "+formatCurrency(type.startupCost)+".");
+  const sameType=p.businesses.filter(item=>item.businessType===type.id).length;
+  const id=type.id==="merchant-stall"&&sameType===0?"traveling-goods":type.id+"-"+(sameType+1);
+  const business=createBusiness(type.name,type.id,id);business.regionId="vaeldorn";
+  p.money-=type.startupCost;p.businesses.push(business);p.business=clone(business);p.activeBusinessId=business.id;
+  log(s,"Founded "+type.name+" in Vaeldorn. It now operates as part of your business portfolio.","economy");break;
+ }
+ case "business-select":{
+  const selected=p.businesses.find(item=>item.id===action.id);
+  if(!selected)return fail(state,"That business is not in your portfolio.");
+  p.business=clone(selected);p.activeBusinessId=selected.id;log(s,"Switched management to "+selected.name+".","economy");break;
+ }
+ case "business-contract":{
+  if(!p.business)return fail(state,"You do not own a business.");
+  const regionId=p.business.regionId||"vaeldorn",market=s.world.livingLedger.kingdoms[regionId];
+  const result=createBusinessSupplierContract(p.business,market,action.quantity??5);
+  if(!result.ok)return fail(state,result.message);
+  p.business=result.business;log(s,result.message+" Delivery begins next month.","economy");break;
+ }
+ case "business-contract-cancel":{
+  if(!p.business)return fail(state,"You do not own a business.");
+  const result=cancelBusinessSupplierContract(p.business,action.id);
+  if(!result.ok)return fail(state,result.message);
+  p.business=result.business;log(s,result.message,"economy");break;
+ }
  case "business-invest":{if(!p.business)return fail(state,"You do not own a business.");const amount=action.amount;if(!Number.isInteger(amount)||amount<1||amount>p.money)return fail(state,"Investment must be a whole-bronze amount within your available wallet.");const r=investBusiness(p.business,amount);if(!r.ok)return fail(state,r.message);p.money-=amount;p.business=r.business;log(s,r.message,"economy");break}
- case "business-restock":{if(!p.business)return fail(state,"You do not own a business.");const r=restockBusiness(p.business,action.quantity??5);if(!r.ok)return fail(state,r.message);p.business=r.business;log(s,r.message,"economy");break}
+ case "business-restock":{if(!p.business)return fail(state,"You do not own a business.");const regionId=p.business.regionId||"vaeldorn";const market=s.world.livingLedger.kingdoms[regionId];if(!market)return fail(state,"Your business is not connected to a known regional market.");const r=purchaseBusinessInputs(p.business,market,action.quantity??5);if(!r.ok)return fail(state,r.message);p.business={...r.business,regionId};s.world.livingLedger.kingdoms[regionId]=r.market;log(s,r.message+" Inputs are ready for production.","economy");break}
  case "business-price":{if(!p.business)return fail(state,"You do not own a business.");const r=changeBusinessPrice(p.business,action.price);if(!r.ok)return fail(state,r.message);p.business=r.business;log(s,r.message,"economy");break}
  case "business-draw":{if(!p.business)return fail(state,"You do not own a business.");const amount=action.amount;const r=drawBusiness(p.business,amount);if(!r.ok)return fail(state,r.message);p.business=r.business;p.money+=amount;log(s,r.message,"economy");break}
  case "business-repay":{if(!p.business)return fail(state,"You do not own a business.");const r=repayBusinessDebt(p.business,action.amount);if(!r.ok)return fail(state,r.message);p.business=r.business;log(s,r.message,"economy");break}
@@ -230,21 +287,45 @@ export function act(state,action){
  case "business-fire":{if(!p.business)return fail(state,"You do not own a business.");const r=dismissBusinessWorker(p.business);if(!r.ok)return fail(state,r.message);p.business=r.business;log(s,r.message,"economy");break}
  case "deposit":{const amount=action.amount;if(!Number.isInteger(amount)||amount<1||amount>p.money)return fail(state,"Deposit must be a whole-coin amount within your wallet.");p.money-=amount;p.finance.savings+=amount;log(s,"Deposited "+formatCurrency(amount)+" into personal savings.","economy");break}
  case "withdraw":{const amount=action.amount;if(!Number.isInteger(amount)||amount<1||amount>p.finance.savings)return fail(state,"Withdrawal must be within your savings balance.");p.finance.savings-=amount;p.money+=amount;log(s,"Withdrew "+formatCurrency(amount)+" from personal savings.","economy");break}
- case "property":{const property=PROPERTY_CATALOG.find(item=>item.id===action.id);if(!property)return fail(state,"Property not found.");if(p.properties.includes(property.id))return fail(state,"Already owned.");if(p.money<property.cost)return fail(state,"Not enough bronze.");p.money-=property.cost;p.properties.push(property.id);p.mood=clamp(p.mood+4);log(s,`Purchased ${property.name}. Your home life gained a little comfort.`,"economy");break;}
+ case "property":{const result=purchaseProperty(p,action.id);if(!result.ok)return fail(state,result.message);p.mood=clamp(p.mood+4);log(s,result.message,"economy");break;}
+ case "property-rent":{const result=rentHome(p);if(!result.ok)return fail(state,result.message);log(s,result.message+" Rent is settled daily.","economy");break;}
+ case "property-home":{const result=setHome(p,action.id);if(!result.ok)return fail(state,result.message);log(s,result.message,"economy");break;}
+ case "property-lease":{const result=leaseProperty(p,action.propertyId,action.tenantId,s.world.npcs);if(!result.ok)return fail(state,result.message);log(s,result.message,"economy");break;}
+ case "property-unlease":{const result=cancelPropertyLease(p,action.id);if(!result.ok)return fail(state,result.message);log(s,result.message,"economy");break;}
+ case "property-maintain":{const result=maintainProperty(p,action.id);if(!result.ok)return fail(state,result.message);log(s,result.message,"economy");break;}
+ case "property-leave-rental":{const result=leaveRentalHome(p);if(!result.ok)return fail(state,result.message);log(s,result.message,"economy");break;}
  case "advance":return advanceTime(s,action.days||1);
  default:return fail(state,"Unknown action.");
  }
- p.health=clamp(p.health);p.energy=clamp(p.energy);p.focus=clamp(p.focus);p.mood=clamp(p.mood);p.reputation=clamp(p.reputation);validateState(s);return {state:s,ok:true,message:"Action completed."};
+ p.health=clamp(p.health);p.energy=clamp(p.energy);p.focus=clamp(p.focus);p.mood=clamp(p.mood);p.reputation=clamp(p.reputation);syncActiveBusiness(p);validateState(s);return {state:s,ok:true,message:"Action completed."};
 }
 function dailyUpdate(state){
  const p=state.player,w=state.world,nextDay=w.stats.days+1;
+ ensureBusinessPortfolio(p);ensureHousingState(p);
  p.energy=clamp(p.energy+14);p.health=clamp(p.health+2);p.mood=clamp(p.mood-1);p.needs.rest=clamp(p.needs.rest+5);
  if(p.job){p.money+=p.job.salary;p.finance.lifetimeIncome+=p.job.salary;p.experience++;p.jobPerformance++;if(p.jobPerformance>=30){p.jobPerformance=0;p.reputation=clamp(p.reputation+2);log(state,"A monthly review at "+p.job.employer+" improved your reputation.","career")}}
- if(p.business){p.business=operateBusinessDay(p.business,p.reputation);if(p.business.lastDay.unitsSold>0||p.business.lastDay.profit!==0)log(state,"Business day: sold "+p.business.lastDay.unitsSold+" units, revenue "+formatCurrency(p.business.lastDay.revenue)+", costs "+formatCurrency(p.business.lastDay.costs)+", net "+formatCurrency(p.business.lastDay.profit)+".","economy")}
+ if(p.businesses.length){
+  p.businesses=p.businesses.map(business=>{
+   const regionId=business.regionId||"vaeldorn",market=w.livingLedger.kingdoms[regionId];
+   if(!market)return business;
+   const production=produceBusinessGoods(business,market);
+   let updatedBusiness=production.business,activeMarket=production.market;
+   const demandFactor=businessMarketDemandFactor(activeMarket,updatedBusiness.productGoodId);
+   updatedBusiness=operateBusinessDay(updatedBusiness,p.reputation,demandFactor,businessMarketSettlementCapacity(activeMarket,updatedBusiness));
+   activeMarket=settleBusinessSales(activeMarket,updatedBusiness,updatedBusiness.lastDay.unitsSold);
+   w.livingLedger.kingdoms[regionId]=activeMarket;
+   if(production.produced>0)log(state,updatedBusiness.name+" produced "+production.produced+" "+updatedBusiness.productGoodId+" for the local market.","economy");
+   if(updatedBusiness.lastDay.unitsSold>0)log(state,updatedBusiness.name+" day: sold "+updatedBusiness.lastDay.unitsSold+" units, revenue "+formatCurrency(updatedBusiness.lastDay.revenue)+", costs "+formatCurrency(updatedBusiness.lastDay.costs)+", net "+formatCurrency(updatedBusiness.lastDay.profit)+".","economy");else if(updatedBusiness.debt>business.debt)log(state,updatedBusiness.name+" could not cover its operating costs and recorded additional debt.","economy");
+   return updatedBusiness;
+  });
+  p.business=clone(p.businesses.find(item=>item.id===p.activeBusinessId)||p.businesses[0]);
+  p.activeBusinessId=p.business.id;
+ }
  const npcTick=simulateNpcDay(w.npcs,nextDay,p.location,buildNpcSchedule,locations);
  w.npcs=npcTick.npcs;
+ const housingSettlement=settleHousingDay(p,w.npcs,w.livingLedger,nextDay);Object.assign(p,housingSettlement.player);w.npcs=housingSettlement.npcs;w.livingLedger=housingSettlement.ledger;
  w.npcOutcomes=[...(w.npcOutcomes||[]),...npcTick.outcomes].slice(-100);
- w.npcHouseholdRecords=[...(w.npcHouseholdRecords||[]),...npcTick.householdRecords].slice(-100);
+ w.npcHouseholdRecords=[...(w.npcHouseholdRecords||[]),...housingSettlement.records,...npcTick.householdRecords].slice(-100);
  for(const outcome of npcTick.outcomes){
   if(outcome.type==="goal-completed")log(state,outcome.npcId+" completed a personal goal: "+outcome.goal+".","world");
   if(outcome.type==="employment-change")log(state,outcome.npcId+" advanced into "+outcome.job+".","career");
@@ -260,15 +341,24 @@ function dailyUpdate(state){
    log(state,description+" in "+market.kingdomId+".","world-event");w.chronicle[0].eventId=event.id;
   }
  }
-}w.livingLedger.monthsSimulated++;if(p.month>3){p.month=1;p.season=(p.season+1)%4;if(p.season===0){p.age++;p.year++;w.stats.years++;log(state,"A new year begins. You are now "+p.age+".","milestone")}}}
+}
+ for(let index=0;index<p.businesses.length;index++){
+  const business=p.businesses[index],regionId=business.regionId||"vaeldorn",market=w.livingLedger.kingdoms[regionId];
+  if(!market||!business.supplierContracts?.some(contract=>contract.active&&contract.nextDeliveryMonth<=market.month))continue;
+  const result=processBusinessSupplierContracts(business,market);
+  p.businesses[index]=result.business;w.livingLedger.kingdoms[regionId]=result.market;
+  for(const delivery of result.deliveries)log(state,delivery.supplierName+" delivered "+delivery.quantity+" "+delivery.goodId+" to "+business.name+" for "+formatCurrency(delivery.total)+".","economy");
+ }
+ p.business=clone(p.businesses.find(item=>item.id===p.activeBusinessId)||p.businesses[0]||null);
+w.livingLedger.monthsSimulated++;const migration=simulatePopulationMigration(w.livingLedger);w.livingLedger=migration.ledger;if(migration.moved>0)log(state,migration.moved+" household(s) migrated between regions in response to safety, work, affordability, and regional conditions.","world-event");if(p.month>3){p.month=1;p.season=(p.season+1)%4;if(p.season===0){p.age++;p.year++;w.stats.years++;log(state,"A new year begins. You are now "+p.age+".","milestone")}}}
  if(!w.pendingEvent&&randomUnit(state)<0.08){const pool=getEventsForLocation(p.location);if(pool.length){const ev=pool[randomIndex(state,pool.length)];w.pendingEvent=ev.id;log(state,"A local event is unfolding: "+ev.title+".","event")}}
 }
 export function advanceTime(state,days=1){if(!Number.isInteger(days)||days<1||days>360)return fail(state,"Advance between 1 and 360 days at a time.");if(state.world.pendingEvent)return fail(state,"Resolve the active event before advancing time.");const s=clone(state);let advancedDays=0;for(let day=0;day<days;day++){dailyUpdate(s);advancedDays++;if(s.world.pendingEvent)break;}log(s,`Time advanced by ${advancedDays} day(s).`,"time");validateState(s);return {state:s,ok:true,message:advancedDays<days?`Advanced ${advancedDays} day(s). A local event needs your attention.`:`Advanced ${advancedDays} day(s).`}}
 export function saveGame(state){try{validateState(state);const payload=JSON.stringify(state);localStorage.setItem(SAVE_KEY,payload);localStorage.setItem(SAVE_KEY+"-backup",payload);return true}catch{return false}}
-export function loadGame(){const keys=[SAVE_KEY,SAVE_KEY+"-backup","everrealm-save-v10-backup","everrealm-save-v10","everrealm-save-v9-backup","everrealm-save-v9","everrealm-save-v8-backup","everrealm-save-v8","everrealm-save-v7-backup","everrealm-save-v7","everrealm-save-v6-backup","everrealm-save-v6","everrealm-save-v5-backup","everrealm-save-v5","everrealm-save-v4","everrealm-save-v3","everrealm-save-v2","everrealm-save-v1"];for(const key of keys){try{const raw=localStorage.getItem(key);if(!raw)continue;const parsed=JSON.parse(raw);const candidate=parsed.version<SAVE_VERSION?migrateSave(parsed):parsed;validateState(candidate);return candidate}catch{continue}}return null}
-function migrateBusinessRecord(oldBusiness){if(!oldBusiness)return null;const base=createBusiness(oldBusiness.name||"Traveling Goods");if(Number.isFinite(oldBusiness.cash)){const unitCost=Number.isFinite(oldBusiness.unitCost)?oldBusiness.unitCost:base.unitCost;return {...base,...oldBusiness,referencePrice:Number.isFinite(oldBusiness.referencePrice)?oldBusiness.referencePrice:unitCost*2,inventory:{...base.inventory,...oldBusiness.inventory},employees:Array.isArray(oldBusiness.employees)?oldBusiness.employees:[],lastDay:{...base.lastDay,...(oldBusiness.lastDay||{})},inventoryPurchasesTotal:oldBusiness.inventoryPurchasesTotal??0,ownerDrawTotal:oldBusiness.ownerDrawTotal??0,debtRepaidTotal:oldBusiness.debtRepaidTotal??0}}return {...base,cash:Math.max(0,oldBusiness.capital??20),daysOpen:Math.max(0,oldBusiness.daysOpen||0),profitTotal:oldBusiness.profit||0}} 
-export function migrateSave(old){if(!old||![1,2,3,4,5,6,7,8,9,10].includes(old.version))throw new Error("Unsupported legacy save");const s=freshGame(old.player||{});s.player={...s.player,...old.player,skills:{...s.player.skills,...old.player?.skills,swordsmanship:old.player?.skills?.swordsmanship||0},training:{magic:{...freshTraining().magic,...old.player?.training?.magic},swordsmanship:{...freshTraining().swordsmanship,...old.player?.training?.swordsmanship}},combat:old.player?.combat||{swordStyle:"balanced-form",weapon:{id:"practice-sword",condition:100},proficiency:{practiceSword:0}},location:"Vaeldorn",courseProgress:old.player?.courseProgress||{},jobPerformance:old.player?.jobPerformance||0,business:migrateBusinessRecord(old.player?.business),inventory:old.player?.inventory||{},finance:old.player?.finance||{savings:0,debt:0,lifetimeIncome:0,lifetimeExpenses:0}};const previousWorld=old.world||{},previousDays=previousWorld.stats?.days||0;s.world={...s.world,chronicle:Array.isArray(previousWorld.chronicle)?previousWorld.chronicle:[],stats:previousWorld.stats||s.world.stats,market:previousWorld.market||s.world.market,livingLedger:previousWorld.livingLedger||s.world.livingLedger,events:Array.isArray(previousWorld.events)?previousWorld.events:[],pendingEvent:previousWorld.pendingEvent||null,rng:previousWorld.rng&&Number.isInteger(previousWorld.rng.seed)&&previousWorld.rng.seed>0&&previousWorld.rng.seed<=0xffffffff&&Number.isInteger(previousWorld.rng.draws)&&previousWorld.rng.draws>=0?previousWorld.rng:{seed:hashSeed(s.player.name+"|"+previousDays),draws:0},npcs:Array.isArray(previousWorld.npcs)?previousWorld.npcs.map(npc=>migrateNpcRecord(npc,previousDays)):s.world.npcs,npcOutcomes:Array.isArray(previousWorld.npcOutcomes)?previousWorld.npcOutcomes:[],npcHouseholdRecords:Array.isArray(previousWorld.npcHouseholdRecords)?previousWorld.npcHouseholdRecords:[]};s.version=SAVE_VERSION;validateState(s);return s}
+export function loadGame(){const keys=[SAVE_KEY,SAVE_KEY+"-backup","everrealm-save-v10-backup","everrealm-save-v10","everrealm-save-v9-backup","everrealm-save-v9","everrealm-save-v8-backup","everrealm-save-v8","everrealm-save-v7-backup","everrealm-save-v7","everrealm-save-v6-backup","everrealm-save-v6","everrealm-save-v5-backup","everrealm-save-v5","everrealm-save-v4","everrealm-save-v3","everrealm-save-v2","everrealm-save-v1"];for(const key of keys){try{const raw=localStorage.getItem(key);if(!raw)continue;const parsed=JSON.parse(raw);const candidate=parsed.version<SAVE_VERSION?migrateSave(parsed):parsed;ensureBusinessPortfolio(candidate.player);ensureHousingState(candidate.player);validateState(candidate);return candidate}catch{continue}}return null}
+function migrateBusinessRecord(oldBusiness){if(!oldBusiness)return null;const base=createBusiness(oldBusiness.name||"Traveling Goods");if(Number.isFinite(oldBusiness.cash)){const unitCost=Number.isFinite(oldBusiness.unitCost)?oldBusiness.unitCost:base.unitCost;return {...base,...oldBusiness,referencePrice:Number.isFinite(oldBusiness.referencePrice)?oldBusiness.referencePrice:unitCost*2,inventory:{...base.inventory,...oldBusiness.inventory,inputs:{...base.inventory.inputs,...(oldBusiness.inventory?.inputs||{})}},inputGoodId:oldBusiness.inputGoodId||base.inputGoodId,productGoodId:oldBusiness.productGoodId||base.productGoodId,productionTotal:oldBusiness.productionTotal??0,marketPurchasesTotal:oldBusiness.marketPurchasesTotal??0,employees:Array.isArray(oldBusiness.employees)?oldBusiness.employees:[],lastDay:{...base.lastDay,...(oldBusiness.lastDay||{})},inventoryPurchasesTotal:oldBusiness.inventoryPurchasesTotal??0,ownerDrawTotal:oldBusiness.ownerDrawTotal??0,debtRepaidTotal:oldBusiness.debtRepaidTotal??0}}return {...base,cash:Math.max(0,oldBusiness.capital??20),daysOpen:Math.max(0,oldBusiness.daysOpen||0),profitTotal:oldBusiness.profit||0}} 
+export function migrateSave(old){if(!old||![1,2,3,4,5,6,7,8,9,10].includes(old.version))throw new Error("Unsupported legacy save");const s=freshGame(old.player||{});s.player={...s.player,...old.player,skills:{...s.player.skills,...old.player?.skills,swordsmanship:old.player?.skills?.swordsmanship||0},training:{magic:{...freshTraining().magic,...old.player?.training?.magic},swordsmanship:{...freshTraining().swordsmanship,...old.player?.training?.swordsmanship}},combat:old.player?.combat||{swordStyle:"balanced-form",weapon:{id:"practice-sword",condition:100},proficiency:{practiceSword:0}},location:"Vaeldorn",courseProgress:old.player?.courseProgress||{},jobPerformance:old.player?.jobPerformance||0,business:migrateBusinessRecord(old.player?.business),inventory:old.player?.inventory||{},finance:old.player?.finance||{savings:0,debt:0,lifetimeIncome:0,lifetimeExpenses:0}};const previousWorld=old.world||{},previousDays=previousWorld.stats?.days||0;s.world={...s.world,chronicle:Array.isArray(previousWorld.chronicle)?previousWorld.chronicle:[],stats:previousWorld.stats||s.world.stats,market:previousWorld.market||s.world.market,livingLedger:previousWorld.livingLedger||s.world.livingLedger,events:Array.isArray(previousWorld.events)?previousWorld.events:[],pendingEvent:previousWorld.pendingEvent||null,rng:previousWorld.rng&&Number.isInteger(previousWorld.rng.seed)&&previousWorld.rng.seed>0&&previousWorld.rng.seed<=0xffffffff&&Number.isInteger(previousWorld.rng.draws)&&previousWorld.rng.draws>=0?previousWorld.rng:{seed:hashSeed(s.player.name+"|"+previousDays),draws:0},npcs:Array.isArray(previousWorld.npcs)?previousWorld.npcs.map(npc=>migrateNpcRecord(npc,previousDays)):s.world.npcs,npcOutcomes:Array.isArray(previousWorld.npcOutcomes)?previousWorld.npcOutcomes:[],npcHouseholdRecords:Array.isArray(previousWorld.npcHouseholdRecords)?previousWorld.npcHouseholdRecords:[]};s.version=SAVE_VERSION;ensureBusinessPortfolio(s.player);validateState(s);return s}
 export function exportSave(state){return JSON.stringify(state,null,2)}
-export function importSave(json){const parsed=JSON.parse(json);const migrated=parsed.version<SAVE_VERSION?migrateSave(parsed):parsed;validateState(migrated);return migrated}
+export function importSave(json){const parsed=JSON.parse(json);const migrated=parsed.version<SAVE_VERSION?migrateSave(parsed):parsed;ensureBusinessPortfolio(migrated.player);validateState(migrated);return migrated}
 export function resetGame(){localStorage.removeItem(SAVE_KEY);localStorage.removeItem(SAVE_KEY+"-backup");localStorage.removeItem("everrealm-save-v10");localStorage.removeItem("everrealm-save-v10-backup");localStorage.removeItem("everrealm-save-v9");localStorage.removeItem("everrealm-save-v9-backup");localStorage.removeItem("everrealm-save-v8");localStorage.removeItem("everrealm-save-v8-backup");localStorage.removeItem("everrealm-save-v7");localStorage.removeItem("everrealm-save-v7-backup");localStorage.removeItem("everrealm-save-v6");localStorage.removeItem("everrealm-save-v6-backup");localStorage.removeItem("everrealm-save-v5");localStorage.removeItem("everrealm-save-v4");localStorage.removeItem("everrealm-save-v3");localStorage.removeItem("everrealm-save-v2");localStorage.removeItem(LEGACY_SAVE_KEY);return freshGame()}
 export {courses,jobs,spells,locations,events,trainingInstructors,swordStyles,sparringOpponents};
