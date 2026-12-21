@@ -65,23 +65,28 @@ export function validateBusiness(b){
  return true;
 }
 
-export function operateBusinessDay(b,reputation=0,marketDemandFactor=1){
+export function operateBusinessDay(b,reputation=0,marketDemandFactor=1,maxAffordableSales=Infinity){
  const next=structuredClone(b);
  const priceRatio=next.price/next.referencePrice;
  const priceFactor=Math.max(0.1,Math.min(1.5,1.5-0.5*priceRatio));
  const reputationFactor=1+Math.min(0.5,Math.max(0,reputation)/100);
  const demand=Math.max(0,Math.floor(next.baseDemand*priceFactor*reputationFactor*Math.max(0.5,Math.min(1.5,marketDemandFactor))));
- const sold=Math.min(next.inventory.goods,demand);
+ const salesLimit=Number.isFinite(maxAffordableSales)?Math.max(0,Math.floor(maxAffordableSales)):Infinity;
+ const sold=Math.min(next.inventory.goods,demand,salesLimit);
  const revenue=sold*next.price,cogs=sold*next.unitCost;
  const operating=next.fixedCosts+next.dailyWages;
  const costs=cogs+operating;
+ const availableForOperating=next.cash+revenue;
+ const operatingPaid=Math.min(operating,availableForOperating);
+ const operatingArrears=operating-operatingPaid;
  const cashFlow=revenue-operating;
  next.inventory.goods-=sold;
  const net=revenue-costs;
- if(next.cash+cashFlow<0){next.debt+=Math.abs(next.cash+cashFlow);next.cash=0}else next.cash+=cashFlow;
+ next.cash=Math.max(0,availableForOperating-operating);
+ if(operatingArrears>0)next.debt+=operatingArrears;
  next.daysOpen++;
  next.revenueTotal+=revenue;next.costTotal+=costs;next.profitTotal+=net;next.unitsSold+=sold;
- next.lastDay={revenue,costs,profit:net,unitsSold:sold,demand,cogs,operatingCosts:operating,cashFlow};
+ next.lastDay={revenue,costs,profit:net,unitsSold:sold,demand,cogs,operatingCosts:operating,operatingPaid,operatingArrears,cashFlow};
  validateBusiness(next);
  return next;
 }
