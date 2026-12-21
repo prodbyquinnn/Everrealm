@@ -19,7 +19,7 @@ function recordTransaction(market,record){
  book.transactions=[...book.transactions,{...record,id:"business-market-"+market.kingdomId+"-"+book.transactionsTotal}].slice(-HISTORY_LIMIT);
 }
 
-export function purchaseBusinessInputs(business,market,quantity=5){
+export function purchaseBusinessInputs(business,market,quantity=5,contractId=null){
  if(!business||!market||!Number.isInteger(quantity)||quantity<1||quantity>100){
   return {ok:false,business,market,message:"Choose a valid input order between 1 and 100 units."};
  }
@@ -31,25 +31,25 @@ export function purchaseBusinessInputs(business,market,quantity=5){
  if(!trade.ok)return {ok:false,business,market,message:trade.message};
  if(business.cash<trade.total)return {ok:false,business,market,message:"The business needs "+trade.total+" bronze to buy those inputs."};
  const nextBusiness=structuredClone(business);
- nextBusiness.cash-=trade.total;
+ nextBusiness.cash-=total;\n if(contract){const active=nextBusiness.supplierContracts.find(item=>item.id===contract.id);active.quantityRemaining-=quantity;}
  nextBusiness.inventory.inputs ||= {};
  nextBusiness.inventory.inputs[inputGoodId]=(nextBusiness.inventory.inputs[inputGoodId]||0)+quantity;
- nextBusiness.marketPurchasesTotal=(nextBusiness.marketPurchasesTotal||0)+trade.total;
+ nextBusiness.marketPurchasesTotal=(nextBusiness.marketPurchasesTotal||0)+total;
  const nextMarket=marketBook(trade.market);
- nextMarket.businessMarket.supplierReceipts+=trade.total;
- recordTransaction(nextMarket,{id:"business-buy",type:"input-purchase",businessId:business.id,goodId:inputGoodId,quantity,value:trade.total});
+ nextMarket.businessMarket.supplierReceipts+=total;
+ recordTransaction(nextMarket,{id:"business-buy",type:"input-purchase",businessId:business.id,goodId:inputGoodId,quantity,value:total,contractId:contract?.id||null});
  validateBusiness(nextBusiness);
- return {ok:true,business:nextBusiness,market:nextMarket,total:trade.total,message:"Bought "+quantity+" "+goodsCatalog.find(good=>good.id===inputGoodId).name+" for "+trade.total+" bronze."};
+ return {ok:true,business:nextBusiness,market:nextMarket,total,message:"Bought "+quantity+" "+goodsCatalog.find(good=>good.id===inputGoodId).name+" for "+total+" bronze."};
 }
 
-export function produceBusinessGoods(business,market){
+export function signSupplierContract(business,market,{quantity=30,discountPercent=0.1,fee=5}={}){\n if(!business||!market||!Number.isInteger(quantity)||quantity<5||quantity>200||!Number.isFinite(discountPercent)||discountPercent<0.01||discountPercent>0.2||!Number.isInteger(fee)||fee<1||fee>100)return {ok:false,business,message:"Supplier contract terms are invalid."};\n if(business.cash<fee)return {ok:false,business,message:"The business needs "+fee+" bronze for the supplier retainer."};\n const contracts=(business.supplierContracts||[]).filter(item=>item.expiresMonth>=market.month&&item.quantityRemaining>0);if(contracts.length>=5)return {ok:false,business,message:"Your business already has five active supplier contracts."};\n const next=structuredClone(business);next.cash-=fee;next.supplierContracts||=[];const id="supplier-"+business.id+"-"+(next.supplierContracts.length+1)+"-"+market.month;next.supplierContracts.push({id,goodId:business.inputGoodId||"grain",quantityRemaining:quantity,discountPercent,fee,createdMonth:market.month,expiresMonth:market.month+3});validateBusiness(next);return {ok:true,business:next,contract:next.supplierContracts.at(-1),message:"Signed a supplier agreement for "+quantity+" units at "+Math.round(discountPercent*100)+"% off market execution price."};\n}\n\nexport function produceBusinessGoods(business,market){
  if(!business||!market)return {business,market,produced:0};
  const nextBusiness=structuredClone(business),nextMarket=marketBook(market);
  const inputGoodId=nextBusiness.inputGoodId||"grain",productGoodId=nextBusiness.productGoodId||"bread";
  if(!goodsCatalog.some(good=>good.id===inputGoodId)||!goodsCatalog.some(good=>good.id===productGoodId))return {business,market,produced:0};
  nextBusiness.inventory.inputs ||= {};
  const available=nextBusiness.inventory.inputs[inputGoodId]||0;
- const capacity=Math.min(20,2+nextBusiness.employees.length*2);
+ const capacity=Math.min(30,2+nextBusiness.employees.reduce((sum,worker)=>sum+(worker.productionBonus||1),0));
  const produced=Math.min(available,capacity,Math.max(0,1000-nextBusiness.inventory.goods));
  if(produced<1)return {business:nextBusiness,market:nextMarket,produced:0};
  nextBusiness.inventory.inputs[inputGoodId]-=produced;
