@@ -8,7 +8,7 @@ const MINUTES = {
   "business-contract":15,"business-contract-cancel":0,"market-trade":15,
   deposit:10,withdraw:10,property:60,"property-rent":30,"property-home":15,
   "property-lease":30,"property-unlease":0,"property-maintain":30,
-  "property-leave-rental":0,sleep:0,advance:0
+  "property-leave-rental":0,sleep:0,advance:0,"advance-month":0
 };
 const FREE_ACTIONS = new Set([
   "sleep","rest","event","event-roll","repair-weapon","property","business",
@@ -16,7 +16,7 @@ const FREE_ACTIONS = new Set([
   "business-fire","business-draw","business-repay","business-select",
   "business-contract","business-contract-cancel","deposit","withdraw",
   "property-rent","property-home","property-lease","property-unlease",
-  "property-maintain","property-leave-rental","advance"
+  "property-maintain","property-leave-rental","advance","advance-month"
 ]);
 const ENERGY = Object.fromEntries(Object.entries(MINUTES).map(([type])=>[
   type, type==="training"?12:type==="spar"?14:FREE_ACTIONS.has(type)?0:8
