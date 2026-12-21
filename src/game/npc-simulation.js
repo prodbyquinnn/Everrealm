@@ -11,7 +11,7 @@ export function ensureNpcSimulationFields(npc) {
   return {
     ...structuredClone(npc),
     simulationTier: npc.canonProtected === true || npc.loreStatus === "canon-approved" ? NPC_SIMULATION_TIERS.protectedCanon : NPC_SIMULATION_TIERS.cohort,
-    household: npc.household && Number.isFinite(npc.household.cash) ? { ...npc.household, income: dailyIncome, expenses: dailyExpense, savings: Math.max(0,npc.household.savings||0), arrears: Math.max(0,npc.household.arrears||0) } : { cash: Math.max(0,npc.wealth||0), income: dailyIncome, expenses: dailyExpense, savings: 0, arrears: 0 },
+    household: npc.household && Number.isFinite(npc.household.cash) ? { ...npc.household, cash: Math.max(0,npc.household.cash), income: Number.isFinite(npc.household.income) ? Math.max(0,npc.household.income) : dailyIncome, expenses: Number.isFinite(npc.household.expenses) ? Math.max(0,npc.household.expenses) : dailyExpense, savings: Math.max(0,npc.household.savings||0), arrears: Math.max(0,npc.household.arrears||0) } : { cash: Math.max(0,npc.wealth||0), income: dailyIncome, expenses: dailyExpense, savings: 0, arrears: 0 },
     employment: npc.employment || { employerId: "local-economy", jobTitle: job, wage: dailyIncome, performance: 0, tenureDays: 0 },
     goalStatus: ["active","completed","blocked"].includes(npc.goalStatus) ? npc.goalStatus : "active",
     goalProgress: Number.isFinite(npc.goalProgress) ? clamp(npc.goalProgress,0,100) : 0,
