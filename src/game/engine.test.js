@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {freshGame,act,advanceTime,validateState,exportSave,importSave,migrateSave,resetGame,loadGame,SAVE_KEY,courses,jobs,getEventsForLocation,trainingInstructors,swordStyles,sparringOpponents} from "./engine.js";
-import {createBusiness,operateBusinessDay,restockBusiness,drawBusiness,repayBusinessDebt,formatCurrency,validateBusiness} from "./economy.js";
+import {createBusiness,operateBusinessDay,restockBusiness,drawBusiness,repayBusinessDebt,formatCurrency,validateBusiness,BUSINESS_TYPES,hireBusinessWorker} from "./economy.js";
 function advanceDaysResolvingEvents(state,days){
  let current=state,remaining=days,guard=0;
  while(remaining>0&&guard++<days+100){
@@ -592,7 +592,7 @@ test("regional migration is deterministic for the same seeded ledger",()=>{
 });
 
 
-import { purchaseBusinessInputs, produceBusinessGoods, settleBusinessSales, businessMarketDemandFactor } from "./business-market.js";
+import { purchaseBusinessInputs, produceBusinessGoods, settleBusinessSales, businessMarketDemandFactor, signSupplierContract } from "./business-market.js";
 
 test("business input purchases draw from the regional market and debit business cash",()=>{
  let state=freshGame({seed:24024});
@@ -687,4 +687,61 @@ test("legacy NPC market actors gain business blueprints without resetting their 
  assert.ok(next.npcMarket.actors.some(actor=>actor.business?.productionTotal>=0));
  assert.deepEqual(next.npcMarket.actors.map(actor=>actor.id),market.npcMarket.actors.map(actor=>actor.id));
  assert.equal(next.npcMarket.actors[0].cash,cashBefore[0]);
+});
+
+
+test("business catalog creates distinct validated production ventures",()=>{
+ for(const type of BUSINESS_TYPES){
+  const business=createBusiness(type.name,type.id);
+  assert.equal(business.kind,type.id);
+  assert.equal(business.inputGoodId,type.inputGoodId);
+  assert.equal(business.productGoodId,type.productGoodId);
+  assert.equal(validateBusiness(business),true);
+ }
+});
+
+test("supplier agreements discount input orders and consume reserved quantities",()=>{
+ const business={...createBusiness(),cash:100};
+ const market=freshGame().world.livingLedger.kingdoms.vaeldorn;
+ const signed=signSupplierContract(business,market,{quantity:10,discountPercent:0.1,fee:5});
+ assert.equal(signed.ok,true);
+ const order=purchaseBusinessInputs(signed.business,market,5,signed.contract.id);
+ assert.equal(order.ok,true);
+ assert.equal(order.business.supplierContracts[0].quantityRemaining,5);
+ assert.equal(order.business.inventory.inputs.grain,5);
+ assert.ok(order.total<purchaseBusinessInputs(business,market,5).total);
+ const invalid=purchaseBusinessInputs(order.business,market,6,signed.contract.id);
+ assert.equal(invalid.ok,false);
+});
+
+test("specialized staff roles increase production capacity and require working capital",()=>{
+ const business={...createBusiness(),cash:100,inventory:{goods:0,inputs:{grain:20}}};
+ const worker=hireBusinessWorker(business,"craft-worker");
+ assert.equal(worker.ok,true);
+ assert.equal(worker.business.employees[0].productionBonus,2);
+ const market=freshGame().world.livingLedger.kingdoms.vaeldorn;
+ const result=produceBusinessGoods(worker.business,market);
+ assert.equal(result.produced,4);
+ const broke=hireBusinessWorker({...business,cash:1},"foreman");
+ assert.equal(broke.ok,false);
+});
+
+
+test("engine can found different business types and execute supplier contracts",()=>{
+ let state=freshGame({seed:25025});
+ state.player.money=1000;
+ const founded=act(state,{type:"business",kind:"smithy",energy:0});
+ assert.equal(founded.ok,true);
+ assert.equal(founded.state.player.business.kind,"smithy");
+ assert.equal(founded.state.player.business.inputGoodId,"iron-ore");
+ assert.equal(founded.state.player.business.productGoodId,"iron-ingot");
+ const funded=act(founded.state,{type:"business-invest",amount:100,energy:0});
+ assert.equal(funded.ok,true);
+ const signed=act(funded.state,{type:"business-contract",quantity:10,discountPercent:0.1,fee:5,energy:0});
+ assert.equal(signed.ok,true);
+ const contract=signed.state.player.business.supplierContracts[0];
+ const ordered=act(signed.state,{type:"business-restock",quantity:5,contractId:contract.id,energy:0});
+ assert.equal(ordered.ok,true);
+ assert.equal(ordered.state.player.business.inventory.inputs["iron-ore"],5);
+ assert.equal(ordered.state.player.business.supplierContracts[0].quantityRemaining,5);
 });
