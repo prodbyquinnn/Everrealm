@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {freshGame,act,advanceTime,validateState,exportSave,importSave,migrateSave,resetGame,loadGame,SAVE_KEY,courses,jobs,getEventsForLocation,trainingInstructors,swordStyles,sparringOpponents} from "./engine.js";
-import {createBusiness,operateBusinessDay,restockBusiness,drawBusiness,repayBusinessDebt,formatCurrency,validateBusiness} from "./economy.js";
+import {createBusiness,operateBusinessDay,restockBusiness,drawBusiness,repayBusinessDebt,formatCurrency,validateBusiness,BUSINESS_CATALOG} from "./economy.js";
 function advanceDaysResolvingEvents(state,days){
  let current=state,remaining=days,guard=0;
  while(remaining>0&&guard++<days+100){
@@ -687,4 +687,49 @@ test("legacy NPC market actors gain business blueprints without resetting their 
  assert.ok(next.npcMarket.actors.some(actor=>actor.business?.productionTotal>=0));
  assert.deepEqual(next.npcMarket.actors.map(actor=>actor.id),market.npcMarket.actors.map(actor=>actor.id));
  assert.equal(next.npcMarket.actors[0].cash,cashBefore[0]);
+});
+
+
+test("player can own and operate multiple distinct business types",()=>{
+ let state=freshGame({seed:25025});
+ state.player.money=1000;
+ let result=act(state,{type:"business",businessType:"merchant-stall",energy:0});
+ assert.equal(result.ok,true);
+ state=result.state;
+ result=act(state,{type:"business",businessType:"smithy",energy:0});
+ assert.equal(result.ok,true);
+ state=result.state;
+ assert.equal(state.player.businesses.length,2);
+ assert.equal(state.player.business.businessType,"smithy");
+ assert.equal(state.player.activeBusinessId,state.player.business.id);
+ state.player.businesses[0].inventory.inputs.grain=3;
+ state.player.businesses[1].inventory.inputs["iron-ore"]=6;
+ const advanced=advanceTime(state,1);
+ assert.equal(advanced.ok,true);
+ assert.equal(advanced.state.player.businesses.length,2);
+ assert.equal(advanced.state.player.businesses[0].daysOpen,1);
+ assert.equal(advanced.state.player.businesses[1].daysOpen,1);
+ assert.ok(advanced.state.player.businesses[0].productionTotal>0);
+ assert.ok(advanced.state.player.businesses[1].productionTotal>0);
+ const selected=act(advanced.state,{type:"business-select",id:"traveling-goods",energy:0});
+ assert.equal(selected.ok,true);
+ assert.equal(selected.state.player.activeBusinessId,"traveling-goods");
+ assert.equal(selected.state.player.business.businessType,"merchant-stall");
+});
+
+test("business catalog exposes distinct recipes, startup costs, and staffing roles",()=>{
+ assert.equal(BUSINESS_CATALOG.length,4);
+ assert.equal(new Set(BUSINESS_CATALOG.map(type=>type.id)).size,4);
+ assert.ok(BUSINESS_CATALOG.every(type=>type.startupCost>0&&type.maxWorkers>0&&type.workerWage>0));
+ assert.ok(BUSINESS_CATALOG.some(type=>type.inputGoodId==="iron-ore"&&type.productGoodId==="iron-ingot"));
+});
+
+test("business staffing uses each business type's role, wage, and worker cap",()=>{
+ let state=freshGame();state.player.money=500;
+ state=act(state,{type:"business",businessType:"smithy",energy:0}).state;
+ const hired=act(state,{type:"business-hire",energy:0});
+ assert.equal(hired.ok,true);
+ assert.equal(hired.state.player.business.employees[0].role,"Smith");
+ assert.equal(hired.state.player.business.dailyWages,4);
+ assert.equal(hired.state.player.business.maxWorkers,4);
 });
