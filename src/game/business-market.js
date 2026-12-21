@@ -41,6 +41,7 @@ export function purchaseBusinessInputs(business,market,quantity=5){
  nextBusiness.inventory.inputs ||= {};
  nextBusiness.inventory.inputs[inputGoodId]=(nextBusiness.inventory.inputs[inputGoodId]||0)+quantity;
  nextBusiness.marketPurchasesTotal=(nextBusiness.marketPurchasesTotal||0)+trade.total;
+ nextBusiness.inventoryPurchasesTotal=(nextBusiness.inventoryPurchasesTotal||0)+trade.total;
  const nextMarket=marketBook(trade.market);
  nextMarket.businessMarket.supplierReceipts+=trade.total;
  recordTransaction(nextMarket,{id:"business-buy",type:"input-purchase",businessId:business.id,goodId:inputGoodId,quantity,value:trade.total});
