@@ -4,7 +4,7 @@ import { createLivingLedger, validateLivingLedger, simulateMarketMonth, tradeGoo
 import { BUSINESS_STARTUP_COST, BUSINESS_CATALOG, BUSINESS_LIMIT, getBusinessType, createBusiness, validateBusiness, operateBusinessDay, investBusiness, changeBusinessPrice, drawBusiness, repayBusinessDebt, hireBusinessWorker, dismissBusinessWorker, formatCurrency } from "./economy.js";
 import { simulateNpcDay } from "./npc-simulation.js";
 import { simulatePopulationMigration } from "./population-migration.js";
-import { purchaseBusinessInputs, produceBusinessGoods, settleBusinessSales, businessMarketDemandFactor, createBusinessSupplierContract, cancelBusinessSupplierContract, processBusinessSupplierContracts } from "./business-market.js";
+import { purchaseBusinessInputs, produceBusinessGoods, settleBusinessSales, businessMarketDemandFactor, businessMarketSettlementCapacity, createBusinessSupplierContract, cancelBusinessSupplierContract, processBusinessSupplierContracts } from "./business-market.js";
 
 export const SAVE_KEY = "everrealm-save-v11";
 export const LEGACY_SAVE_KEY = "everrealm-save-v1";
@@ -307,7 +307,7 @@ function dailyUpdate(state){
    const production=produceBusinessGoods(business,market);
    let updatedBusiness=production.business,activeMarket=production.market;
    const demandFactor=businessMarketDemandFactor(activeMarket,updatedBusiness.productGoodId);
-   updatedBusiness=operateBusinessDay(updatedBusiness,p.reputation,demandFactor);
+   updatedBusiness=operateBusinessDay(updatedBusiness,p.reputation,demandFactor,businessMarketSettlementCapacity(activeMarket,updatedBusiness));
    activeMarket=settleBusinessSales(activeMarket,updatedBusiness,updatedBusiness.lastDay.unitsSold);
    w.livingLedger.kingdoms[regionId]=activeMarket;
    if(production.produced>0)log(state,updatedBusiness.name+" produced "+production.produced+" "+updatedBusiness.productGoodId+" for the local market.","economy");
