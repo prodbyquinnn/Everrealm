@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {freshGame,act,advanceTime,validateState,exportSave,importSave,migrateSave,resetGame,loadGame,SAVE_KEY,courses,jobs,getEventsForLocation,trainingInstructors,swordStyles,sparringOpponents} from "./engine.js";
+import {freshGame,act,advanceTime,validateState,exportSave,importSave,migrateSave,resetGame,loadGame,saveGame,SAVE_KEY,courses,jobs,getEventsForLocation,trainingInstructors,swordStyles,sparringOpponents} from "./engine.js";
+import { ACTION_RULES, resolveActionCost } from "./command-validation.js";
 import {createBusiness,operateBusinessDay,restockBusiness,drawBusiness,repayBusinessDebt,formatCurrency,validateBusiness,BUSINESS_CATALOG} from "./economy.js";
 function advanceDaysResolvingEvents(state,days){
  let current=state,remaining=days,guard=0;
@@ -955,4 +956,68 @@ test("legacy property ownership hydrates into a validated housing ledger",()=>{
  assert.equal(loadedHousing.homeId,"room");
  assert.equal(loadedHousing.ownedProperties[0].id,"room");
  assert.equal(validateHousingState(loadedHousing,state.player.properties),true);
+});
+
+
+test("shared command catalog covers every supported engine action and owns all costs",()=>{
+ assert.ok(ACTION_RULES["business-contract"]);
+ assert.ok(ACTION_RULES["property-leave-rental"]);
+ assert.deepEqual(resolveActionCost("training"),{minutes:90,energy:12});
+ assert.deepEqual(resolveActionCost("business"),{minutes:120,energy:0});
+ assert.deepEqual(resolveActionCost("sleep"),{minutes:0,energy:0});
+});
+
+test("NPC social actions reject characters who are not physically present",()=>{
+ const state=freshGame({seed:77221});
+ const npc=state.world.npcs[0];
+ npc.location=state.world.locations.find(place=>place.name!==state.player.location).name;
+ const result=act(state,{type:"social",npc:npc.id});
+ assert.equal(result.ok,false);
+ assert.match(result.message,/not nearby/);
+ assert.equal(result.state,state);
+});
+
+test("local save uses a checksummed envelope and keeps the previous valid save as backup",()=>{
+ const original=globalThis.localStorage;
+ const store=new Map();
+ globalThis.localStorage={
+  getItem:key=>store.has(key)?store.get(key):null,
+  setItem:(key,value)=>store.set(key,String(value)),
+  removeItem:key=>store.delete(key)
+ };
+ try{
+  const first=freshGame({name:"First saved life",seed:771});
+  const second=act(first,{type:"study"}).state;
+  second.player.name="Second saved life";
+  assert.equal(saveGame(first),true);
+  assert.equal(saveGame(second),true);
+  const current=JSON.parse(store.get(SAVE_KEY));
+  const backup=JSON.parse(store.get(SAVE_KEY+"-backup"));
+  assert.equal(current.format,"everrealm-save");
+  assert.equal(backup.format,"everrealm-save");
+  assert.equal(loadGame().player.name,"Second saved life");
+  store.set(SAVE_KEY,"corrupted primary");
+  assert.equal(loadGame().player.name,"First saved life");
+ }finally{
+  if(original===undefined)delete globalThis.localStorage;
+  else globalThis.localStorage=original;
+ }
+});
+
+test("save import accepts a valid integrity envelope and rejects a modified envelope",()=>{
+ const state=freshGame({name:"Envelope import",seed:772});
+ const original=globalThis.localStorage;
+ const store=new Map();
+ globalThis.localStorage={getItem:key=>store.get(key)||null,setItem:(key,value)=>store.set(key,String(value)),removeItem:key=>store.delete(key)};
+ try{
+  assert.equal(saveGame(state),true);
+  const envelope=JSON.parse(store.get(SAVE_KEY));
+  const imported=importSave(JSON.stringify(envelope));
+  assert.equal(imported.player.name,"Envelope import");
+  envelope.state.player.money+=1;
+  assert.throws(()=>importSave(JSON.stringify(envelope)),/integrity/i);
+ }finally{
+  if(original===undefined)delete globalThis.localStorage;
+  else globalThis.localStorage=original;
+ }
 });
