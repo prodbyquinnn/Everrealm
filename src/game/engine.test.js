@@ -735,7 +735,9 @@ test("engine can found different business types and execute supplier contracts",
  assert.equal(founded.state.player.business.kind,"smithy");
  assert.equal(founded.state.player.business.inputGoodId,"iron-ore");
  assert.equal(founded.state.player.business.productGoodId,"iron-ingot");
- const funded=act(founded.state,{type:"business-invest",amount:100,energy:0});\n assert.equal(funded.ok,true);\n const signed=act(funded.state,{type:"business-contract",quantity:10,discountPercent:0.1,fee:5,energy:0});
+ const funded=act(founded.state,{type:"business-invest",amount:100,energy:0});
+ assert.equal(funded.ok,true);
+ const signed=act(funded.state,{type:"business-contract",quantity:10,discountPercent:0.1,fee:5,energy:0});
  assert.equal(signed.ok,true);
  const contract=signed.state.player.business.supplierContracts[0];
  const ordered=act(signed.state,{type:"business-restock",quantity:5,contractId:contract.id,energy:0});
