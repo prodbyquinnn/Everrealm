@@ -24,7 +24,7 @@ export function purchaseBusinessInputs(business,market,quantity=5){
   return {ok:false,business,market,message:"Choose a valid input order between 1 and 100 units."};
  }
  const inputGoodId=business.inputGoodId||"grain";
- if(!goodsCatalog.some(good=>good.id===inputGoodId)||!business.inventory?.inputs){
+ if(!goodsCatalog.some(good=>good.id===inputGoodId)||!business.inventory){
   return {ok:false,business,market,message:"This business has no valid production recipe."};
  }
  const trade=tradeGoods(market,inputGoodId,quantity,"buy");
@@ -32,6 +32,7 @@ export function purchaseBusinessInputs(business,market,quantity=5){
  if(business.cash<trade.total)return {ok:false,business,market,message:"The business needs "+trade.total+" bronze to buy those inputs."};
  const nextBusiness=structuredClone(business);
  nextBusiness.cash-=trade.total;
+ nextBusiness.inventory.inputs ||= {};
  nextBusiness.inventory.inputs[inputGoodId]=(nextBusiness.inventory.inputs[inputGoodId]||0)+quantity;
  nextBusiness.marketPurchasesTotal=(nextBusiness.marketPurchasesTotal||0)+trade.total;
  const nextMarket=marketBook(trade.market);
