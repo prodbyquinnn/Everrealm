@@ -37,7 +37,7 @@ export async function updateCloudGame(userId,slotId,game,expectedUpdatedAt){
 }
 export async function loadCloudGame(userId,slotId){if(!userId||!slotId)throw new Error("Choose one of your life slots.");const {data,error}=await requireClient().from("cloud_saves").select("save_data").eq("id",slotId).eq("user_id",userId).single();if(error)throw error;return importSave(JSON.stringify(data.save_data));}
 export async function deleteCloudGame(userId,slotId){if(!userId||!slotId)throw new Error("Choose a life slot first.");const {error}=await requireClient().from("cloud_saves").delete().eq("id",slotId).eq("user_id",userId);if(error)throw error;}
-export async function sendFeedback(category,title,body){const session=await currentAccount().catch(()=>null);const {data,error}=await requireClient().from("feedback").insert({user_id:session?.user?.id||null,category,title:String(title||"").trim(),body:String(body||"").trim()}).select("id,created_at").single();if(error)throw error;return data;}
+export async function sendFeedback(category,title,body){const session=await currentAccount().catch(()=>null);const {error}=await requireClient().from("feedback").insert({user_id:session?.user?.id||null,category,title:String(title||"").trim(),body:String(body||"").trim()});if(error)throw error;}
 export async function getFeedback(){const {data,error}=await requireClient().from("feedback").select("id,category,title,body,status,created_at").order("created_at",{ascending:false}).limit(100);if(error)throw error;return data||[];}
 export async function ownerCheat(action,payload={},slotId){
  if(!slotId)throw new Error("Select one of your life slots first.");
