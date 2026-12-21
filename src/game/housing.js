@@ -150,6 +150,7 @@ export function settleHousingDay(player,npcs,ledger,day){
   activeMarket.housingMarket.occupiedUnits=housing.ownedProperties.filter(item=>item.occupantId).length+(housing.rentalHome?1:0);
   nextLedger.kingdoms.vaeldorn=activeMarket;
  }
+ housing.arrears=(housing.rentalHome?.arrears||0)+housing.ownedProperties.reduce((sum,property)=>sum+property.arrears,0);
  housing.lastSettledDay=day;
  validateHousingState(housing,nextPlayer.properties);
  return {player:nextPlayer,npcs:nextNpcs,ledger:nextLedger,records};
