@@ -36,8 +36,8 @@ export function validateHousingState(housing,properties=[]){
   ids.add(property.id);
  }
  if(housing.homeId!==null&&housing.homeId!=="rented-room"&&!ids.has(housing.homeId))throw new Error("Invalid home selection.");
- if(housing.rentalHome&&(!Number.isFinite(housing.rentalHome.rentPerDay)||housing.rentalHome.rentPerDay<1||!Number.isInteger(housing.rentalHome.arrears)||housing.rentalHome.arrears<0))throw new Error("Invalid rental home record.");
- if(!Array.isArray(properties)||properties.some(id=>!ids.has(id)))throw new Error("Property ownership index is inconsistent.");
+ if(housing.rentalHome&&(!Number.isFinite(housing.rentalHome.rentPerDay)||housing.rentalHome.rentPerDay<1||!Number.isInteger(housing.rentalHome.arrears)||housing.rentalHome.arrears<0||!Number.isInteger(housing.rentalHome.daysRented)||housing.rentalHome.daysRented<0||!Number.isFinite(housing.rentalHome.totalPaid)||housing.rentalHome.totalPaid<0))throw new Error("Invalid rental home record.");
+ if(!Array.isArray(properties)||properties.length!==ids.size||new Set(properties).size!==properties.length||properties.some(id=>!ids.has(id)))throw new Error("Property ownership index is inconsistent.");
  return true;
 }
 export function purchaseProperty(player,propertyId){
@@ -156,7 +156,6 @@ export function settleHousingDay(player,npcs,ledger,day){
   activeMarket.housingMarket.occupiedUnits=housing.ownedProperties.filter(item=>item.occupantId).length+(housing.rentalHome?1:0);
   nextLedger.kingdoms.vaeldorn=activeMarket;
  }
- housing.arrears=(housing.rentalHome?.arrears||0)+housing.ownedProperties.reduce((sum,property)=>sum+property.arrears,0);
  housing.arrears=(housing.rentalHome?.arrears||0)+housing.ownedProperties.reduce((sum,property)=>sum+property.arrears,0);
  housing.lastSettledDay=day;
  validateHousingState(housing,nextPlayer.properties);
