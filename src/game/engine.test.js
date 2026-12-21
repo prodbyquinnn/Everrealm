@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {freshGame,act,advanceTime,validateState,exportSave,importSave,migrateSave,resetGame,loadGame,SAVE_KEY,courses,jobs,getEventsForLocation,trainingInstructors,swordStyles,sparringOpponents} from "./engine.js";
-import {createBusiness,operateBusinessDay,restockBusiness,drawBusiness,repayBusinessDebt,formatCurrency} from "./economy.js";
+import {createBusiness,operateBusinessDay,restockBusiness,drawBusiness,repayBusinessDebt,formatCurrency,validateBusiness} from "./economy.js";
 function advanceDaysResolvingEvents(state,days){
  let current=state,remaining=days,guard=0;
  while(remaining>0&&guard++<days+100){
