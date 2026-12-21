@@ -592,7 +592,7 @@ test("regional migration is deterministic for the same seeded ledger",()=>{
 });
 
 
-import { purchaseBusinessInputs, produceBusinessGoods, settleBusinessSales, businessMarketDemandFactor } from "./business-market.js";
+import { purchaseBusinessInputs, produceBusinessGoods, settleBusinessSales, businessMarketDemandFactor, createBusinessSupplierContract, cancelBusinessSupplierContract, processBusinessSupplierContracts } from "./business-market.js";
 
 test("business input purchases draw from the regional market and debit business cash",()=>{
  let state=freshGame({seed:24024});
@@ -732,4 +732,43 @@ test("business staffing uses each business type's role, wage, and worker cap",()
  assert.equal(hired.state.player.business.employees[0].role,"Smith");
  assert.equal(hired.state.player.business.dailyWages,4);
  assert.equal(hired.state.player.business.maxWorkers,4);
+});
+
+
+test("business supplier contracts deliver inputs at bounded regional prices",()=>{
+ let state=freshGame({seed:25026});state.player.money=1000;
+ state=act(state,{type:"business",businessType:"smithy",energy:0}).state;
+ const market=state.world.livingLedger.kingdoms.vaeldorn;
+ const signed=createBusinessSupplierContract(state.player.business,market,2);
+ assert.equal(signed.ok,true);
+ assert.equal(signed.contract.goodId,"iron-ore");
+ const dueMarket={...market,month:1};
+ const result=processBusinessSupplierContracts(signed.business,dueMarket);
+ assert.equal(result.deliveries.length,1);
+ assert.equal(result.business.inventory.inputs["iron-ore"],2);
+ assert.equal(result.business.supplierContracts[0].deliveries,1);
+ assert.ok(result.business.cash<signed.business.cash);
+ assert.equal(result.market.businessMarket.transactions.at(-1).type,"contract-purchase");
+});
+
+test("cancelled supplier contracts never deliver again",()=>{
+ const business=createBusiness("Smithy","smithy","smithy-test");
+ const market=freshGame().world.livingLedger.kingdoms.vaeldorn;
+ const signed=createBusinessSupplierContract(business,market,2);
+ const cancelled=cancelBusinessSupplierContract(signed.business,signed.contract.id);
+ assert.equal(cancelled.ok,true);
+ const result=processBusinessSupplierContracts(cancelled.business,{...market,month:1});
+ assert.equal(result.deliveries.length,0);
+ assert.equal(result.business.supplierContracts[0].active,false);
+});
+
+test("monthly engine tick automatically settles active supplier contracts",()=>{
+ let state=freshGame({seed:25027});state.player.money=500;
+ state=act(state,{type:"business",businessType:"merchant-stall",energy:0}).state;
+ state=act(state,{type:"business-contract",quantity:5,energy:0}).state;
+ const advanced=advanceDaysResolvingEvents(state,30);
+ const business=advanced.player.business;
+ assert.equal(business.supplierContracts[0].deliveries,1);
+ assert.ok(business.supplierContracts[0].totalSpent>0);
+ assert.ok(advanced.world.livingLedger.kingdoms.vaeldorn.businessMarket.transactions.some(record=>record.type==="contract-purchase"));
 });
