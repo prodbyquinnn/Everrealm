@@ -143,27 +143,26 @@ test("long activities cannot begin when they would run past the daily cutoff",()
  assert.equal(s.player.timeOfDay,21*60);
 });
 
-test("sleep is unavailable before evening unless the player is exhausted",()=>{
+test("sleep restores energy at any time without advancing the calendar",()=>{
  const s=freshGame();
- const early=act(s,{type:"sleep",energy:0});
- assert.equal(early.ok,false);
  s.player.energy=10;
- const exhausted=act(s,{type:"sleep",energy:0});
- assert.equal(exhausted.ok,true);
- assert.equal(exhausted.state.player.day,2);
- assert.equal(exhausted.state.player.timeOfDay,420);
- assert.ok(exhausted.state.player.energy>10);
+ const rested=act(s,{type:"sleep",energy:0});
+ assert.equal(rested.ok,true);
+ assert.equal(rested.state.player.day,1);
+ assert.equal(rested.state.player.month,1);
+ assert.equal(rested.state.world.stats.days,0);
+ assert.equal(rested.state.player.energy,60);
 });
 
-test("sleep advances one simulated day and restores energy",()=>{
+test("sleep is recovery only and leaves monthly world simulation untouched",()=>{
  const s=freshGame();
  s.player.timeOfDay=19*60;
  s.player.energy=20;
  const r=act(s,{type:"sleep",energy:0});
  assert.equal(r.ok,true);
- assert.equal(r.state.world.stats.days,1);
- assert.equal(r.state.player.day,2);
- assert.equal(r.state.player.timeOfDay,420);
+ assert.equal(r.state.world.stats.days,0);
+ assert.equal(r.state.player.day,1);
+ assert.equal(r.state.player.timeOfDay,19*60);
  assert.ok(r.state.player.energy>20);
  assert.equal(validateState(r.state),true);
 });
@@ -389,7 +388,7 @@ test("job wage and experience accrue on simulated day",()=>{let s=freshGame();s=
 test("time cannot advance while event awaits choice",()=>{const s=freshGame();s.world.pendingEvent="lost-purse";const r=advanceTime(s,1);assert.equal(r.ok,false);assert.equal(r.state.player.day,1)});
 test("event choice resolves pending event and applies outcome",()=>{const s=freshGame();s.world.pendingEvent="market-festival";const r=act(s,{type:"event",choice:"Help a merchant",energy:0});assert.equal(r.ok,true);assert.equal(r.state.world.pendingEvent,null);assert.equal(r.state.player.money,55);assert.equal(r.state.world.stats.events,1)});
 test("pending event can be resolved after the daily action cutoff without time or energy",()=>{const s=freshGame();s.player.timeOfDay=21*60+45;s.player.energy=0;s.world.pendingEvent="market-festival";const r=act(s,{type:"event",choice:"Help a merchant",energy:0});assert.equal(r.ok,true);assert.equal(r.state.player.timeOfDay,21*60+45);assert.equal(r.state.player.energy,0);assert.equal(r.state.world.pendingEvent,null);assert.equal(r.state.world.stats.events,1)});
-test("late pending event resolution is followed by successful sleep and next-day progression",()=>{
+test("late pending event resolution is followed by recovery without advancing the month",()=>{
  const s=freshGame({seed:424242});
  s.player.timeOfDay=21*60+45;
  s.player.energy=0;
@@ -400,9 +399,9 @@ test("late pending event resolution is followed by successful sleep and next-day
  assert.equal(resolved.state.player.timeOfDay,21*60+45);
  const slept=act(resolved.state,{type:"sleep"});
  assert.equal(slept.ok,true,slept.message);
- assert.equal(slept.state.world.stats.days,1);
- assert.equal(slept.state.player.day,2);
- assert.equal(slept.state.player.timeOfDay,7*60);
+ assert.equal(slept.state.world.stats.days,0);
+ assert.equal(slept.state.player.day,1);
+ assert.equal(slept.state.player.timeOfDay,21*60+45);
  assert.equal(validateState(slept.state),true);
 });
 
@@ -965,6 +964,7 @@ test("shared command catalog covers every supported engine action and owns all c
  assert.deepEqual(resolveActionCost("training"),{minutes:90,energy:12});
  assert.deepEqual(resolveActionCost("business"),{minutes:120,energy:0});
  assert.deepEqual(resolveActionCost("sleep"),{minutes:0,energy:0});
+ assert.deepEqual(resolveActionCost("advance-month"),{minutes:0,energy:0});
 });
 
 test("NPC social actions reject characters who are not physically present",()=>{
