@@ -703,7 +703,7 @@ test("player can own and operate multiple distinct business types",()=>{
  assert.equal(state.player.business.businessType,"smithy");
  assert.equal(state.player.activeBusinessId,state.player.business.id);
  state.player.businesses[0].inventory.inputs.grain=3;
- state.player.businesses[1].inventory.inputs["iron-ore"]=6;
+ state.player.business.inventory.inputs["iron-ore"]=6;
  const advanced=advanceTime(state,1);
  assert.equal(advanced.ok,true);
  assert.equal(advanced.state.player.businesses.length,2);
