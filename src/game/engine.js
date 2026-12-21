@@ -47,7 +47,7 @@ function migrateNpcRecord(npc,day){
  migrated.activity=typeof npc.activity==="string"&&npc.activity!=="At home"?npc.activity:migrated.schedule.afternoon;
  return migrated;
 }
-const ACTION_MINUTES = {study:90,"study-course":120,train:60,craft:90,social:60,explore:180,training:90,"repair-weapon":30,spar:60,magic:60,rest:60,course:30,apply:30,spell:30,travel:60,buy:15,event:0,"event-roll":15,join:30,business:120,"business-invest":15,"business-restock":30,"business-price":15,"business-hire":30,"business-fire":30,"business-draw":10,"business-repay":10,"business-select":0,"business-contract":15,"business-contract-cancel":0,"market-trade":15,deposit:10,withdraw:10,property:60};
+const ACTION_MINUTES = {study:90,"study-course":120,train:60,craft:90,social:60,explore:180,training:90,"repair-weapon":30,spar:60,magic:60,rest:60,course:30,apply:30,spell:30,travel:60,buy:15,event:0,"event-roll":15,join:30,business:120,"business-invest":15,"business-restock":30,"business-price":15,"business-hire":30,"business-fire":30,"business-draw":10,"business-repay":10,"business-select":0,"business-contract":15,"business-contract-cancel":0,"market-trade":15,deposit:10,withdraw:10,property:60,"property-rent":30,"property-home":15,"property-lease":30,"property-unlease":0,"property-maintain":30};
 const ACTION_ENERGY_COST = {sleep:0,rest:0,event:0,"event-roll":0,"repair-weapon":0,property:0,business:0,"business-invest":0,"business-restock":0,"business-price":0,"business-hire":0,"business-fire":0,"business-draw":0,"business-repay":0,"business-select":0,"business-contract":0,"business-contract-cancel":0,deposit:0,withdraw:0,"property-rent":0,"property-home":0,"property-lease":0,"property-unlease":0,"property-maintain":0,training:12,spar:14};
 const PROPERTY_CATALOG = [
  {id:"room",name:"Market-side room",cost:40},
@@ -177,7 +177,7 @@ function advanceCourse(player,id){
 }
 export function act(state,action){
  const s=clone(state),p=s.player,cost=ACTION_ENERGY_COST[action.type]??8;
- ensureBusinessPortfolio(p);
+ ensureBusinessPortfolio(p);ensureHousingState(p);
  if(s.world.pendingEvent&&action.type!=="event")return fail(state,"Resolve the active event before taking another action.");
  if(action.type==="sleep"){
   if(p.timeOfDay<19*60&&p.energy>10)return fail(state,"It is too early to sleep. Finish your day or rest when exhausted.");
