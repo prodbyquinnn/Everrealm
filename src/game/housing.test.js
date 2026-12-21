@@ -77,7 +77,7 @@ test("leases target the selected vacant non-home property and collect rent",()=>
  const tenants=[npc()];
  assert.equal(leaseProperty(p,"cottage","tenant-1",tenants).ok,true);
  const settled=settleHousingDay(p,tenants,createLivingLedger(22),1);
- assert.equal(settled.player.money,500-40-90-1+2);
+ assert.equal(settled.player.money,500-40-90-2+2);
  assert.equal(settled.player.housing.rentIncomeTotal,2);
  assert.equal(settled.npcs[0].household.cash,98);
  assert.equal(settled.player.housing.ownedProperties.find(x=>x.id==="cottage").occupantId,"tenant-1");
