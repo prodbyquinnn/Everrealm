@@ -15,7 +15,7 @@
 - Preserve canon-character identities and protected continuity. Simulation must not silently rewrite canon ages, relationships, deaths, milestones, or political outcomes.
 - **No 3D map.** Map UX improvements may use 2D, regional, node-based, or text-first presentation.
 - Defer, do not silently delete: real-time combat, runtime LLM-generated NPC dialogue, full-detail simulation of every NPC in all kingdoms, premature multiplayer economy, and advanced online competition. Reconsider only when foundations justify them.
-- Account/cloud-save implementation remains subject to trusted server authority and external provider configuration. Client-only identity is never represented as secure authentication.
+- Account system is approved as a core player feature: email/password registration, password recovery, secure cloud saves, private feedback, and two separate life slots per account with switching. Extra life slots may become an optional paid upgrade later, but no monetization is enabled now. Account/cloud-save release remains subject to trusted server authority and external provider configuration. Client-only identity is never represented as secure authentication.
 - Never mark work verified without exact-head CI or equivalent repeatable evidence. Manual phone/desktop playtesting remains a separate gate.
 - Main remains protected. No merge, deploy, or publication is authorized by this roadmap.
 
@@ -169,8 +169,8 @@ Added `src/game/npc-simulation.js` and tests, then integrated its daily tick int
 | 75 | Localization QA | Layout expansion, fonts, truncation, date/number formatting and untranslated strings checked. |
 | 76 | Final save migration compatibility pass | Supported legacy versions migrate safely; rollback/backup recovery and invalid saves tested. |
 | 77 | Security and trust-boundary audit | Server/client authority, input validation, access controls, secrets and account flows reviewed. |
-| 78 | Account provider and backend integration validation | Only trusted configured providers; guest conversion, cloud slots, conflict handling, deletion and recovery tested end-to-end. |
-| 79 | Cloud save synchronization and conflict QA | Versioning, backups, restore, stale writes, multi-device conflict resolution and offline behavior tested. |
+| 78 | Account provider and backend integration validation | Only trusted configured providers; guest conversion, two starting life slots, slot switching, conflict handling, deletion and recovery tested end-to-end. Supabase integration scaffold and two-slot schema/UI implemented on development branch; external project setup and exact-head/manual verification remain open. |
+| 79 | Cloud save synchronization and conflict QA | Versioning, backups, restore, stale writes, multi-device conflict resolution and offline behavior tested. Two starting life slots are part of the account contract; paid extra slots remain deferred. |
 | 80 | Privacy, export and deletion review | Minimal data collection, clear export/deletion controls and verified deletion behavior. |
 | 81 | Full automated regression on release candidate | Exact release-candidate commit passes all tests and production build. |
 | 82 | Browser automation and smoke tests | Critical player flows pass in supported browsers and viewport sizes. |
