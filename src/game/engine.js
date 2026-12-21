@@ -5,7 +5,7 @@ import { BUSINESS_STARTUP_COST, BUSINESS_CATALOG, BUSINESS_LIMIT, getBusinessTyp
 import { simulateNpcDay } from "./npc-simulation.js";
 import { simulatePopulationMigration } from "./population-migration.js";
 import { purchaseBusinessInputs, produceBusinessGoods, settleBusinessSales, businessMarketDemandFactor, createBusinessSupplierContract, cancelBusinessSupplierContract, processBusinessSupplierContracts } from "./business-market.js";
-import { PROPERTY_CATALOG, createHousingState, ensureHousingState, validateHousingState, purchaseProperty, rentHome, setHome, leaseProperty, cancelPropertyLease, maintainProperty, settleHousingDay } from "./housing.js";
+import { PROPERTY_CATALOG, createHousingState, ensureHousingState, validateHousingState, purchaseProperty, rentHome, setHome, leaseProperty, cancelPropertyLease, maintainProperty, leaveRentalHome, settleHousingDay } from "./housing.js";
 
 export const SAVE_KEY = "everrealm-save-v11";
 export const LEGACY_SAVE_KEY = "everrealm-save-v1";
@@ -47,8 +47,8 @@ function migrateNpcRecord(npc,day){
  migrated.activity=typeof npc.activity==="string"&&npc.activity!=="At home"?npc.activity:migrated.schedule.afternoon;
  return migrated;
 }
-const ACTION_MINUTES = {study:90,"study-course":120,train:60,craft:90,social:60,explore:180,training:90,"repair-weapon":30,spar:60,magic:60,rest:60,course:30,apply:30,spell:30,travel:60,buy:15,event:0,"event-roll":15,join:30,business:120,"business-invest":15,"business-restock":30,"business-price":15,"business-hire":30,"business-fire":30,"business-draw":10,"business-repay":10,"business-select":0,"business-contract":15,"business-contract-cancel":0,"market-trade":15,deposit:10,withdraw:10,property:60,"property-rent":30,"property-home":15,"property-lease":30,"property-unlease":0,"property-maintain":30};
-const ACTION_ENERGY_COST = {sleep:0,rest:0,event:0,"event-roll":0,"repair-weapon":0,property:0,business:0,"business-invest":0,"business-restock":0,"business-price":0,"business-hire":0,"business-fire":0,"business-draw":0,"business-repay":0,"business-select":0,"business-contract":0,"business-contract-cancel":0,deposit:0,withdraw:0,"property-rent":0,"property-home":0,"property-lease":0,"property-unlease":0,"property-maintain":0,training:12,spar:14};
+const ACTION_MINUTES = {study:90,"study-course":120,train:60,craft:90,social:60,explore:180,training:90,"repair-weapon":30,spar:60,magic:60,rest:60,course:30,apply:30,spell:30,travel:60,buy:15,event:0,"event-roll":15,join:30,business:120,"business-invest":15,"business-restock":30,"business-price":15,"business-hire":30,"business-fire":30,"business-draw":10,"business-repay":10,"business-select":0,"business-contract":15,"business-contract-cancel":0,"market-trade":15,deposit:10,withdraw:10,property:60,"property-rent":30,"property-home":15,"property-lease":30,"property-unlease":0,"property-maintain":30,"property-leave-rental":0};
+const ACTION_ENERGY_COST = {sleep:0,rest:0,event:0,"event-roll":0,"repair-weapon":0,property:0,business:0,"business-invest":0,"business-restock":0,"business-price":0,"business-hire":0,"business-fire":0,"business-draw":0,"business-repay":0,"business-select":0,"business-contract":0,"business-contract-cancel":0,deposit:0,withdraw:0,"property-rent":0,"property-home":0,"property-lease":0,"property-unlease":0,"property-maintain":0,"property-leave-rental":0,training:12,spar:14};
 const makeId = state => {const base="log-"+state.world.stats.days+"-"+state.world.stats.actions+"-"+state.world.chronicle.length;let id=base,suffix=1;while(state.world.chronicle.some(entry=>entry.id===id)){id=base+"-"+suffix++;}return id;};
 const log = (state,text,kind="personal") => {
   state.world.chronicle.unshift({id:makeId(state),date:dateLabel(state),text,kind});
@@ -293,6 +293,7 @@ export function act(state,action){
  case "property-lease":{const result=leaseProperty(p,action.propertyId,action.tenantId,s.world.npcs);if(!result.ok)return fail(state,result.message);log(s,result.message,"economy");break;}
  case "property-unlease":{const result=cancelPropertyLease(p,action.id);if(!result.ok)return fail(state,result.message);log(s,result.message,"economy");break;}
  case "property-maintain":{const result=maintainProperty(p,action.id);if(!result.ok)return fail(state,result.message);log(s,result.message,"economy");break;}
+ case "property-leave-rental":{const result=leaveRentalHome(p);if(!result.ok)return fail(state,result.message);log(s,result.message,"economy");break;}
  case "advance":return advanceTime(s,action.days||1);
  default:return fail(state,"Unknown action.");
  }
