@@ -4,7 +4,7 @@ import { createLivingLedger, validateLivingLedger, simulateMarketMonth, tradeGoo
 import { BUSINESS_STARTUP_COST, BUSINESS_CATALOG, BUSINESS_LIMIT, getBusinessType, createBusiness, validateBusiness, operateBusinessDay, investBusiness, changeBusinessPrice, drawBusiness, repayBusinessDebt, hireBusinessWorker, dismissBusinessWorker, formatCurrency } from "./economy.js";
 import { simulateNpcDay } from "./npc-simulation.js";
 import { simulatePopulationMigration } from "./population-migration.js";
-import { purchaseBusinessInputs, produceBusinessGoods, settleBusinessSales, businessMarketDemandFactor } from "./business-market.js";
+import { purchaseBusinessInputs, produceBusinessGoods, settleBusinessSales, businessMarketDemandFactor, createBusinessSupplierContract, cancelBusinessSupplierContract, processBusinessSupplierContracts } from "./business-market.js";
 
 export const SAVE_KEY = "everrealm-save-v11";
 export const LEGACY_SAVE_KEY = "everrealm-save-v1";
@@ -46,8 +46,8 @@ function migrateNpcRecord(npc,day){
  migrated.activity=typeof npc.activity==="string"&&npc.activity!=="At home"?npc.activity:migrated.schedule.afternoon;
  return migrated;
 }
-const ACTION_MINUTES = {study:90,"study-course":120,train:60,craft:90,social:60,explore:180,training:90,"repair-weapon":30,spar:60,magic:60,rest:60,course:30,apply:30,spell:30,travel:60,buy:15,event:0,"event-roll":15,join:30,business:120,"business-invest":15,"business-restock":30,"business-price":15,"business-hire":30,"business-fire":30,"business-draw":10,"business-repay":10,"business-select":0,"market-trade":15,deposit:10,withdraw:10,property:60};
-const ACTION_ENERGY_COST = {sleep:0,rest:0,event:0,"event-roll":0,"repair-weapon":0,property:0,business:0,"business-invest":0,"business-restock":0,"business-price":0,"business-hire":0,"business-fire":0,"business-draw":0,"business-repay":0,"business-select":0,deposit:0,withdraw:0,training:12,spar:14};
+const ACTION_MINUTES = {study:90,"study-course":120,train:60,craft:90,social:60,explore:180,training:90,"repair-weapon":30,spar:60,magic:60,rest:60,course:30,apply:30,spell:30,travel:60,buy:15,event:0,"event-roll":15,join:30,business:120,"business-invest":15,"business-restock":30,"business-price":15,"business-hire":30,"business-fire":30,"business-draw":10,"business-repay":10,"business-select":0,"business-contract":15,"business-contract-cancel":0,"market-trade":15,deposit:10,withdraw:10,property:60};
+const ACTION_ENERGY_COST = {sleep:0,rest:0,event:0,"event-roll":0,"repair-weapon":0,property:0,business:0,"business-invest":0,"business-restock":0,"business-price":0,"business-hire":0,"business-fire":0,"business-draw":0,"business-repay":0,"business-select":0,"business-contract":0,"business-contract-cancel":0,deposit:0,withdraw:0,training:12,spar:14};
 const PROPERTY_CATALOG = [
  {id:"room",name:"Market-side room",cost:40},
  {id:"cottage",name:"Garden cottage",cost:90}
@@ -267,6 +267,19 @@ export function act(state,action){
   if(!selected)return fail(state,"That business is not in your portfolio.");
   p.business=clone(selected);p.activeBusinessId=selected.id;log(s,"Switched management to "+selected.name+".","economy");break;
  }
+ case "business-contract":{
+  if(!p.business)return fail(state,"You do not own a business.");
+  const regionId=p.business.regionId||"vaeldorn",market=s.world.livingLedger.kingdoms[regionId];
+  const result=createBusinessSupplierContract(p.business,market,action.quantity??5);
+  if(!result.ok)return fail(state,result.message);
+  p.business=result.business;log(s,result.message+" Delivery begins next month.","economy");break;
+ }
+ case "business-contract-cancel":{
+  if(!p.business)return fail(state,"You do not own a business.");
+  const result=cancelBusinessSupplierContract(p.business,action.id);
+  if(!result.ok)return fail(state,result.message);
+  p.business=result.business;log(s,result.message,"economy");break;
+ }
  case "business-invest":{if(!p.business)return fail(state,"You do not own a business.");const amount=action.amount;if(!Number.isInteger(amount)||amount<1||amount>p.money)return fail(state,"Investment must be a whole-bronze amount within your available wallet.");const r=investBusiness(p.business,amount);if(!r.ok)return fail(state,r.message);p.money-=amount;p.business=r.business;log(s,r.message,"economy");break}
  case "business-restock":{if(!p.business)return fail(state,"You do not own a business.");const regionId=p.business.regionId||"vaeldorn";const market=s.world.livingLedger.kingdoms[regionId];if(!market)return fail(state,"Your business is not connected to a known regional market.");const r=purchaseBusinessInputs(p.business,market,action.quantity??5);if(!r.ok)return fail(state,r.message);p.business={...r.business,regionId};s.world.livingLedger.kingdoms[regionId]=r.market;log(s,r.message+" Inputs are ready for production.","economy");break}
  case "business-price":{if(!p.business)return fail(state,"You do not own a business.");const r=changeBusinessPrice(p.business,action.price);if(!r.ok)return fail(state,r.message);p.business=r.business;log(s,r.message,"economy");break}
@@ -323,6 +336,15 @@ function dailyUpdate(state){
    log(state,description+" in "+market.kingdomId+".","world-event");w.chronicle[0].eventId=event.id;
   }
  }
+}
+ for(let index=0;index<p.businesses.length;index++){
+  const business=p.businesses[index],regionId=business.regionId||"vaeldorn",market=w.livingLedger.kingdoms[regionId];
+  if(!market||!business.supplierContracts?.some(contract=>contract.active&&contract.nextDeliveryMonth<=market.month))continue;
+  const result=processBusinessSupplierContracts(business,market);
+  p.businesses[index]=result.business;w.livingLedger.kingdoms[regionId]=result.market;
+  for(const delivery of result.deliveries)log(state,delivery.supplierName+" delivered "+delivery.quantity+" "+delivery.goodId+" to "+business.name+" for "+formatCurrency(delivery.total)+".","economy");
+ }
+ p.business=clone(p.businesses.find(item=>item.id===p.activeBusinessId)||p.businesses[0]||null);
 }w.livingLedger.monthsSimulated++;const migration=simulatePopulationMigration(w.livingLedger);w.livingLedger=migration.ledger;if(migration.moved>0)log(state,migration.moved+" household(s) migrated between regions in response to safety, work, affordability, and regional conditions.","world-event");if(p.month>3){p.month=1;p.season=(p.season+1)%4;if(p.season===0){p.age++;p.year++;w.stats.years++;log(state,"A new year begins. You are now "+p.age+".","milestone")}}}
  if(!w.pendingEvent&&randomUnit(state)<0.08){const pool=getEventsForLocation(p.location);if(pool.length){const ev=pool[randomIndex(state,pool.length)];w.pendingEvent=ev.id;log(state,"A local event is unfolding: "+ev.title+".","event")}}
 }
