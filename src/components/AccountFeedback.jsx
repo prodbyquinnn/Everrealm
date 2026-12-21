@@ -1,5 +1,6 @@
 import {useEffect,useState} from "react";
-import {supabaseConfigured} from "../services/supabase.js";\nimport {freshGame} from "../game/engine.js";
+import {supabaseConfigured} from "../services/supabase.js";
+import {freshGame} from "../game/engine.js";
 import {registerAccount,signInAccount,sendPasswordReset,updateAccountPassword,signOutAccount,currentAccount,subscribeToAccount,accountRole,listCloudGames,createCloudGame,updateCloudGame,loadCloudGame,deleteCloudGame,sendFeedback,getFeedback,ownerCheat} from "../services/account-service.js";
 
 export default function AccountFeedback({game,onCloudLoad,onOwnerCheat}) {
@@ -15,14 +16,16 @@ export default function AccountFeedback({game,onCloudLoad,onOwnerCheat}) {
  const run=async fn=>{setBusy(true);setNotice("");try{await fn();}catch(e){setNotice(e.message||"That action could not be completed.");}finally{setBusy(false);}};
  const authenticate=()=>run(async()=>{const result=mode==="signup"?await registerAccount(email,password):await signInAccount(email,password);if(result.session){await refreshSession(result.session);setNotice("Account ready. Your local guest save is still safe on this device.");}else setNotice("Check your email to confirm the account, then return here to sign in.");});
  const saveSlot=()=>run(async()=>{const row=slots.find(item=>item.id===selected);if(!row)throw new Error("Create or select a life slot first.");const updated=await updateCloudGame(session.user.id,row.id,game,row.updated_at);await refreshSlots(session.user.id);setSelected(updated.id);setNotice("This life was saved to its cloud slot.");});
- const createSlot=()=>run(async()=>{const row=await createCloudGame(session.user.id,game,newSlotName);await refreshSlots(session.user.id);setSelected(row.id);setNotice("Life slot "+row.slot_number+" created from your current life.");});\n const startFreshSlot=()=>run(async()=>{const newLife=freshGame();const row=await createCloudGame(session.user.id,newLife,newSlotName||"New life");await refreshSlots(session.user.id);setSelected(row.id);onCloudLoad(newLife);setNotice("A separate new life was created in the empty slot. Your previous life is safe.");});
+ const createSlot=()=>run(async()=>{const row=await createCloudGame(session.user.id,game,newSlotName);await refreshSlots(session.user.id);setSelected(row.id);setNotice("Life slot "+row.slot_number+" created from your current life.");});
+ const startFreshSlot=()=>run(async()=>{const newLife=freshGame();const row=await createCloudGame(session.user.id,newLife,newSlotName||"New life");await refreshSlots(session.user.id);setSelected(row.id);onCloudLoad(newLife);setNotice("A separate new life was created in the empty slot. Your previous life is safe.");});
  const loadSlot=()=>run(async()=>{const restored=await loadCloudGame(session.user.id,selected);onCloudLoad(restored);setNotice("Selected life loaded. Your other slot remains unchanged.");});
  const removeSlot=()=>run(async()=>{if(!selected||!confirm("Delete this life slot and its cloud save? This cannot be undone."))return;await deleteCloudGame(session.user.id,selected);await refreshSlots(session.user.id);setNotice("Life slot deleted. Any other slot remains untouched.");});
  const submitFeedback=()=>run(async()=>{if(!title.trim()||!body.trim())throw new Error("Add a title and feedback before submitting.");await sendFeedback(category,title,body);setTitle("");setBody("");setNotice("Feedback submitted to the Everrealm feedback inbox.");});
  const loadComments=()=>run(async()=>setComments(await getFeedback()));
  const doOwnerCheat=action=>run(async()=>{if(!selected)throw new Error("Select a life slot before using an Owner tool.");const changed=await ownerCheat(action,action==="grant_gold"?{amount:10000}: {},selected);onOwnerCheat(changed);await refreshSlots(session.user.id);setNotice("Owner action applied to the selected life.");});
  const resetPassword=()=>run(async()=>{if(!email.trim())throw new Error("Enter your account email first.");await sendPasswordReset(email);setNotice("Password reset instructions sent. Check your email.");});
- const changePassword=()=>run(async()=>{await updateAccountPassword(newPassword);setNewPassword("");setNotice("Password updated successfully.");});\n const signOut=()=>run(async()=>{await signOutAccount();setSession(null);setRole("player");setSlots([]);setSelected("");setNotice("Signed out.");});
+ const changePassword=()=>run(async()=>{await updateAccountPassword(newPassword);setNewPassword("");setNotice("Password updated successfully.");});
+ const signOut=()=>run(async()=>{await signOutAccount();setSession(null);setRole("player");setSlots([]);setSelected("");setNotice("Signed out.");});
  return <div className="content-grid">
  <section className="panel"><div className="panel-title"><div><small>PLAYER ACCOUNT</small><h3>{session?.user?.email||"Create or access your account"}</h3></div></div>
  {!supabaseConfigured&&<p className="panel-copy">The account interface is ready, but the Supabase project has not been connected to this build yet. Guest saves continue to work locally.</p>}
