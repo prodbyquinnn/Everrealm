@@ -388,6 +388,62 @@ test("job wage and experience accrue on simulated day",()=>{let s=freshGame();s=
 test("time cannot advance while event awaits choice",()=>{const s=freshGame();s.world.pendingEvent="lost-purse";const r=advanceTime(s,1);assert.equal(r.ok,false);assert.equal(r.state.player.day,1)});
 test("event choice resolves pending event and applies outcome",()=>{const s=freshGame();s.world.pendingEvent="market-festival";const r=act(s,{type:"event",choice:"Help a merchant",energy:0});assert.equal(r.ok,true);assert.equal(r.state.world.pendingEvent,null);assert.equal(r.state.player.money,55);assert.equal(r.state.world.stats.events,1)});
 test("pending event can be resolved after the daily action cutoff without time or energy",()=>{const s=freshGame();s.player.timeOfDay=21*60+45;s.player.energy=0;s.world.pendingEvent="market-festival";const r=act(s,{type:"event",choice:"Help a merchant",energy:0});assert.equal(r.ok,true);assert.equal(r.state.player.timeOfDay,21*60+45);assert.equal(r.state.player.energy,0);assert.equal(r.state.world.pendingEvent,null);assert.equal(r.state.world.stats.events,1)});
+test("late pending event resolution is followed by successful sleep and next-day progression",()=>{
+ const s=freshGame({seed:424242});
+ s.player.timeOfDay=21*60+45;
+ s.player.energy=0;
+ s.world.pendingEvent="market-festival";
+ const resolved=act(s,{type:"event",choice:"Help a merchant"});
+ assert.equal(resolved.ok,true);
+ assert.equal(resolved.state.world.pendingEvent,null);
+ assert.equal(resolved.state.player.timeOfDay,21*60+45);
+ const slept=act(resolved.state,{type:"sleep"});
+ assert.equal(slept.ok,true,slept.message);
+ assert.equal(slept.state.world.stats.days,1);
+ assert.equal(slept.state.player.day,2);
+ assert.equal(slept.state.player.timeOfDay,7*60);
+ assert.equal(validateState(slept.state),true);
+});
+
+test("integrated 20-year NPC simulation keeps employment outcomes and saves bounded",()=>{
+ let state=freshGame({seed:20261221});
+ const initialNames=new Map(state.world.npcs.map(npc=>[npc.id,npc.job]));
+ let remaining=7200,guard=0;
+ while(remaining>0&&guard++<7400){
+  const result=advanceTime(state,Math.min(360,remaining));
+  assert.equal(result.ok,true,result.message);
+  const advanced=result.state.world.stats.days-state.world.stats.days;
+  assert.ok(advanced>0,"simulation must make progress");
+  remaining-=advanced;
+  state=result.state;
+  if(state.world.pendingEvent){
+   const event=getEventsForLocation(state.player.location).find(item=>item.id===state.world.pendingEvent);
+   assert.ok(event,"pending event must resolve from the active location");
+   const resolved=act(state,{type:"event",choice:event.choices[0].label});
+   assert.equal(resolved.ok,true,resolved.message);
+   state=resolved.state;
+  }
+ }
+ assert.equal(remaining,0,"all 7,200 days must simulate");
+ assert.equal(state.world.stats.days,7200);
+ assert.equal(state.world.stats.years,20);
+ assert.ok(state.world.chronicle.length<=100);
+ assert.ok(state.world.npcOutcomes.length<=100);
+ assert.ok(state.world.npcHouseholdRecords.length<=100);
+ for(const npc of state.world.npcs){
+  assert.ok(npc.job.length<=120, npc.id+" job title grew without bound");
+  assert.ok(npc.employment.jobTitle.length<=120,npc.id+" employment title grew without bound");
+  if(npc.employment.appliedGoalOutcomeId){
+   const expected=initialNames.get(npc.id);
+   assert.ok(typeof expected==="string");
+   assert.ok(npc.employment.appliedGoalOutcomeId.startsWith("npc-employment-"+npc.id+"-"));
+  }
+ }
+ const serialized=JSON.stringify(state);
+ assert.ok(serialized.length<=1_000_000,"20-year save exceeded 1 MB: "+serialized.length);
+ assert.equal(validateState(state),true);
+});
+
 test("invalid negative wallet and calendar are rejected",()=>{const s=freshGame();s.player.money=-1;assert.throws(()=>validateState(s));const t=freshGame();t.player.month=99;assert.throws(()=>validateState(t))});
 test("advance is capped and invalid durations do not change save",()=>{const s=freshGame();const r=advanceTime(s,361);assert.equal(r.ok,false);assert.equal(r.state,s)});
 test("one year of time advances player and NPC age by one year",()=>{const s=freshGame({seed:13579});s.world.pendingEvent=null;const advanced=advanceDaysResolvingEvents(s,360);assert.equal(advanced.player.age,17);assert.equal(advanced.player.year,1043);assert.equal(advanced.world.npcs[0].age,20)});
