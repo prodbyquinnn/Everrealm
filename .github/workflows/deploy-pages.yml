@@ -26,6 +26,7 @@ jobs:
       - run: npm run build
         env:
           GITHUB_PAGES: "true"
+          VITE_API_BASE_URL: "https://everrealm-api.onrender.com"
           VITE_SUPABASE_URL: "https://wbzxbgmubsyoqmnxqpgo.supabase.co"
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || secrets.VITE_SUPABASE_ANON_KEY }}
       - uses: actions/upload-pages-artifact@v3
