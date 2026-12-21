@@ -765,6 +765,7 @@ test("cancelled supplier contracts never deliver again",()=>{
 test("monthly engine tick automatically settles active supplier contracts",()=>{
  let state=freshGame({seed:25027});state.player.money=500;
  state=act(state,{type:"business",businessType:"merchant-stall",energy:0}).state;
+ state=act(state,{type:"business-invest",amount:100,energy:0}).state;
  state=act(state,{type:"business-contract",quantity:5,energy:0}).state;
  const advanced=advanceDaysResolvingEvents(state,30);
  const business=advanced.player.business;
