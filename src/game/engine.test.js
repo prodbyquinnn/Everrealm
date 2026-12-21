@@ -542,3 +542,69 @@ test("personal savings deposits and withdrawals preserve total wallet plus savin
 test("daily NPC simulation maintains activity and dated memory records",()=>{const s=freshGame();const r=advanceTime(s,1);assert.equal(r.ok,true);assert.ok(r.state.world.npcs.every(n=>typeof n.activity==="string"));assert.ok(r.state.world.npcs.every(n=>Array.isArray(n.memories)))});
 
 test("new character reset removes every supported legacy save key including v9",()=>{const original=globalThis.localStorage;const removed=[];globalThis.localStorage={removeItem:key=>removed.push(key)};try{resetGame();for(const key of ["everrealm-save-v9","everrealm-save-v9-backup","everrealm-save-v8","everrealm-save-v8-backup","everrealm-save-v7","everrealm-save-v7-backup","everrealm-save-v6","everrealm-save-v6-backup","everrealm-save-v5","everrealm-save-v4","everrealm-save-v3","everrealm-save-v2","everrealm-save-v1"])assert.ok(removed.includes(key),key+" should be cleared")}finally{if(original===undefined)delete globalThis.localStorage;else globalThis.localStorage=original}});
+
+
+import { simulatePopulationMigration, validatePopulationMigration } from "./population-migration.js";
+
+test("regional household migration responds to conditions and conserves each cohort",()=>{
+ const state=freshGame({seed:91827});
+ const ledger=state.world.livingLedger;
+ const cohortTotals=Object.fromEntries(["modest","working","affluent"].map(id=>[id,Object.values(ledger.kingdoms).reduce((sum,market)=>sum+market.householdDemand.cohorts.find(cohort=>cohort.id===id).households,0)]));
+ const markets=Object.values(ledger.kingdoms);
+ const source=markets.find(market=>market.kingdomId==="vaeldorn");
+ source.treasury.stress=95;
+ source.routes.risk=65;
+ for(const market of markets.filter(item=>item!==source)){
+   market.treasury.stress=0;
+   market.routes.risk=0;
+   market.treasury.confidence=100;
+   market.householdDemand.lastSummary={...market.householdDemand.lastSummary,budgetCeiling:100,affordableValue:100};
+   market.mageLabor.monthlyOpenings=10;
+ }
+ ledger.monthsSimulated=1;
+ const migrated=simulatePopulationMigration(ledger);
+ assert.ok(migrated.moved>0);
+ assert.ok(migrated.records.every(record=>record.fromRegion!==record.toRegion&&record.households>0));
+ for(const id of ["modest","working","affluent"]){
+   const total=Object.values(migrated.ledger.kingdoms).reduce((sum,market)=>sum+market.householdDemand.cohorts.find(cohort=>cohort.id===id).households,0);
+   assert.equal(total,cohortTotals[id]);
+ }
+ assert.equal(migrated.ledger.migration.totalMoved,migrated.moved);
+ assert.equal(validatePopulationMigration(migrated.ledger.migration),true);
+ const repeated=simulatePopulationMigration(migrated.ledger);
+ assert.equal(repeated.moved,0);
+});
+
+test("regional migration is deterministic for the same seeded ledger",()=>{
+ const first=freshGame({seed:7182}).world.livingLedger;
+ const second=freshGame({seed:7182}).world.livingLedger;
+ for(const ledger of [first,second]){
+   for(const market of Object.values(ledger.kingdoms)){
+     market.treasury.stress=market.kingdomId==="vaeldorn"?90:5;
+     market.routes.risk=market.kingdomId==="vaeldorn"?85:5;
+     market.treasury.confidence=90;
+     market.householdDemand.lastSummary={...market.householdDemand.lastSummary,budgetCeiling:100,affordableValue:90};
+     market.mageLabor.monthlyOpenings=8;
+   }
+   ledger.monthsSimulated=1;
+ }
+ assert.deepEqual(simulatePopulationMigration(first),simulatePopulationMigration(second));
+});
+
+
+test("regional migration cannot bypass blocked or closed trade routes",()=>{
+ const ledger=freshGame({seed:88021}).world.livingLedger;
+ for(const market of Object.values(ledger.kingdoms)){
+  market.treasury.stress=market.kingdomId==="vaeldorn"?95:0;
+  market.routes.risk=market.kingdomId==="vaeldorn"?10:0;
+  market.routes.active=market.kingdomId==="vaeldorn";
+  market.treasury.confidence=100;
+  market.householdDemand.lastSummary={...market.householdDemand.lastSummary,budgetCeiling:100,affordableValue:100};
+  market.mageLabor.monthlyOpenings=10;
+ }
+ ledger.monthsSimulated=1;
+ const result=simulatePopulationMigration(ledger);
+ assert.equal(result.moved,0,"a single reachable region cannot receive migrants");
+ assert.equal(result.records.length,0);
+ assert.equal(result.ledger.migration.lastMonth,1);
+});
