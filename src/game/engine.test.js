@@ -773,3 +773,33 @@ test("monthly engine tick automatically settles active supplier contracts",()=>{
  assert.ok(business.supplierContracts[0].totalSpent>0);
  assert.ok(advanced.world.livingLedger.kingdoms.vaeldorn.businessMarket.transactions.some(record=>record.type==="contract-purchase"));
 });
+
+
+test("loading a pre-portfolio v11 save preserves its existing business",()=>{
+ const original=globalThis.localStorage;
+ const legacy=freshGame({seed:25028});
+ legacy.player.business=createBusiness();
+ delete legacy.player.businesses;
+ delete legacy.player.activeBusinessId;
+ globalThis.localStorage={getItem:key=>key===SAVE_KEY?JSON.stringify(legacy):null};
+ try{
+  const loaded=loadGame();
+  assert.ok(loaded);
+  assert.equal(loaded.player.businesses.length,1);
+  assert.equal(loaded.player.businesses[0].id,"traveling-goods");
+  assert.equal(loaded.player.activeBusinessId,"traveling-goods");
+ }finally{if(original===undefined)delete globalThis.localStorage;else globalThis.localStorage=original;}
+});
+
+test("business portfolio enforces its three-venture ownership limit",()=>{
+ let state=freshGame();state.player.money=1000;
+ for(const businessType of ["merchant-stall","smithy","carpenter"]){
+  const result=act(state,{type:"business",businessType,energy:0});
+  assert.equal(result.ok,true);
+  state=result.state;
+ }
+ const rejected=act(state,{type:"business",businessType:"weaver",energy:0});
+ assert.equal(rejected.ok,false);
+ assert.equal(rejected.state,state);
+ assert.equal(state.player.businesses.length,3);
+});
