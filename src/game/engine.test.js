@@ -739,7 +739,7 @@ test("business supplier contracts deliver inputs at bounded regional prices",()=
  let state=freshGame({seed:25026});state.player.money=1000;
  state=act(state,{type:"business",businessType:"smithy",energy:0}).state;
  const market=state.world.livingLedger.kingdoms.vaeldorn;
- const signed=createBusinessSupplierContract(state.player.business,market,2);
+ const signed=createBusinessSupplierContract({...state.player.business,cash:1000},market,2);
  assert.equal(signed.ok,true);
  assert.equal(signed.contract.goodId,"iron-ore");
  const dueMarket={...market,month:1};
