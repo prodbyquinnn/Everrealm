@@ -82,8 +82,12 @@ begin
  elsif cheat_action='max_skills' then
    select jsonb_object_agg(key,100) into skills from jsonb_each(coalesce(player->'skills','{}'::jsonb));
    player:=jsonb_set(player,'{skills}',coalesce(skills,'{}'::jsonb),true);
- elsif cheat_action='grant_all_items' then
-   player:=jsonb_set(player,'{combat,inventory}',coalesce(player#>'{combat,inventory}','[]'::jsonb),true);
+ elsif cheat_action='restore_stats' then
+   player:=jsonb_set(player,'{health}',to_jsonb(100),true);
+   player:=jsonb_set(player,'{energy}',to_jsonb(100),true);
+   player:=jsonb_set(player,'{mood}',to_jsonb(100),true);
+   player:=jsonb_set(player,'{focus}',to_jsonb(100),true);
+   player:=jsonb_set(player,'{mana}',to_jsonb(210),true);
  elsif cheat_action='max_magic' then
    player:=jsonb_set(player,'{skills,magic}',to_jsonb(100),true);
    player:=jsonb_set(player,'{magic}','"SS"',true);
