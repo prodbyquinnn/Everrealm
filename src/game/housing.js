@@ -45,7 +45,7 @@ export function purchaseProperty(player,propertyId){
  if(!spec)return {ok:false,message:"Property not found."};
  if(player.properties.includes(propertyId))return {ok:false,message:"Already owned."};
  if(player.money<spec.cost)return {ok:false,message:"Not enough bronze."};
- player.money-=spec.cost;player.properties.push(propertyId);
+ player.money-=spec.cost;player.finance.lifetimeExpenses+=spec.cost;player.properties.push(propertyId);
  housing.ownedProperties.push({id:propertyId,condition:100,occupantId:null,rentIncomeTotal:0,arrears:0,upkeepPaid:0});
  if(!housing.homeId)housing.homeId=propertyId;
  return {ok:true,message:"Purchased "+spec.name+" for "+spec.cost+" bronze."};
