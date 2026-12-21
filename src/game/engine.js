@@ -325,7 +325,7 @@ function dailyUpdate(state){
  w.npcs=npcTick.npcs;
  const housingSettlement=settleHousingDay(p,w.npcs,w.livingLedger,nextDay);Object.assign(p,housingSettlement.player);w.npcs=housingSettlement.npcs;w.livingLedger=housingSettlement.ledger;w.npcHouseholdRecords=[...(w.npcHouseholdRecords||[]),...housingSettlement.records].slice(-100);
  w.npcOutcomes=[...(w.npcOutcomes||[]),...npcTick.outcomes].slice(-100);
- w.npcHouseholdRecords=[...(w.npcHouseholdRecords||[]),...npcTick.householdRecords].slice(-100);
+ w.npcHouseholdRecords=[...(w.npcHouseholdRecords||[]),...housingSettlement.records,...npcTick.householdRecords].slice(-100);
  for(const outcome of npcTick.outcomes){
   if(outcome.type==="goal-completed")log(state,outcome.npcId+" completed a personal goal: "+outcome.goal+".","world");
   if(outcome.type==="employment-change")log(state,outcome.npcId+" advanced into "+outcome.job+".","career");
