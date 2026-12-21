@@ -592,7 +592,7 @@ test("regional migration is deterministic for the same seeded ledger",()=>{
 });
 
 
-import { purchaseBusinessInputs, produceBusinessGoods, settleBusinessSales, businessMarketDemandFactor, createBusinessSupplierContract, cancelBusinessSupplierContract, processBusinessSupplierContracts } from "./business-market.js";
+import { purchaseBusinessInputs, produceBusinessGoods, settleBusinessSales, businessMarketDemandFactor, businessMarketSettlementCapacity, createBusinessSupplierContract, cancelBusinessSupplierContract, processBusinessSupplierContracts } from "./business-market.js";
 
 test("business input purchases draw from the regional market and debit business cash",()=>{
  let state=freshGame({seed:24024});
@@ -829,4 +829,40 @@ test("businesses do not flood the chronicle with repeated zero-sales days",()=>{
  const businessDayEntries=advanced.world.chronicle.filter(entry=>entry.text.includes("Traveling Goods Stall day: sold "));
  assert.ok(businessDayEntries.length<=3);
  assert.ok(advanced.player.business.daysOpen>=2);
+});
+
+
+test("player business sales and paid operating costs settle against finite regional funds",()=>{
+ let state=freshGame({seed:25030});
+ state=act(state,{type:"business",businessType:"merchant-stall",energy:0}).state;
+ state.player.business.cash=20;
+ state.player.business.inventory.goods=7;
+ state.player.business.inventory.inputs.grain=0;
+ state.player.businesses[0]=structuredClone(state.player.business);
+ const marketBefore=state.world.livingLedger.kingdoms.vaeldorn;
+ const cashBefore=state.player.business.cash;
+ const poolBefore=marketBefore.npcMarket.exchangePool;
+ const advanced=advanceTime(state,1);
+ assert.equal(advanced.ok,true);
+ const business=advanced.state.player.business;
+ const marketAfter=advanced.state.world.livingLedger.kingdoms.vaeldorn;
+ assert.equal(business.lastDay.unitsSold,4);
+ assert.equal(business.lastDay.revenue,16);
+ assert.equal(business.lastDay.operatingPaid,1);
+ assert.equal(business.cash-cashBefore+marketAfter.npcMarket.exchangePool-poolBefore,0);
+ assert.equal(marketAfter.businessMarket.retailDisbursements,16);
+ assert.equal(marketAfter.businessMarket.operatingReceipts,1);
+});
+
+test("business sales cannot exceed the regional exchange pool",()=>{
+ const business=createBusiness();
+ const market=freshGame().world.livingLedger.kingdoms.vaeldorn;
+ market.npcMarket.exchangePool=5;
+ assert.equal(businessMarketSettlementCapacity(market,business),1);
+ const operated=operateBusinessDay({...business,cash:0,inventory:{goods:7,inputs:{grain:0}}},0,1,businessMarketSettlementCapacity(market,business));
+ assert.equal(operated.lastDay.unitsSold,1);
+ assert.equal(operated.lastDay.revenue,4);
+ const settled=settleBusinessSales(market,operated,operated.lastDay.unitsSold);
+ assert.equal(settled.npcMarket.exchangePool,2);
+ assert.equal(settled.businessMarket.retailDisbursements,4);
 });
