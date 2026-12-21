@@ -90,10 +90,11 @@ export function createRegionalMarket(kingdomId,seed=1){
  return {kingdomId,month:0,seed:state,goods,npcMarket:createNpcMarketState(),mageLabor:createMageLaborState(),events:[],treasury:{balance:250000,stress:8,confidence:100,debasementCount:0},routes:{risk:0,active:true},shocks:[],activeShocks:[],householdDemand:createHouseholdDemandState()};
 }
 export function createLivingLedger(seed=1042){
- return {version:1,seed:stableSeed(seed),monthsSimulated:0,kingdoms:Object.fromEntries(kingdomCatalog.map(k=>[k.id,createRegionalMarket(k.id,seed)])),chronicle:[]};
+ return {version:1,seed:stableSeed(seed),monthsSimulated:0,kingdoms:Object.fromEntries(kingdomCatalog.map(k=>[k.id,createRegionalMarket(k.id,seed)])),chronicle:[],migration:{version:1,lastMonth:0,totalMoved:0,records:[]}};
 }
 export function validateLivingLedger(ledger){
  if(!ledger||ledger.version!==1||!Number.isInteger(ledger.seed)||ledger.seed<1||!Number.isInteger(ledger.monthsSimulated)||ledger.monthsSimulated<0||!ledger.kingdoms)throw new Error("Invalid Living Ledger state.");
+ if(ledger.migration)validatePopulationMigration(ledger.migration);
  for(const kingdom of kingdomCatalog){
   const market=ledger.kingdoms[kingdom.id];
   if(!market||market.kingdomId!==kingdom.id||!Number.isInteger(market.month)||market.month<0||!market.goods||!market.npcMarket||!Number.isInteger(market.npcMarket.merchantCount)||market.npcMarket.merchantCount<1||!Number.isFinite(market.npcMarket.tradeVolume)||market.npcMarket.tradeVolume<0||!Array.isArray(market.npcMarket.lastTrades)||!Number.isFinite(market.npcMarket.exchangePool??25000)||(market.npcMarket.exchangePool??25000)<0||!market.treasury||!Number.isFinite(market.treasury.balance)||market.treasury.balance<0||!Number.isFinite(market.treasury.stress)||market.treasury.stress<0||market.treasury.stress>100||!Number.isFinite(market.treasury.confidence)||market.treasury.confidence<0||market.treasury.confidence>100)throw new Error("Invalid kingdom ledger: "+kingdom.id);
