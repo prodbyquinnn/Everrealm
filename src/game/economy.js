@@ -20,7 +20,7 @@ export function formatCurrency(amount) {
 
 export const createBusiness = (ownerName="Traveling Goods") => ({
  id:"traveling-goods",name:ownerName,kind:"merchant-stall",loreStatus:"compatible-expansion",
- daysOpen:0,cash:20,inventory:{goods:7},price:4,referencePrice:4,unitCost:2,baseDemand:4,
+ daysOpen:0,cash:20,inventory:{goods:7,inputs:{grain:0}},price:4,referencePrice:4,unitCost:2,baseDemand:4,inputGoodId:"grain",productGoodId:"bread",productionTotal:0,marketPurchasesTotal:0,
  fixedCosts:1,dailyWages:0,employees:[],debt:0,revenueTotal:0,costTotal:0,
  inventoryPurchasesTotal:0,ownerDrawTotal:0,debtRepaidTotal:0,
  profitTotal:0,unitsSold:0,lastDay:{revenue:0,costs:0,profit:0,unitsSold:0,demand:0,cogs:0,operatingCosts:0,cashFlow:0}
@@ -29,7 +29,7 @@ export const createBusiness = (ownerName="Traveling Goods") => ({
 export function validateBusiness(b){
  if(!b||typeof b.name!=="string"||!b.name.trim()||!Number.isFinite(b.cash)||b.cash<0||!Number.isFinite(b.debt)||b.debt<0||
  !Number.isInteger(b.daysOpen)||b.daysOpen<0||!Number.isInteger(b.price)||b.price<1||b.price>1000||
- !Number.isInteger(b.inventory?.goods)||b.inventory.goods<0||!Array.isArray(b.employees)||
+ !Number.isInteger(b.inventory?.goods)||b.inventory.goods<0||!b.inventory.inputs||Object.values(b.inventory.inputs).some(value=>!Number.isInteger(value)||value<0)||typeof b.inputGoodId!=="string"||typeof b.productGoodId!=="string"||!Number.isFinite(b.productionTotal)||b.productionTotal<0||!Number.isFinite(b.marketPurchasesTotal)||b.marketPurchasesTotal<0||!Array.isArray(b.employees)||
  !Number.isFinite(b.unitCost)||b.unitCost<1||!Number.isFinite(b.referencePrice)||b.referencePrice<1||
  !Number.isFinite(b.baseDemand)||b.baseDemand<0||!Number.isFinite(b.fixedCosts)||b.fixedCosts<0||
  !Number.isFinite(b.dailyWages)||b.dailyWages<0||
@@ -39,12 +39,12 @@ export function validateBusiness(b){
  return true;
 }
 
-export function operateBusinessDay(b,reputation=0){
+export function operateBusinessDay(b,reputation=0,marketDemandFactor=1){
  const next=structuredClone(b);
  const priceRatio=next.price/next.referencePrice;
  const priceFactor=Math.max(0.1,Math.min(1.5,1.5-0.5*priceRatio));
  const reputationFactor=1+Math.min(0.5,Math.max(0,reputation)/100);
- const demand=Math.max(0,Math.floor(next.baseDemand*priceFactor*reputationFactor));
+ const demand=Math.max(0,Math.floor(next.baseDemand*priceFactor*reputationFactor*Math.max(0.5,Math.min(1.5,marketDemandFactor))));
  const sold=Math.min(next.inventory.goods,demand);
  const revenue=sold*next.price,cogs=sold*next.unitCost;
  const operating=next.fixedCosts+next.dailyWages;
