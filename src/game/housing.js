@@ -76,7 +76,7 @@ export function leaseProperty(player,tenantId,npcs){
  const tenant=npcs.find(npc=>npc.id===tenantId);
  if(!tenant||tenant.canonProtected===true||tenant.loreStatus==="canon-approved")return {ok:false,message:"That tenant is not eligible for an autonomous rental agreement."};
  if(housing.ownedProperties.some(item=>item.occupantId===tenantId))return {ok:false,message:"That NPC already rents one of your properties."};
- const household=tenant.household;
+ const household=tenant.household||(tenant.household={cash:Math.max(0,tenant.wealth||0),income:Math.max(1,Math.floor((tenant.wealth||0)/100)),expenses:Math.max(0,Math.floor((tenant.wealth||0)/150)),savings:0,arrears:0});
  const rent=propertyFor(property.id).rentIncomePerDay;
  if(!household||household.cash<rent*7||household.income<=household.expenses)return {ok:false,message:"That household cannot currently afford this rental."};
  property.occupantId=tenantId;property.arrears=0;
