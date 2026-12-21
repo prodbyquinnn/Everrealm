@@ -897,3 +897,62 @@ test("regional migration cannot bypass blocked or closed trade routes",()=>{
  assert.equal(result.records.length,0);
  assert.equal(result.ledger.migration.lastMonth,1);
 });
+
+
+import { PROPERTY_CATALOG, settleHousingDay, ensureHousingState, validateHousingState } from "./housing.js";
+
+test("renting a room transfers daily rent to the regional landlord pool exactly once",()=>{
+ let state=freshGame({seed:26026});
+ const rented=act(state,{type:"property-rent",energy:0});
+ assert.equal(rented.ok,true);
+ const advanced=advanceTime(rented.state,1);
+ assert.equal(advanced.ok,true);
+ assert.equal(advanced.state.player.money,48);
+ assert.equal(advanced.state.player.housing.rentPaidTotal,2);
+ assert.equal(advanced.state.world.livingLedger.kingdoms.vaeldorn.housingMarket.landlordPool,2);
+ const repeated=settleHousingDay(advanced.state.player,advanced.state.world.npcs,advanced.state.world.livingLedger,1);
+ assert.equal(repeated.player.money,48);
+ assert.equal(repeated.records.length,0);
+});
+
+test("owned homes accrue upkeep and local services change regional demand",()=>{
+ let state=freshGame({seed:26027});state.player.money=200;
+ state=act(state,{type:"property",id:"room",energy:0}).state;
+ state=act(state,{type:"property",id:"cottage",energy:0}).state;
+ state=act(state,{type:"property-home",id:"cottage",energy:0}).state;
+ const before=state.world.livingLedger.kingdoms.vaeldorn.goods.vegetables.demand;
+ const settled=settleHousingDay(state.player,state.world.npcs,state.world.livingLedger,7);
+ assert.equal(settled.player.inventory.vegetables,1);
+ assert.equal(settled.ledger.kingdoms.vaeldorn.goods.vegetables.demand,before-1);
+ assert.equal(settled.ledger.kingdoms.vaeldorn.housingMarket.localServiceActivity,1);
+ assert.equal(settled.player.money,68);
+ assert.equal(settled.player.housing.upkeepTotal,2);
+ assert.ok(PROPERTY_CATALOG.some(property=>property.service==="garden"));
+});
+
+test("NPC tenant rent becomes player property income without creating money",()=>{
+ let state=freshGame({seed:26028});state.player.money=200;
+ state=act(state,{type:"property",id:"room",energy:0}).state;
+ state=act(state,{type:"property",id:"cottage",energy:0}).state;
+ const tenant=state.world.npcs.find(npc=>!npc.canonProtected&&npc.loreStatus!=="canon-approved"&&npc.wealth>=14);
+ assert.ok(tenant);
+ const cashBefore=tenant.wealth;
+ const leased=act(state,{type:"property-lease",propertyId:"cottage",tenantId:tenant.id,energy:0});
+ assert.equal(leased.ok,true);
+ const settled=settleHousingDay(leased.state.player,leased.state.world.npcs,leased.state.world.livingLedger,1);
+ const updatedTenant=settled.npcs.find(npc=>npc.id===tenant.id);
+ assert.equal(settled.player.housing.rentIncomeTotal,2);
+ assert.equal(updatedTenant.household.cash,cashBefore-2);
+ assert.equal(settled.player.money,70);
+ assert.equal(settled.ledger.kingdoms.vaeldorn.housingMarket.rentCollected,2);
+});
+
+test("legacy property ownership hydrates into a validated housing ledger",()=>{
+ const state=freshGame({seed:26029});
+ state.player.properties=["room"];
+ delete state.player.housing;
+ const loadedHousing=ensureHousingState(state.player);
+ assert.equal(loadedHousing.homeId,"room");
+ assert.equal(loadedHousing.ownedProperties[0].id,"room");
+ assert.equal(validateHousingState(loadedHousing,state.player.properties),true);
+});
