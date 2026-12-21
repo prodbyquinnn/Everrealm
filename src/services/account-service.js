@@ -2,7 +2,7 @@ import { supabase, supabaseConfigured } from "./supabase.js";
 import { exportSave, importSave } from "../game/engine.js";
 
 const requireClient=()=>{if(!supabaseConfigured||!supabase)throw new Error("Cloud accounts are not configured yet. The Supabase project must be connected first.");return supabase;};
-const redirectUrl=()=>typeof window==="undefined"?undefined:window.location.origin;
+const redirectUrl=()=>typeof window==="undefined"?undefined:new URL(import.meta.env.BASE_URL,window.location.origin).toString();
 
 export async function registerAccount(email,password){
  const client=requireClient(),normalized=String(email||"").trim().toLowerCase();
