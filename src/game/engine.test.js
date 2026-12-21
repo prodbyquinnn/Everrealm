@@ -677,7 +677,7 @@ test("legacy NPC market actors gain business blueprints without resetting their 
  const cashBefore=market.npcMarket.actors.map(actor=>actor.cash);
  delete market.npcMarket.businessRecords;
  delete market.npcMarket.payrollTotal;
- for(const actor of market.npcMarket.actors)delete actor.business;
+ for(const actor of market.npcMarket.actors){delete actor.business;actor.preferences=[];}
  market.month=1;
  const next=simulateNpcMarketMonth(market);
  assert.ok(next.npcMarket.actors.some(actor=>actor.business?.productionTotal>=0));
