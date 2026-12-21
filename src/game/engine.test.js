@@ -553,7 +553,7 @@ test("regional household migration responds to conditions and conserves each coh
  const markets=Object.values(ledger.kingdoms);
  const source=markets.find(market=>market.kingdomId==="vaeldorn");
  source.treasury.stress=95;
- source.routes.risk=90;
+ source.routes.risk=65;
  for(const market of markets.filter(item=>item!==source)){
    market.treasury.stress=0;
    market.routes.risk=0;
