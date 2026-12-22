@@ -4,7 +4,7 @@ import {freshGame,act,saveGame,loadGame,resetGame,dateLabel,courses,jobs,spells,
 import {formatCurrency,BUSINESS_CATALOG,BUSINESS_LIMIT} from "./game/economy.js";
 import {PROPERTY_CATALOG} from "./game/housing.js";
 import {currentAccount,subscribeToAccount} from "./services/account-service.js";
-import {kingdomCatalog,goodsCatalog} from "./game/living-ledger.js";
+import {goodsCatalog} from "./game/living-ledger.js";
 import AccountFeedback from "./components/AccountFeedback.jsx";
 const nav=[["overview","Overview",House],["life","Life & Skills",Activity],["education","Education",BookOpen],["career","Career",BriefcaseBusiness],["magic","Combat & Magic",WandSparkles],["world","World & Travel",Compass],["social","People & Groups",Users],["economy","Economy",Coins],["business","Business & Property",Building2],["history","Chronicle",ScrollText],["account","Account & Feedback",UserRound]];
 const label=id=>nav.find(x=>x[0]===id)?.[1]||"Overview";
