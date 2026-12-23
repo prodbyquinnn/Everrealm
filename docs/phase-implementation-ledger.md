@@ -1,4 +1,7 @@
 
+## Production readiness (2026-12-23)
+Connected existing guild contract and expedition actions to the dungeon screen. Hardened public asset paths. Diplomacy gameplay remains deferred. Phase 46 not started. Achievements and guild rank promotion not invented.
+
 ## Audit repair (2026-12-23)
 Fixed GitHub Pages art base paths and current-version save hydration for magic, guilds, livelihood, dungeons, governance, and currency. Phase 46 not started.
 

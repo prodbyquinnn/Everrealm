@@ -19,17 +19,30 @@ export function ProfileScreen({player}) {
 
 export function DungeonScreen({game, run}) {
   const dungeons = game.world.dungeons?.dungeons || [];
+  const guild = game.player.guild;
+  const contracts = guild?.contracts || [];
   return (
     <section className="screen-dungeons">
-      <header className="screen-head"><small>DELVES</small><h2>Dungeons and expeditions</h2><p>Pressure and outbreaks are live. Full delve maps are not implemented.</p></header>
+      <header className="screen-head"><small>DELVES</small><h2>Dungeons and expeditions</h2><p>{guild?.organizationId ? "Guild " + guild.organizationId + " · rank " + (guild.rank || "initiate") : "Join a guild before taking a contract."} Pressure and outbreaks are live. Rank promotion is not implemented.</p></header>
+      {contracts.map(contract => (
+        <article className="dungeon-card" key={contract.id}>
+          <h3>{contract.status} · {contract.dungeonId}</h3>
+          <p>Reward {contract.reward} · supplies {contract.supplies}</p>
+          <div className="button-list">
+            {contract.status === "offered" && <button onClick={() => run({ type: "contract-accept", id: contract.id })}>Accept contract</button>}
+            {contract.status === "active" && <button onClick={() => run({ type: "expedition-resolve", id: contract.id })}>Resolve expedition</button>}
+          </div>
+        </article>
+      ))}
       {dungeons.map(dungeon => (
         <article className="dungeon-card" key={dungeon.id}>
           <h3>{dungeon.name}</h3>
           <p>{dungeon.kingdomId} · tier {dungeon.tier} · pressure {dungeon.pressure}</p>
           <p>{dungeon.outbreak?.status === "active" ? "Outbreak active, severity " + dungeon.outbreak.severity : "No active outbreak"}</p>
           <div className="button-list">
-            <button onClick={() => run({type:"dungeon-clear", id:dungeon.id})}>Clear pressure</button>
-            <button onClick={() => run({type:"dungeon-resolve", id:dungeon.id})}>Resolve outbreak</button>
+            <button onClick={() => run({ type: "contract-offer", id: dungeon.id })}>Offer contract</button>
+            <button onClick={() => run({ type: "dungeon-clear", id: dungeon.id })}>Clear pressure</button>
+            <button onClick={() => run({ type: "dungeon-resolve", id: dungeon.id })}>Resolve outbreak</button>
           </div>
         </article>
       ))}
