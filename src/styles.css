@@ -63,7 +63,10 @@ button:disabled{opacity:.5;cursor:not-allowed}
   .welcome-row,.profile-banner,.stat-grid,.action-grid,.content-grid{grid-template-columns:1fr}
   h1{font-size:32px}
 }
-.screen-month,.screen-magic,.screen-combat,.screen-social,.screen-economy,.screen-business,.screen-account{display:grid;gap:14px}
+.event-modal{position:fixed;inset:0;background:#07080fcc;display:grid;place-items:center;z-index:30;padding:20px}
+.event-card,.birth-card{width:min(520px,100%);background:#161922;border:1px solid var(--line);border-radius:22px;padding:22px}
+.event-choices{display:grid;gap:10px}
+.screen-education,.screen-career{display:grid;gap:14px}
 .choice-grid,.two-col{display:grid;gap:12px}
 .choice-grid{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
 .two-col{grid-template-columns:1fr 1fr}

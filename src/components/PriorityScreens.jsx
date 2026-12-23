@@ -1,4 +1,5 @@
 import { courses, jobs, swordStyles } from "../game/engine.js";
+import { createBirth } from "../game/reincarnation.js";
 import { availableChildhoodDecisions } from "../game/reincarnation.js";
 import { SPELL_CATALOG } from "../game/spells.js";
 import { effectiveCost } from "../game/spell-effects.js";
@@ -144,6 +145,58 @@ export function AccountScreen({ game, authUser, onCloudLoad, onOwnerCheat }) {
   );
 }
 
-export function CreationNote() {
-  return <p>You begin at age zero. Name and pronouns are the only choices here. Kingdom and family are assigned by the existing reincarnation rules.</p>;
+export function BirthPreview({ name }) {
+  const birth = createBirth({ name });
+  return (
+    <div className="birth-card">
+      <Portrait name={name || birth.firstName}/>
+      <small>AGE-ZERO BIRTH</small>
+      <h2>{name || birth.name}</h2>
+      <p>Born in {birth.birthplace}, {birth.kingdomId}. Family standing: {birth.family.standing}. Household: {birth.family.household}.</p>
+      <p>Parents: {birth.family.parentA} and {birth.family.parentB}.</p>
+    </div>
+  );
+}
+
+export function EducationScreen({ game, run }) {
+  const p = game.player;
+  return (
+    <section className="screen-education">
+      <header className="screen-head"><small>STUDY</small><h2>Education</h2><p>Credentials {p.credentials.length}. Courses follow the existing three-session rule.</p></header>
+      <div className="item-grid">
+        {courses.map(course => {
+          const earned = p.credentials.includes(course.credential);
+          const enrolled = p.courses.includes(course.id);
+          const progress = p.courseProgress[course.id] || 0;
+          return (
+            <article key={course.id}>
+              <strong>{course.name}</strong>
+              <span>{course.school} · {formatCurrency(course.cost)}</span>
+              <p>{earned ? "Credential earned" : enrolled ? "Session " + progress + "/3" : "Not enrolled"}</p>
+              <button onClick={() => run(earned ? { type: "study", energy: 0 } : enrolled ? { type: "study-course", id: course.id } : { type: "course", id: course.id })}>{earned ? "Review" : enrolled ? "Study session" : "Enroll"}</button>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+export function CareerScreen({ game, run }) {
+  const p = game.player;
+  return (
+    <section className="screen-career">
+      <header className="screen-head"><small>WORK</small><h2>Career</h2><p>{p.job?.title || "Unemployed"} · {p.experience} days · reputation {p.reputation}</p></header>
+      <div className="item-grid">
+        {jobs.map(job => (
+          <article key={job.id}>
+            <strong>{job.title}</strong>
+            <span>{job.employer} · skill {job.required}</span>
+            <p>{formatCurrency(job.salary)} / day</p>
+            <button onClick={() => run({ type: "apply", id: job.id })}>{p.job?.id === job.id ? "Current job" : "Apply"}</button>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
 }

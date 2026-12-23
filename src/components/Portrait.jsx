@@ -9,8 +9,9 @@ export function Portrait({name}) {
         </radialGradient>
       </defs>
       <circle cx="60" cy="60" r="56" fill="url(#glow)" stroke="#e0c58d" strokeWidth="2"/>
-      <circle cx="60" cy="48" r="16" fill="#efe8dc" opacity="0.9"/>
-      <path d="M34 92c6-16 16-24 26-24s20 8 26 24" fill="#efe8dc" opacity="0.85"/>
+      <path d="M28 78c8-22 18-30 32-30s24 8 32 30" fill="#2a2450"/>
+      <circle cx="60" cy="46" r="14" fill="#f3e7d3"/>
+      <path d="M46 44c4-8 24-8 28 0" fill="none" stroke="#1b2030" strokeWidth="2"/>
       <text x="60" y="54" textAnchor="middle" fontSize="16" fill="#1b2030">{initial}</text>
     </svg>
   );
