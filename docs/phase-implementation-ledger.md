@@ -1,4 +1,7 @@
 
+## Family core (2026-12-23)
+Marriage, children, wills, and one-time estate transfer on existing assets. Age-zero reincarnation preserved. Monthly loop unchanged. Diplomacy deferred. Phase 46 not started.
+
 ## Production readiness (2026-12-23)
 Connected existing guild contract and expedition actions to the dungeon screen. Hardened public asset paths. Diplomacy gameplay remains deferred. Phase 46 not started. Achievements and guild rank promotion not invented.
 

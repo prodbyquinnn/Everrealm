@@ -1,0 +1,31 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { freshGame, act, exportSave, importSave } from "./engine.js";
+
+test("marriage, child growth, and one-time estate transfer", () => {
+  const game = freshGame({ name: "Heir Test" });
+  game.player.age = 20;
+  game.player.money = 80;
+  game.player.finance.debt = 20;
+  game.player.housing.ownedProperties = [{ id: "cottage", condition: 100, occupantId: null, rentIncomeTotal: 0, arrears: 0, upkeepPaid: 0 }];
+  game.player.properties = ["cottage"];
+  game.player.housing.homeId = "cottage";
+  game.world.npcs[0].relationship = 25;
+  const married = act(game, { type: "marry", npc: game.world.npcs[0].id });
+  assert.equal(married.ok, true);
+  const born = act(married.state, { type: "have-child" });
+  assert.equal(born.ok, true);
+  const childId = born.state.player.household.children[0].id;
+  const willed = act(born.state, { type: "set-will", id: childId });
+  assert.equal(willed.ok, true);
+  const settled = act(willed.state, { type: "settle-estate" });
+  assert.equal(settled.ok, true);
+  assert.equal(settled.state.player.money, 20);
+  assert.equal(settled.state.player.housing.ownedProperties.length, 0);
+  assert.equal(settled.state.player.household.children[0].inheritance.money, 60);
+  const again = act(settled.state, { type: "settle-estate" });
+  assert.equal(again.ok, false);
+  const restored = importSave(exportSave(settled.state));
+  assert.equal(restored.player.household.children[0].inheritance.money, 60);
+  assert.equal(restored.player.age, 20);
+});

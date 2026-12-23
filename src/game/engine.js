@@ -27,6 +27,7 @@ import { ensureDungeonState, advanceDungeonMonth, clearDungeon, resolveOutbreak,
 import { ensureGuildState, joinGuild, offerContract, acceptContract, setParty, resolveExpedition, expireContracts } from "./guilds.js";
 import { ensureGovernance, applyMonthlyGovernance, createGovernance } from "./governance.js";
 import { ensureCurrency, exchange, borrow, repay, boundConfidence } from "./currency.js";
+import { ensureHousehold, marryNpc, haveChild, advanceHouseholdYear, setWill, settleEstate } from "./family.js";
 
 export const SAVE_KEY = "everrealm-save-v13";
 export const LEGACY_SAVE_KEY = "everrealm-save-v1";
@@ -90,6 +91,7 @@ function hydrateLoadedState(state){
   ensureDungeonState(state.world);
   ensureGovernance(state.world);
   ensureCurrency(state.world);
+  ensureHousehold(state.player);
   return state;
 }
 function ensureBusinessPortfolio(player){
@@ -370,6 +372,10 @@ export function act(state,action){
  case "property-unlease":{const result=cancelPropertyLease(p,action.id);if(!result.ok)return fail(state,result.message);log(s,result.message,"economy");break;}
  case "property-maintain":{const result=maintainProperty(p,action.id);if(!result.ok)return fail(state,result.message);log(s,result.message,"economy");break;}
  case "property-leave-rental":{const result=leaveRentalHome(p);if(!result.ok)return fail(state,result.message);log(s,result.message,"economy");break;}
+ case "settle-estate":{const r=settleEstate(p);if(!r.ok)return fail(state,r.message);log(s,r.message,"milestone");break}
+ case "set-will":{const r=setWill(p, action.id);if(!r.ok)return fail(state,r.message);log(s,r.message,"milestone");break}
+ case "have-child":{const r=haveChild(p, p.year);if(!r.ok)return fail(state,r.message);log(s,r.message,"milestone");break}
+ case "marry":{const n=s.world.npcs.find(item=>item.id===action.npc);const r=marryNpc(p, n);if(!r.ok)return fail(state,r.message);log(s,r.message,"social");break}
  case "advance-month":return advanceMonth(s);
  case "advance":return advanceTime(s,action.days||1);
  default:return fail(state,"Unknown action.");
@@ -429,7 +435,7 @@ function dailyUpdate(state,{suppressEvents=false}={}){
   for(const delivery of result.deliveries)log(state,delivery.supplierName+" delivered "+delivery.quantity+" "+delivery.goodId+" to "+business.name+" for "+formatCurrency(delivery.total)+".","economy");
  }
  p.business=clone(p.businesses.find(item=>item.id===p.activeBusinessId)||p.businesses[0]||null);
-w.livingLedger.monthsSimulated++;const migration=simulatePopulationMigration(w.livingLedger);w.livingLedger=migration.ledger;if(migration.moved>0)log(state,migration.moved+" household(s) migrated between regions in response to safety, work, affordability, and regional conditions.","world-event");const dungeonTick=advanceDungeonMonth(w,w.livingLedger);for(const outbreak of dungeonTick.events)log(state,"Outbreak at "+outbreak.dungeonId+" in "+outbreak.kingdomId+" (severity "+outbreak.severity+"). Routes and markets are disrupted.","world-event");expireContracts(p, w.livingLedger.monthsSimulated);const governanceTick=applyMonthlyGovernance(w, w.livingLedger);if(governanceTick.events.some(item=>item.spent>0))log(state,"Kingdom offices spent on public works or route relief.","world-event");for(const market of Object.values(w.livingLedger.kingdoms||{}))boundConfidence(market);ensureCurrency(w);const livelihood=settleLivelihoodMonth(p);if(livelihood.notes.length)log(state,"Monthly livelihood: "+livelihood.notes.join(", ")+".","career");if(p.month>3){p.month=1;p.season=(p.season+1)%4;if(p.season===0){p.age++;p.year++;advanceChildhood(p);w.stats.years++;log(state,"A new year begins. You are now "+p.age+".","milestone")}}}
+w.livingLedger.monthsSimulated++;const migration=simulatePopulationMigration(w.livingLedger);w.livingLedger=migration.ledger;if(migration.moved>0)log(state,migration.moved+" household(s) migrated between regions in response to safety, work, affordability, and regional conditions.","world-event");const dungeonTick=advanceDungeonMonth(w,w.livingLedger);for(const outbreak of dungeonTick.events)log(state,"Outbreak at "+outbreak.dungeonId+" in "+outbreak.kingdomId+" (severity "+outbreak.severity+"). Routes and markets are disrupted.","world-event");expireContracts(p, w.livingLedger.monthsSimulated);const governanceTick=applyMonthlyGovernance(w, w.livingLedger);if(governanceTick.events.some(item=>item.spent>0))log(state,"Kingdom offices spent on public works or route relief.","world-event");for(const market of Object.values(w.livingLedger.kingdoms||{}))boundConfidence(market);ensureCurrency(w);const livelihood=settleLivelihoodMonth(p);if(livelihood.notes.length)log(state,"Monthly livelihood: "+livelihood.notes.join(", ")+".","career");if(p.month>3){p.month=1;p.season=(p.season+1)%4;if(p.season===0){p.age++;p.year++;advanceChildhood(p);const familyNotes=advanceHouseholdYear(p);if(familyNotes.length)log(state,"Household: "+familyNotes.join(", ")+".","milestone");w.stats.years++;log(state,"A new year begins. You are now "+p.age+".","milestone")}}}
  if(!suppressEvents&&!w.pendingEvent&&randomUnit(state)<0.08){const pool=getEventsForLocation(p.location);if(pool.length){const ev=pool[randomIndex(state,pool.length)];w.pendingEvent=ev.id;log(state,"A local event is unfolding: "+ev.title+".","event")}}
 }
 export function advanceMonth(state){
