@@ -1,4 +1,7 @@
 
+## Phase 44 — Kingdom governance (2026-12-23)
+Implemented locally on development/phase-44 from Phase 43. Not merged.
+
 ## Phase 43 — Guilds, contracts, expeditions (2026-12-23)
 Implemented on development/phase-43 from Phase 42. Not merged.
 
