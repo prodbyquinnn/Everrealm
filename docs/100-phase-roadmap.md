@@ -1,3 +1,6 @@
+## Phase 46 note (2026-12-23)
+Regional trade routes and logistics expansion implemented locally. Capacity, travel time, risk, disruptions, and merchant goods movement affect inter-kingdom supply. Phase 47 has not started. Diplomacy gameplay remains deferred.
+
 
 ## Phase 45 note (2026-12-23)
 Currency confidence, exchange, and credit implemented locally. Phases 42–44 remain unpublished. Phase 46 has not started. Diplomacy gameplay remains deferred.

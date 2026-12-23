@@ -1,3 +1,6 @@
+## Phase 46 — Regional trade routes and logistics (2026-12-23)
+Implemented on development/phase-46-trade-routes from Phase 45. Bounded inter-kingdom routes with capacity, travel months, risk losses, and disruption. Goods move between markets; total supply conserved except explicit risk losses. Not merged. Not deployed. Phase 47 not started.
+
 
 ## Phase 45 — Currency confidence, exchange, credit (2026-12-23)
 Implemented locally on development/phase-45 from Phase 44. Not merged.
