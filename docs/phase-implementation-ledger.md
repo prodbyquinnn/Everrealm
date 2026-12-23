@@ -1,4 +1,7 @@
 
+## Audit repair (2026-12-23)
+Fixed GitHub Pages art base paths and current-version save hydration for magic, guilds, livelihood, dungeons, governance, and currency. Phase 46 not started.
+
 ## UI overhaul third pass (2026-12-23)
 Birth preview, education, career, and event presentation. Not merged.
 
