@@ -1,4 +1,7 @@
 
+## Phase 43 note (2026-12-23)
+Guilds, contracts, and expeditions implemented locally on development/phase-43. Phase 44 has not started.
+
 ## 2026-12-23 — Foundation correction II
 Fixed void double self-damage and unknown NPC teleport. Added childhood UI, magic casting UI, functional conditions, livelihood branches, NPC graph steps, and river groundwork.
 # Everrealm — 100-Phase Development Roadmap
