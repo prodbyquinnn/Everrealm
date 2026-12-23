@@ -82,7 +82,14 @@ export function SocialScreen({ game, run }) {
       <header className="screen-head"><small>PEOPLE</small><h2>Relationships and guilds</h2><p>Family standing {p.family?.standing || "unknown"}. One organization at a time.</p></header>
       <div className="two-col">
         <article>
-          <h3>People here</h3>
+          <h3>Household</h3>
+          <p>{p.household?.spouse ? "Spouse " + p.household.spouse.name : "Unmarried"} · children {(p.household?.children || []).length}</p>
+          <p>Will: {p.household?.will?.heirName || "none"}</p>
+          {(p.household?.children || []).map(child => <p key={child.id}>{child.name} · age {child.age} · knowledge {child.skills?.knowledge || 0}</p>)}
+          <button onClick={() => run({ type: "marry", npc: game.world.npcs[0]?.id })}>Marry the first nearby bond</button>
+          <button onClick={() => run({ type: "have-child" })}>Have a child</button>
+          <button onClick={() => run({ type: "set-will", id: p.household?.children?.[0]?.id || p.household?.spouse?.id })}>Name first heir</button>
+          <button onClick={() => run({ type: "settle-estate" })}>Settle estate once</button>
           {game.world.npcs.slice(0, 8).map(npc => <button key={npc.id} onClick={() => run({ type: "social", npc: npc.id })}>{npc.name} · bond {npc.relationship}</button>)}
         </article>
         <article>
