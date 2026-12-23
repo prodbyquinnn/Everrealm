@@ -1,5 +1,8 @@
 # Everrealm — 100-Phase Development Roadmap
 
+## Foundation correction note (2026-12-23)
+Phases 27–38 and 41 remain the foundation scope. The correction milestone closed the audit gaps in magic regeneration, efficiency, school effects, childhood decisions, combat consequences, Vael River course, NPC location safety, and livelihood monthly outcomes. Phase 42 has not started.
+
 **Strategy:** Claude Independent Full-Game Audit & Expansion Masterplan, approved by Quinn on 2026-12-20.  
 **Explicit exclusion:** No 3D map. Keep map presentation compatible with the existing 2D/text-first, phone-first game.  
 **Development branch:** `development/100-phase-sprint-1-10`  

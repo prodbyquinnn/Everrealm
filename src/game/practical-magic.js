@@ -1,22 +1,17 @@
-// Practical magic gated by school and known spells. Consumes mana.
-
 import { getSpell } from "./spells.js";
 import { spendMana } from "./magic.js";
-
-const APPLICATIONS = {
-  "green-touch": { domain: "agriculture", effect: "Tended growth improves a small plot." },
-  "courier-wind": { domain: "travel", effect: "A favoring wind shortens the next road." },
-  "sigil-mark": { domain: "crafting", effect: "A sigil steadies a crafted piece." },
-  "pocket": { domain: "daily", effect: "A small pocket holds one extra bundle." },
-  "calm-focus": { domain: "business", effect: "Focus steadies a negotiation." }
-};
+import { effectiveCost, resolveSchoolEffect } from "./spell-effects.js";
 
 export function applyPracticalMagic(player, spellId) {
   const spell = getSpell(spellId);
-  if (!spell || !spell.practical) return { ok: false, message: "That spell has no practical application." };
-  if (!player.magicState.knownSpells.includes(spellId)) return { ok: false, message: "Spell not known." };
-  const paid = spendMana(player.magicState, Math.max(1, Math.ceil(spell.manaCost / 2)));
+  if (!spell || !spell.practical) return { ok: false, message: "That spell is not used for practical work." };
+  if (!player.magicState?.knownSpells?.includes(spell.id)) return { ok: false, message: "Spell not known." };
+  const cost = Math.max(1, Math.ceil(effectiveCost(spell, player.magicState) / 2));
+  const paid = spendMana(player.magicState, cost);
   if (!paid.ok) return paid;
-  const app = APPLICATIONS[spellId] || { domain: "daily", effect: spell.name + " is put to ordinary use." };
-  return { ok: true, message: app.effect + " Mana left: " + player.magicState.mana + ".", domain: app.domain };
+  const effect = resolveSchoolEffect(spell, player, { name: "task" });
+  const gain = effect.kind === "amplify" ? 3 : effect.kind === "command" ? 2 : 1;
+  player.skills.craft = (player.skills.craft || 0) + gain;
+  if (effect.heal) player.health = Math.min(100, player.health + Math.ceil(effect.heal / 4));
+  return { ok: true, effect, cost, message: "Practical " + spell.name + " improved the work (" + effect.kind + "). Cost " + cost + "." };
 }

@@ -1,4 +1,6 @@
 // Phases 17-22: bounded NPC tiers, persistent household ledgers, goals, lifecycle and employment.
+import { canTravel } from "./world/travel-graph.js";
+import { resolveLocationId } from "./world/locations.js";
 export const NPC_SIMULATION_TIERS = Object.freeze({ cohort: 0, local: 1, relevant: 2, protectedCanon: 3 });
 const MEMORY_LIMIT = 24;
 const OUTCOME_LIMIT = 100;
@@ -93,7 +95,21 @@ export function simulateNpcDay(npcs, day, playerLocation, scheduleBuilder, locat
     npc=applyNpcLifecycle(npc,day);
     if(day%7===0){const goal=applyNpcGoalProgress(npc,day);npc=goal.npc;if(goal.outcome)outcomes.push(goal.outcome);}
     const job=resolveEmployment(npc,day);npc=job.npc;if(job.outcome)outcomes.push(job.outcome);
-    if(!locationCatalog.some(place=>place.name===npc.location||place.id===npc.location)){npc.location=playerLocation;npc.memories=[...npc.memories,{day,type:"relocation-fallback",text:"Moved to a recognized local area",location:playerLocation}].slice(-MEMORY_LIMIT);}
+    const currentId = resolveLocationId(npc.location);
+    if (!locationCatalog.some(place => place.name === npc.location || place.id === npc.location)) {
+      if (!currentId) {
+        npc.location = playerLocation;
+        npc.memories = [...npc.memories, { day, type: "relocation-fallback", text: "Unknown location resolved to a known local area", location: playerLocation }].slice(-MEMORY_LIMIT);
+      } else {
+        const gate = canTravel(currentId, resolveLocationId(playerLocation) || playerLocation, npc.licenses || []);
+        if (gate.ok) {
+          npc.location = playerLocation;
+          npc.memories = [...npc.memories, { day, type: "relocation-fallback", text: "Moved along a legal route", location: playerLocation }].slice(-MEMORY_LIMIT);
+        } else {
+          npc.memories = [...npc.memories, { day, type: "relocation-blocked", text: gate.message, location: npc.location }].slice(-MEMORY_LIMIT);
+        }
+      }
+    }
     return npc;
   });
   return {npcs:nextNpcs,outcomes:outcomes.slice(-OUTCOME_LIMIT),householdRecords:householdRecords.slice(-OUTCOME_LIMIT)};

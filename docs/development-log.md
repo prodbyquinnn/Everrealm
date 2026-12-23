@@ -1,5 +1,22 @@
 # Everrealm Development Log
 
+## 2026-12-23 — Foundation correction milestone
+**Branch:** development/foundation-rebuild
+**Base:** f5e813e4cc79df65151d6ec0da95a3952b5b1b4e
+
+Corrected the incomplete systems from the independent audit without changing world canon or approved economy formula.
+- Mana regeneration now runs once per day on the daily tick and cannot be repeated for free.
+- Efficiency reduces actual casting cost.
+- All 12 schools have distinct mechanical effect kinds across the 84 spells.
+- Childhood decisions have lasting skill and trait consequences. Existing ages are preserved.
+- Combat sparring and dangerous encounters now produce different lasting consequences. No free rewards.
+- Vael River course is recorded and validated. Noxhaven is not on the main channel.
+- Unknown NPC locations fall back safely. Known restricted routes stay on the graph.
+- Livelihood monthly outcomes require actual activity.
+- Added correction tests, including versions 10 and 12.
+
+**Verification:** 208/208 tests passed. Production build succeeded. Not merged. Not deployed.
+
 ## 2026-12-19 — Full 15-phase integration pass
 **Objective:** Move the fresh GitHub Everrealm from connected feature demo to a sturdier playable pre-alpha, without touching the old Base44 project.
 

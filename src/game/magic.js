@@ -50,8 +50,10 @@ export function spendMana(magic, cost) {
 }
 
 export function regenMana(magic, day) {
+  if (!Number.isInteger(day) || day < 0) return magic;
   if (magic.lastRegenDay === day) return magic;
-  magic.mana = Math.min(magic.manaCapacity, magic.mana + magic.manaRegen);
+  const regen = Math.max(0, Math.min(20, Number(magic.manaRegen) || 0));
+  magic.mana = Math.min(magic.manaCapacity, magic.mana + regen);
   magic.lastRegenDay = day;
   return magic;
 }

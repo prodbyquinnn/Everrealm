@@ -1,58 +1,65 @@
-// Age-zero reincarnation. New lives begin at age 0 with generated family and names.
-// Existing saves are never rewritten to age zero.
+// Age-zero reincarnation, cultural names, and childhood decisions with lasting effects.
 
-import { getKingdom, KINGDOMS } from "./world/kingdoms.js";
+import { KINGDOMS } from "./world/kingdoms.js";
 
 const NAMES = {
-  vaeldorn: { first: ["Arielle", "Corin", "Mara", "Edric", "Liora", "Tamsin", "Bren", "Isolde", "Quinn", "Sable", "Harlan", "Nessa"], last: ["Veyne", "Hart", "Colwen", "Ashford", "Pell", "Darrow", "Keene", "Marlowe"] },
-  dravak: { first: ["Torven", "Hesta", "Bram", "Kessa", "Ulric", "Dagna", "Rurik", "Mira"], last: ["Stonevein", "Redhelm", "Quarry", "Shieldborn", "Holdfast"] },
-  noxhaven: { first: ["Vesper", "Cade", "Lira", "Ostin", "Nim", "Selka", "Jory", "Pia"], last: ["Ledger", "Wharf", "Tide", "Quiet", "Coinwell"] },
-  ashenmere: { first: ["Ash", "Rowan", "Bryn", "Keel", "Willa", "Fen", "Oak", "Salt"], last: ["Pine", "Cinder", "Keelward", "Oakreach", "Shipwright"] },
-  velthara: { first: ["Solenne", "Hymn", "Mercy", "Aldric", "Lumen", "Cress", "Piety", "Dawn"], last: ["Sunspire", "Loam", "Glass", "Holt", "Vesper"] },
-  korvath: { first: ["Grim", "Hilda", "Borin", "Svala", "Korr", "Ember", "Thrain", "Ylva"], last: ["Irondeep", "Cinderclan", "Frost", "Forgekin", "Anvil"] },
-  lirien: { first: ["Quill", "Seren", "Pact", "Elowen", "Myth", "Calder", "Ilyra", "Nox"], last: ["Mistgate", "Resonant", "Quillhaven", "Pactbridge", "Ink"] },
-  thornwald: { first: ["Briar", "Moss", "Shade", "Thorn", "Willow", "Fern", "Holt", "Reed"], last: ["Briarhold", "Wayshade", "Mossmere", "Greenmantle"] },
-  sable: { first: ["Gale", "Pearl", "Wreck", "Hook", "Morrow", "Sable", "Tide", "Maris"], last: ["Blackhaven", "Strand", "Wrecklight", "Galehook"] },
-  highreach: { first: ["Aerie", "Spire", "Stone", "Warden", "Peak", "Kite", "Ridge", "Vale"], last: ["Watchspire", "Stoneletter", "Highwarden", "Pass"] },
-  marrowfen: { first: ["Reed", "Still", "Low", "Fen", "Marsh", "Brine", "Sedge", "Mire"], last: ["Stillwater", "Reedmarket", "Lowbridge", "Fenwright"] },
-  caelstrom: { first: ["Storm", "Rift", "Claim", "Last", "Gale", "Break", "Surge", "Nyx"], last: ["Stormbreak", "Riftwatch", "Lastlight", "Claim"] }
+  vaeldorn: {
+    first: ["Alden", "Mira", "Cedric", "Liora", "Tamsin", "Rowan", "Edmund", "Sable", "Corin", "Nessa", "Perrin", "Elspeth", "Gareth", "Isolde", "Maren"],
+    last: ["Ashford", "Vale", "Redmere", "Holt", "Quill", "Stonebridge", "Harwick", "Darrow", "Pell", "Voss"]
+  },
+  ashenmere: {
+    first: ["Kael", "Nyx", "Soren", "Vesper", "Ash", "Rook", "Mara", "Thorne", "Iven", "Sable", "Quill", "Neris"],
+    last: ["Blackfen", "Cinder", "Mourn", "Ashfall", "Rookwood", "Dusk", "Ember", "Harrow"]
+  },
+  velthara: {
+    first: ["Aurelia", "Caius", "Lumen", "Seraphine", "Orin", "Talia", "Helios", "Mirae", "Solen", "Dara", "Ilya", "Pax"],
+    last: ["Dawnward", "Sunspire", "Hymn", "Whiteloam", "Mercy", "Glass", "Vesper", "Aure"]
+  },
+  dravak: {
+    first: ["Borin", "Hesta", "Krag", "Ysolde", "Torin", "Varga", "Dain", "Mira", "Skarn", "Elda", "Rurik", "Nessa"],
+    last: ["Irondeep", "Stonewake", "Forge", "Deepwell", "Kizu", "Anvil", "Basalt", "Ore"]
+  },
+  default: {
+    first: ["Ari", "Bram", "Cora", "Dain", "Ela", "Finn", "Gwen", "Haru", "Ivo", "Joss", "Kira", "Lark", "Milo", "Nia", "Oren", "Pia", "Quin", "Rin", "Sera", "Tov"],
+    last: ["Reed", "Moss", "Wren", "Field", "Shore", "Glen", "Brook", "Hill", "Marsh", "Wood"]
+  }
 };
 
-function pick(list, seed, salt) {
-  const n = Math.abs((seed * 1103515245 + salt) >>> 0) % list.length;
-  return list[n];
-}
-
-export function generateName(kingdomId, seed) {
-  const table = NAMES[kingdomId] || NAMES.vaeldorn;
-  const first = pick(table.first, seed, 17);
-  const last = pick(table.last, seed, 91);
-  return { first, last, full: first + " " + last };
+function pick(list, seed) {
+  return list[Math.abs(seed) % list.length];
 }
 
 export function createBirth(character = {}) {
-  const seed = Number.isInteger(character.seed) ? character.seed : (Date.now() % 100000) + 1;
-  const kingdomId = character.kingdomId && getKingdom(character.kingdomId) ? character.kingdomId : KINGDOMS[seed % KINGDOMS.length].id;
-  const kingdom = getKingdom(kingdomId);
-  const birthplace = character.birthplace || kingdom.capitalId;
-  const names = character.name ? { full: character.name.trim(), first: character.name.trim().split(" ")[0], last: character.name.trim().split(" ").slice(1).join(" ") || "Born" } : generateName(kingdomId, seed);
+  const seed = Number.isInteger(character.seed) ? character.seed : 1042;
+  const kingdom = KINGDOMS.find(item => item.id === character.kingdomId) || KINGDOMS[Math.abs(seed) % KINGDOMS.length];
+  const names = NAMES[kingdom.naming] || NAMES.default;
+  const first = character.firstName || pick(names.first, seed);
+  const last = character.lastName || pick(names.last, seed * 17 + 3);
+  const fullName = character.name || (first + " " + last);
+  const standing = ["modest", "common", "guild"][Math.abs(seed) % 3];
   const family = {
-    mother: generateName(kingdomId, seed + 3).full,
-    father: generateName(kingdomId, seed + 7).full,
-    household: kingdom.culture,
-    standing: ["modest", "guild", "rural", "merchant", "warden"][seed % 5],
-    siblings: seed % 4
+    standing,
+    parentA: pick(names.first, seed + 11) + " " + last,
+    parentB: pick(names.first, seed + 29) + " " + last,
+    mother: pick(names.first, seed + 11) + " " + last,
+    father: pick(names.first, seed + 29) + " " + last,
+    household: standing === "guild" ? "workshop" : standing === "common" ? "cottage" : "shared-room"
   };
   return {
+    name: fullName,
+    firstName: first,
+    lastName: last,
     age: 0,
     stage: "infancy",
-    name: names.full,
-    firstName: names.first,
-    lastName: names.last,
-    kingdomId,
-    birthplace,
+    kingdomId: kingdom.id,
+    birthplace: kingdom.capitalId,
     family,
-    childhood: { milestones: [], disadvantages: family.standing === "modest" ? ["limited-tutors"] : [], advantages: family.standing === "guild" ? ["guild-intro"] : [] }
+    childhood: {
+      milestones: [],
+      decisions: [],
+      disadvantages: family.standing === "modest" ? ["limited-tutors"] : [],
+      advantages: family.standing === "guild" ? ["guild-intro"] : family.standing === "common" ? ["local-friends"] : []
+    }
   };
 }
 
@@ -61,14 +68,43 @@ export function lifeStage(age) {
   if (age < 6) return "early-childhood";
   if (age < 12) return "childhood";
   if (age < 16) return "adolescence";
-  return "adulthood";
+  if (age < 60) return "adulthood";
+  return "elder";
+}
+
+export const CHILDHOOD_DECISIONS = [
+  { id: "help-household", ages: [6, 8], skill: "craft", amount: 1, trait: "dutiful", text: "Helped the household and learned useful work." },
+  { id: "study-with-sibling", ages: [6, 8, 10], skill: "knowledge", amount: 1, trait: "studious", text: "Studied beside family and improved reading." },
+  { id: "street-games", ages: [8, 10], skill: "fitness", amount: 1, trait: "nimble", text: "Played hard and gained fitness." },
+  { id: "market-errands", ages: [10, 12], skill: "business", amount: 1, trait: "observant", text: "Ran market errands and learned prices." },
+  { id: "apprentice-taste", ages: [12, 14], skill: "craft", amount: 1, trait: "apprentice-curious", text: "Tried a workshop without locking a career." },
+  { id: "keep-watch", ages: [12, 14], skill: "exploration", amount: 1, trait: "watchful", text: "Kept watch and learned the local paths." }
+];
+
+export function availableChildhoodDecisions(player) {
+  if (!player || player.age >= 16) return [];
+  const taken = new Set((player.childhood?.decisions || []).map(item => item.id));
+  return CHILDHOOD_DECISIONS.filter(item => item.ages.includes(player.age) && !taken.has(item.id));
+}
+
+export function applyChildhoodDecision(player, id) {
+  if (player.age >= 16) return { ok: false, message: "Childhood decisions are closed." };
+  const choice = CHILDHOOD_DECISIONS.find(item => item.id === id);
+  if (!choice || !choice.ages.includes(player.age)) return { ok: false, message: "That decision is not available." };
+  if (!player.childhood) player.childhood = { milestones: [], decisions: [], disadvantages: [], advantages: [] };
+  if (player.childhood.decisions.some(item => item.id === id)) return { ok: false, message: "Already chosen." };
+  player.skills[choice.skill] = (player.skills[choice.skill] || 0) + choice.amount;
+  player.traits = [...new Set([...(player.traits || []), choice.trait])];
+  player.childhood.decisions.push({ id, age: player.age, skill: choice.skill });
+  return { ok: true, message: choice.text };
 }
 
 export function advanceChildhood(player) {
   player.stage = lifeStage(player.age);
-  if (!player.childhood) player.childhood = { milestones: [], disadvantages: [], advantages: [] };
+  if (!player.childhood) player.childhood = { milestones: [], decisions: [], disadvantages: [], advantages: [] };
   if (player.age === 6 && !player.childhood.milestones.includes("first-lessons")) {
     player.childhood.milestones.push("first-lessons");
+    player.skills.knowledge = (player.skills.knowledge || 0) + (player.family?.standing === "guild" ? 1 : 0);
   }
   if (player.age === 12 && !player.childhood.milestones.includes("apprentice-age")) {
     player.childhood.milestones.push("apprentice-age");

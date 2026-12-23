@@ -9,7 +9,7 @@ import { simulateNpcDay } from "./npc-simulation.js";
 import { simulatePopulationMigration } from "./population-migration.js";
 import { PROPERTY_CATALOG, createHousingState, ensureHousingState, validateHousingState, purchaseProperty, rentHome, setHome, leaseProperty, cancelPropertyLease, maintainProperty, leaveRentalHome, settleHousingDay } from "./housing.js";
 import { purchaseBusinessInputs, produceBusinessGoods, settleBusinessSales, businessMarketDemandFactor, businessMarketSettlementCapacity, createBusinessSupplierContract, cancelBusinessSupplierContract, processBusinessSupplierContracts } from "./business-market.js";
-import { ensureLivelihoodState, pursuePath, setAsidePath } from "./livelihood.js";
+import { ensureLivelihoodState, pursuePath, setAsidePath, settleLivelihoodMonth } from "./livelihood.js";
 import { ensureMagicState, createMagicState, regenMana } from "./magic.js";
 import { learnSpell, getSpell } from "./spells.js";
 import { examineRank } from "./examinations.js";
@@ -19,7 +19,7 @@ import { resolveSpellStrike } from "./spell-combat.js";
 import { chooseNpcAction, resolveNpcStrike } from "./npc-combat-ai.js";
 import { applyPracticalMagic } from "./practical-magic.js";
 import { buyResearchMaterial } from "./research-economy.js";
-import { createBirth, advanceChildhood } from "./reincarnation.js";
+import { createBirth, advanceChildhood, applyChildhoodDecision } from "./reincarnation.js";
 import { resolveLocationId, getLocation } from "./world/locations.js";
 import { canTravel } from "./world/travel-graph.js";
 
@@ -116,7 +116,7 @@ export function freshGame(character={}) {
  const birth = createBirth(character);
  return {
   version:SAVE_VERSION,
-  player:{name:birth.name,firstName:birth.firstName,lastName:birth.lastName,pronouns:character.pronouns||"they/them",age:0,stage:birth.stage,year:1042,season:0,month:1,day:1,timeOfDay:8*60,location:birth.birthplace,locationId:birth.birthplace,kingdomId:birth.kingdomId,family:birth.family,childhood:birth.childhood,occupation:"Newborn",education:"Not yet of age",magic:"Unawakened",money:0,health:100,energy:70,mood:80,focus:40,reputation:0,influence:0,needs:{rest:80,social:40,learning:20},skills:{knowledge:0,magic:0,swordsmanship:0,business:0,craft:0,exploration:0,social:0,fitness:0},training:freshTraining(),combat:{swordStyle:"balanced-form",weapon:{id:"practice-sword",condition:100},proficiency:{practiceSword:0}},traits:["Newborn"],courses:[],courseProgress:{},credentials:[],job:null,experience:0,jobPerformance:0,spellbook:[],properties:[],housing:createHousingState(),business:null,businesses:[],activeBusinessId:null,inventory:{},finance:{savings:0,debt:0,lifetimeIncome:0,lifetimeExpenses:0},relationships:{},livelihood:{version:1,activePaths:[],history:[],lastUpdatedDay:0},magicState:createMagicState(),licenses:[]},
+  player:{name:birth.name,firstName:birth.firstName,lastName:birth.lastName,pronouns:character.pronouns||"they/them",age:0,stage:birth.stage,year:1042,season:0,month:1,day:1,timeOfDay:8*60,location:birth.birthplace,locationId:birth.birthplace,kingdomId:birth.kingdomId,family:birth.family,childhood:birth.childhood,occupation:"Newborn",education:"Not yet of age",magic:"Unawakened",money:0,health:100,energy:70,mood:80,focus:40,reputation:0,influence:0,needs:{rest:80,social:40,learning:20},skills:{knowledge:0,magic:0,swordsmanship:0,business:0,craft:0,exploration:0,social:0,fitness:0},training:freshTraining(),combat:{swordStyle:"balanced-form",weapon:{id:"practice-sword",condition:100},proficiency:{practiceSword:0}},traits:["Newborn"],courses:[],courseProgress:{},credentials:[],job:null,experience:0,jobPerformance:0,spellbook:[],properties:[],housing:createHousingState(),business:null,businesses:[],activeBusinessId:null,inventory:{},finance:{savings:0,debt:0,lifetimeIncome:0,lifetimeExpenses:0},relationships:{},livelihood:{version:1,activePaths:[],history:[],lastUpdatedDay:0},magicState:createMagicState(),licenses:[],conditions:[]},
   world:{setting:{title:canon.title,canonAuthority:"approved-story-bible",timelineMode:"canon-respectful"},npcOutcomes:[],npcHouseholdRecords:[],locations:locations.map(item=>({...item})),npcs:npcSeed.map(createNpcState),organizations:organizations.map(item=>({...item})),market:{food:4,books:8,herbs:5,materials:10},livingLedger:createLivingLedger(createWorldSeed(character)),events:[],pendingEvent:null,chronicle:[],rng:{seed:createWorldSeed(character),draws:0},stats:{actions:0,days:0,years:0,events:0}},
   settings:{autosave:true,compact:false}
  };
@@ -277,14 +277,15 @@ export function act(state,action){
  case "pursue":{const r=pursuePath(p, action.path, s.world.stats.days);if(!r.ok)return fail(state,r.message);log(s,r.message,"life");break}
  case "set-aside":{const r=setAsidePath(p, action.path, s.world.stats.days);log(s,r.message,"life");break}
  case "learn-spell":{ensureMagicState(p);const r=learnSpell(p.magicState, action.id);if(!r.ok)return fail(state,r.message);log(s,r.message,"magic");break}
- case "cast":{ensureMagicState(p);const foe={name:action.target||"practice target",health:action.health??40};const r=resolveSpellStrike(p, foe, action.id);if(!r.ok)return fail(state,r.message);log(s,r.message,"combat");break}
+ case "cast":{ensureMagicState(p);const foe={name:action.target||"practice target",health:action.health??40};const r=resolveSpellStrike(p, foe, action.id);if(!r.ok)return fail(state,r.message);if(r.effect?.selfDamage)p.health=Math.max(0,p.health-r.effect.selfDamage);p.conditions=[...(p.conditions||[]),{id:"spell-fatigue",untilDay:s.world.stats.days+1}];log(s,r.message,"combat");break}
  case "examine":{ensureMagicState(p);const r=examineRank(p.magicState, action.rank, action.evidence||{});if(!r.ok)return fail(state,r.message);log(s,r.message,"magic");break}
  case "research":{ensureMagicState(p);const r=startResearch(p.magicState, action.school, s.world.stats.days);if(!r.ok)return fail(state,r.message);log(s,r.message,"magic");break}
  case "research-invest":{ensureMagicState(p);const r=investResearch(p.magicState, action.school, action.material, action.amount);if(!r.ok)return fail(state,r.message);log(s,r.message,"magic");break}
  case "create-spell":{ensureMagicState(p);const r=createSpell(p.magicState, action.draft||{});if(!r.ok)return fail(state,r.message);log(s,r.message,"magic");break}
  case "practical-magic":{ensureMagicState(p);const r=applyPracticalMagic(p, action.id);if(!r.ok)return fail(state,r.message);log(s,r.message,"magic");break}
  case "buy-research-material":{ensureMagicState(p);const region=p.kingdomId||"vaeldorn";const market=s.world.livingLedger.kingdoms[region];if(!market)return fail(state,"No regional market.");const r=buyResearchMaterial(p, market, action.item, action.quantity||1);if(!r.ok)return fail(state,r.message);log(s,r.message,"economy");break}
- case "npc-spar":{const npc={name:action.name||"Instructor",health:action.health??80,skill:action.skill||2,spell:action.spell||null};const choice=chooseNpcAction(npc,p,s.world.rng.seed);if(choice.action==="strike"){const r=resolveNpcStrike(npc,p);log(s,choice.message+" "+r.message,"combat")}else log(s,choice.message,"combat");break}
+ case "npc-spar":{const npc={name:action.name||"Instructor",health:action.health??80,skill:action.skill||2,spell:action.spell||null};const choice=chooseNpcAction(npc,p,s.world.rng.seed);if(choice.action==="strike"){const r=resolveNpcStrike(npc,p);const dangerous=action.dangerous===true;if(dangerous){p.conditions=[...(p.conditions||[]),{id:"bruised",untilDay:s.world.stats.days+3}];p.reputation=clamp(p.reputation-1)}else{p.training.swordsmanship.practiceXP+=10}log(s,choice.message+" "+r.message+(dangerous?" You are bruised.":" Practice improved."),"combat")}else log(s,choice.message,"combat");break}
+ case "childhood-decision":{if(p.age>=16)return fail(state,"Childhood decisions are closed.");const r=applyChildhoodDecision(p,action.id);if(!r.ok)return fail(state,r.message);log(s,r.message,"milestone");break}
  case "buy":{const item=action.item,price=s.world.market[item];if(!price)return fail(state,"Item unavailable.");if(p.money<price)return fail(state,"Not enough bronze.");p.money-=price;if(item==="food"){p.health=clamp(p.health+8);p.mood=clamp(p.mood+4)}if(item==="books")p.focus=clamp(p.focus+8);if(item==="herbs")p.health=clamp(p.health+12);if(item==="materials")skillUp(p,"craft");log(s,"Purchased "+item+" for "+formatCurrency(price)+".","economy");break}
  case "market-trade":{const good=goodsCatalog.find(item=>item.id===action.item),quantity=action.quantity,side=action.side;if(!good||!Number.isInteger(quantity)||quantity<1||quantity>100||!["buy","sell"].includes(side))return fail(state,"Choose a valid item, quantity, and trade direction.");const market=s.world.livingLedger.kingdoms.vaeldorn;if(side==="sell"&&(p.inventory[good.id]||0)<quantity)return fail(state,"You do not have enough of that good to sell.");const trade=tradeGoods(market,good.id,quantity,side);if(!trade.ok)return fail(state,trade.message);if(side==="buy"){if(p.money<trade.total)return fail(state,"Not enough bronze for this market order.");p.money-=trade.total;p.inventory[good.id]=(p.inventory[good.id]||0)+quantity}else{p.inventory[good.id]-=quantity;p.money+=trade.total} s.world.livingLedger.kingdoms.vaeldorn=trade.market;log(s,trade.message+" Total: "+formatCurrency(trade.total)+".","economy");break}
  case "event":{const ev=events.find(item=>item.id===s.world.pendingEvent),choice=ev?.choices.find(item=>item.label===action.choice);if(!choice)return fail(state,"Event choice not found.");for(const [key,value]of Object.entries(choice.effect)){if(key==="money")p.money=Math.max(0,p.money+value);else if(p.skills[key]!==undefined)skillUp(p,key,value);else if(p[key]!==undefined)p[key]=clamp(p[key]+value);else if(key==="relationship"){const n=s.world.npcs[0];n.relationship=clamp(n.relationship+value);p.relationships[n.id]=n.relationship}}log(s,choice.result,"event");s.world.pendingEvent=null;s.world.stats.events++;break}
@@ -343,7 +344,9 @@ export function act(state,action){
 }
 function dailyUpdate(state,{suppressEvents=false}={}){
  const p=state.player,w=state.world,nextDay=w.stats.days+1;
- ensureBusinessPortfolio(p);ensureHousingState(p);
+ ensureBusinessPortfolio(p);ensureHousingState(p);ensureMagicState(p);ensureLivelihoodState(p);
+ regenMana(p.magicState, nextDay);
+ if (p.conditions) p.conditions = p.conditions.filter(item => item.untilDay > nextDay);
  p.energy=clamp(p.energy+14);p.health=clamp(p.health+2);p.mood=clamp(p.mood-1);p.needs.rest=clamp(p.needs.rest+5);
  if(p.job){p.money+=p.job.salary;p.finance.lifetimeIncome+=p.job.salary;p.experience++;p.jobPerformance++;if(p.jobPerformance>=30){p.jobPerformance=0;p.reputation=clamp(p.reputation+2);log(state,"A monthly review at "+p.job.employer+" improved your reputation.","career")}}
  if(p.businesses.length){
@@ -392,7 +395,7 @@ function dailyUpdate(state,{suppressEvents=false}={}){
   for(const delivery of result.deliveries)log(state,delivery.supplierName+" delivered "+delivery.quantity+" "+delivery.goodId+" to "+business.name+" for "+formatCurrency(delivery.total)+".","economy");
  }
  p.business=clone(p.businesses.find(item=>item.id===p.activeBusinessId)||p.businesses[0]||null);
-w.livingLedger.monthsSimulated++;const migration=simulatePopulationMigration(w.livingLedger);w.livingLedger=migration.ledger;if(migration.moved>0)log(state,migration.moved+" household(s) migrated between regions in response to safety, work, affordability, and regional conditions.","world-event");if(p.month>3){p.month=1;p.season=(p.season+1)%4;if(p.season===0){p.age++;p.year++;advanceChildhood(p);w.stats.years++;log(state,"A new year begins. You are now "+p.age+".","milestone")}}}
+w.livingLedger.monthsSimulated++;const migration=simulatePopulationMigration(w.livingLedger);w.livingLedger=migration.ledger;if(migration.moved>0)log(state,migration.moved+" household(s) migrated between regions in response to safety, work, affordability, and regional conditions.","world-event");const livelihood=settleLivelihoodMonth(p);if(livelihood.notes.length)log(state,"Monthly livelihood: "+livelihood.notes.join(", ")+".","career");if(p.month>3){p.month=1;p.season=(p.season+1)%4;if(p.season===0){p.age++;p.year++;advanceChildhood(p);w.stats.years++;log(state,"A new year begins. You are now "+p.age+".","milestone")}}}
  if(!suppressEvents&&!w.pendingEvent&&randomUnit(state)<0.08){const pool=getEventsForLocation(p.location);if(pool.length){const ev=pool[randomIndex(state,pool.length)];w.pendingEvent=ev.id;log(state,"A local event is unfolding: "+ev.title+".","event")}}
 }
 export function advanceMonth(state){

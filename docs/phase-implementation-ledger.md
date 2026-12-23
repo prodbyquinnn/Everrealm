@@ -1,5 +1,11 @@
 # Everrealm — Phase 1–15 Implementation Ledger
 
+## Foundation correction (2026-12-23)
+- Branch: development/foundation-rebuild
+- Corrected mana regeneration, efficiency, distinct school effects, childhood decisions, combat consequences, Vael River course, NPC unknown-location handling, and livelihood monthly outcomes.
+- Tests: 208/208. Build: succeeded.
+- Not merged. Not deployed.
+
 **Build target:** browser-playable fantasy life-simulation RPG  
 **Source of truth:** this repository  
 **Current branch:** default branch  
