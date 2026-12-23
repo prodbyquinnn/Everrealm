@@ -19,6 +19,20 @@ export const SCHOOL_IDENTITY = Object.freeze({
 
 const ROLES = ["utility", "control", "strike", "defense", "major-utility", "major-strike", "apex"];
 
+export const SPELL_PURPOSE = Object.freeze({
+  utility: "starter practical or support use",
+  control: "setup, restraint, or positioning",
+  strike: "direct confrontation",
+  defense: "ward, recovery, or mitigation",
+  "major-utility": "strong non-combat application",
+  "major-strike": "high-rank confrontation",
+  apex: "school-defining high-rank spell"
+});
+
+export function spellPurpose(spell) {
+  return SPELL_PURPOSE[spellRole(spell)] + " via " + (SCHOOL_IDENTITY[spell.school]?.kind || "unknown");
+}
+
 export function spellRole(spell) {
   return ROLES[Math.min(ROLES.length - 1, Math.max(0, (spell.tier || 1) - 1))];
 }

@@ -17,6 +17,15 @@ export const VAEL_RIVER = Object.freeze({
   ]
 });
 
+export const VAEL_NAVIGABLE = Object.freeze([
+  { from: "vaeldorn", to: "riverfen", mode: "river", access: "local-boat" },
+  { from: "riverfen", to: "stillwater", mode: "river", access: "licensed-river-pass" }
+]);
+
+export function riverRoute(from, to) {
+  return VAEL_NAVIGABLE.find(edge => edge.from === from && edge.to === to) || null;
+}
+
 export function validateVaelRiver() {
   const roles = VAEL_RIVER.course.map(stop => stop.role);
   if (VAEL_RIVER.course[0].region !== "highreach") throw new Error("source");

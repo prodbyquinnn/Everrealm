@@ -21,6 +21,17 @@ export function ensureNpcSimulationFields(npc) {
     routineSeed: Number.isInteger(npc.routineSeed) && npc.routineSeed > 0 ? npc.routineSeed : stableHash(npc.id),
   };
 }
+export function planNpcStep(npc, day) {
+  const from = resolveLocationId(npc.location);
+  if (!from || npc.locationInvalid) return { npc, moved: false, reason: "unresolved" };
+  const options = ["vaeldorn", "copperrow", "riverfen", "guildhaven"].filter(id => id !== from);
+  const target = options[Math.abs((npc.routineSeed || 1) + day) % options.length];
+  const gate = canTravel(from, target, npc.licenses || []);
+  if (!gate.ok) return { npc, moved: false, reason: gate.message };
+  const next = { ...npc, location: target, locationId: target };
+  next.memories = [...(next.memories || []), { day, type: "journey", text: "Traveled to " + target, location: target }].slice(-MEMORY_LIMIT);
+  return { npc: next, moved: true, reason: "legal-route" };
+}
 export function classifyNpcTier(npc, playerLocation, day) {
   if(npc.canonProtected===true || npc.loreStatus==="canon-approved") return NPC_SIMULATION_TIERS.protectedCanon;
   if(npc.location===playerLocation || npc.relationship>=25 || npc.playerRelevant===true) return NPC_SIMULATION_TIERS.relevant;
@@ -97,18 +108,10 @@ export function simulateNpcDay(npcs, day, playerLocation, scheduleBuilder, locat
     const job=resolveEmployment(npc,day);npc=job.npc;if(job.outcome)outcomes.push(job.outcome);
     const currentId = resolveLocationId(npc.location);
     if (!locationCatalog.some(place => place.name === npc.location || place.id === npc.location)) {
-      if (!currentId) {
-        npc.location = playerLocation;
-        npc.memories = [...npc.memories, { day, type: "relocation-fallback", text: "Unknown location resolved to a known local area", location: playerLocation }].slice(-MEMORY_LIMIT);
-      } else {
-        const gate = canTravel(currentId, resolveLocationId(playerLocation) || playerLocation, npc.licenses || []);
-        if (gate.ok) {
-          npc.location = playerLocation;
-          npc.memories = [...npc.memories, { day, type: "relocation-fallback", text: "Moved along a legal route", location: playerLocation }].slice(-MEMORY_LIMIT);
-        } else {
-          npc.memories = [...npc.memories, { day, type: "relocation-blocked", text: gate.message, location: npc.location }].slice(-MEMORY_LIMIT);
-        }
-      }
+      npc.locationInvalid = true;
+      npc.memories = [...npc.memories, { day, type: "location-unresolved", text: "Location is unknown and was preserved", location: npc.location }].slice(-MEMORY_LIMIT);
+    } else {
+      npc.locationInvalid = false;
     }
     return npc;
   });

@@ -56,6 +56,18 @@ export function settleLivelihoodMonth(player) {
     } else if (path === "property" && player.properties?.length) {
       player.skills.social = (player.skills.social || 0) + 1;
       notes.push("property standing improved");
+    } else if (path === "crafting" && (player.skills.craft || 0) > 0) {
+      player.skills.craft += 1;
+      notes.push("crafting improved");
+    } else if (path === "exploration" && (player.skills.exploration || 0) > 0) {
+      player.skills.exploration += 1;
+      notes.push("exploration improved");
+    } else if (path === "social" && Object.keys(player.relationships || {}).length > 0) {
+      player.skills.social = (player.skills.social || 0) + 1;
+      notes.push("social standing improved");
+    } else if (path === "political" && (player.influence || 0) > 0) {
+      player.influence += 1;
+      notes.push("political standing improved");
     }
   }
   return { notes };
