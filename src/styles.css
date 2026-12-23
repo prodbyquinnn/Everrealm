@@ -20,10 +20,13 @@ body{margin:0;min-width:320px;background:
 .place-grid .here{border-color:var(--gold)}
 .mobile-nav{display:none}
 @media(max-width:900px){
-  .mobile-nav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;background:#10131cf2;border-top:1px solid var(--line);z-index:12;padding:8px}
-  .mobile-nav button{border:0;background:transparent;color:#c9c0b2;font-size:10px;display:grid;justify-items:center;gap:4px}
+  .mobile-nav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;background:#10131cf2;border-top:1px solid var(--line);z-index:12;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+  .mobile-nav button{border:0;background:transparent;color:#c9c0b2;font-size:11px;min-height:44px;display:grid;justify-items:center;align-content:center;gap:2px}
   .mobile-nav .active{color:var(--gold)}
-  .page-content{padding-bottom:84px}
+  .page-content{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+  .mobile-sheet{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:13;max-height:60vh;overflow:auto;background:#12151eee;border-top:1px solid var(--line);padding:12px;display:grid;gap:6px}
+  .mobile-sheet button{min-height:44px;text-align:left;background:#171b28;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;gap:8px;align-items:center}
+  .mobile-sheet .active{border-color:var(--gold);color:var(--gold)}
 }
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -77,9 +80,15 @@ h1{font-size:42px}
 button:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:900px){
   .app-shell{grid-template-columns:1fr}
-  .sidebar{position:relative;height:auto}
+  .sidebar{display:none}
   .welcome-row,.profile-banner,.stat-grid,.action-grid,.content-grid{grid-template-columns:1fr}
   h1{font-size:32px}
+  input,select,textarea{font-size:16px}
+  .result-banner,.settings-row{grid-template-columns:1fr}
+  .setup-overlay,.event-modal{align-items:end;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+  .setup-card,.event-card{max-height:88vh;overflow:auto}
+  .map-board{min-height:420px}
+  img,video{max-width:100%}
 }
 .event-modal{position:fixed;inset:0;background:#07080fcc;display:grid;place-items:center;z-index:30;padding:20px}
 .event-card,.birth-card{width:min(520px,100%);background:#161922;border:1px solid var(--line);border-radius:22px;padding:22px}
