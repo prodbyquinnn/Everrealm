@@ -13,6 +13,7 @@ export const TRAVEL_EDGES = [
   { from: "vaeldorn", to: "stonewake-city", mode: "road", cost: 12, minutes: 160, risk: "low", requiresLicense: false },
   { from: "stonewake-city", to: "stonewake", mode: "road", cost: 3, minutes: 30, risk: "low", requiresLicense: false },
   { from: "vaeldorn", to: "riverfen", mode: "river", cost: 10, minutes: 140, risk: "low", requiresLicense: false },
+  { from: "riverfen", to: "stillwater", mode: "river", cost: 12, minutes: 160, risk: "medium", requiresLicense: true, licenseAuthority: "river-pass", passName: "Vael River Pass" },
   { from: "riverfen", to: "vael-river-landing", mode: "river", cost: 4, minutes: 40, risk: "low", requiresLicense: false },
   { from: "vaeldorn", to: "guildhaven", mode: "road", cost: 14, minutes: 180, risk: "low", requiresLicense: false },
   { from: "vaeldorn", to: "eastwatch", mode: "road", cost: 16, minutes: 200, risk: "medium", requiresLicense: false },

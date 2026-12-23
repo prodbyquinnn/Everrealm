@@ -99,6 +99,17 @@ export function applyChildhoodDecision(player, id) {
   return { ok: true, message: choice.text };
 }
 
+export function applyChildhoodMonth(player) {
+  if (player.age >= 16) return { ok: false, message: "Childhood months are closed." };
+  if (!player.childhood) player.childhood = { milestones: [], decisions: [], disadvantages: [], advantages: [] };
+  const key = "month-" + player.year + "-" + player.month;
+  if (player.childhood.months?.includes(key)) return { ok: false, message: "This month's childhood activity is already done." };
+  player.childhood.months = [...(player.childhood.months || []), key];
+  const skill = player.family?.standing === "guild" ? "craft" : player.family?.standing === "modest" ? "fitness" : "knowledge";
+  player.skills[skill] = (player.skills[skill] || 0) + 1;
+  return { ok: true, message: "A quiet childhood month improved " + skill + ". No career was chosen." };
+}
+
 export function advanceChildhood(player) {
   player.stage = lifeStage(player.age);
   if (!player.childhood) player.childhood = { milestones: [], decisions: [], disadvantages: [], advantages: [] };

@@ -19,9 +19,10 @@ import { resolveSpellStrike } from "./spell-combat.js";
 import { chooseNpcAction, resolveNpcStrike } from "./npc-combat-ai.js";
 import { applyPracticalMagic } from "./practical-magic.js";
 import { buyResearchMaterial } from "./research-economy.js";
-import { createBirth, advanceChildhood, applyChildhoodDecision } from "./reincarnation.js";
+import { createBirth, advanceChildhood, applyChildhoodDecision, applyChildhoodMonth } from "./reincarnation.js";
 import { resolveLocationId, getLocation } from "./world/locations.js";
 import { canTravel } from "./world/travel-graph.js";
+import { riverRoute } from "./world/vael-river.js";
 
 export const SAVE_KEY = "everrealm-save-v13";
 export const LEGACY_SAVE_KEY = "everrealm-save-v1";
@@ -265,6 +266,12 @@ export function act(state,action){
   const toId = action.id;
   const gate = canTravel(fromId, toId, p.licenses || []);
   if (!gate.ok) return fail(state, gate.message);
+  if (gate.edge.mode === "river") {
+    const river = riverRoute(fromId, toId);
+    if (river && river.access === "licensed-river-pass" && !(p.licenses || []).includes("river-pass")) {
+      return fail(state, "A river pass is required for this stretch.");
+    }
+  }
   const dest = getLocation(toId);
   if (p.money < gate.edge.cost) return fail(state, "Not enough money for this journey.");
   p.money -= gate.edge.cost;
@@ -277,7 +284,7 @@ export function act(state,action){
  case "pursue":{const r=pursuePath(p, action.path, s.world.stats.days);if(!r.ok)return fail(state,r.message);log(s,r.message,"life");break}
  case "set-aside":{const r=setAsidePath(p, action.path, s.world.stats.days);log(s,r.message,"life");break}
  case "learn-spell":{ensureMagicState(p);const r=learnSpell(p.magicState, action.id);if(!r.ok)return fail(state,r.message);log(s,r.message,"magic");break}
- case "cast":{ensureMagicState(p);if((p.conditions||[]).some(item=>item.id==="spell-fatigue"))return fail(state,"Spell fatigue prevents another casting today.");const foe={name:action.target||"practice target",health:action.health??40};const r=resolveSpellStrike(p, foe, action.id);if(!r.ok)return fail(state,r.message);p.conditions=[...(p.conditions||[]),{id:"spell-fatigue",untilDay:s.world.stats.days+1}];log(s,r.message,"combat");break}
+ case "cast":{ensureMagicState(p);if((p.conditions||[]).some(item=>item.id==="spell-fatigue"))return fail(state,"Spell fatigue prevents another casting today.");const foe={name:action.target||"practice target",health:action.health??40};const r=resolveSpellStrike(p, foe, action.id);if(!r.ok)return fail(state,r.message);p.conditions=[...(p.conditions||[]),{id:"spell-fatigue",untilDay:s.world.stats.days+1}];if(p.health<=0){p.health=15;p.conditions.push({id:"incapacitated",untilDay:s.world.stats.days+2});log(s,"You are incapacitated and recover under care. Permanent death is not applied.","combat")}if(foe.health<=0)log(s,foe.name+" is defeated.","combat");log(s,r.message,"combat");break}
  case "examine":{ensureMagicState(p);const r=examineRank(p.magicState, action.rank, action.evidence||{});if(!r.ok)return fail(state,r.message);log(s,r.message,"magic");break}
  case "research":{ensureMagicState(p);const r=startResearch(p.magicState, action.school, s.world.stats.days);if(!r.ok)return fail(state,r.message);log(s,r.message,"magic");break}
  case "research-invest":{ensureMagicState(p);const r=investResearch(p.magicState, action.school, action.material, action.amount);if(!r.ok)return fail(state,r.message);log(s,r.message,"magic");break}
@@ -286,6 +293,7 @@ export function act(state,action){
  case "buy-research-material":{ensureMagicState(p);const region=p.kingdomId||"vaeldorn";const market=s.world.livingLedger.kingdoms[region];if(!market)return fail(state,"No regional market.");const r=buyResearchMaterial(p, market, action.item, action.quantity||1);if(!r.ok)return fail(state,r.message);log(s,r.message,"economy");break}
  case "npc-spar":{if((p.conditions||[]).some(item=>item.id==="bruised")&&action.dangerous===true)return fail(state,"A bruise prevents another dangerous bout.");const npc={name:action.name||"Instructor",health:action.health??80,skill:action.skill||2,spell:action.spell||null};const choice=chooseNpcAction(npc,p,s.world.rng.seed);if(choice.action==="strike"){const r=resolveNpcStrike(npc,p);const dangerous=action.dangerous===true;if(dangerous){p.conditions=[...(p.conditions||[]),{id:"bruised",untilDay:s.world.stats.days+3}];p.reputation=clamp(p.reputation-1)}else{p.training.swordsmanship.practiceXP+=10}log(s,choice.message+" "+r.message+(dangerous?" You are bruised and cannot take another dangerous bout until it heals.":" Practice improved."),"combat")}else log(s,choice.message,"combat");break}
  case "childhood-decision":{if(p.age>=16)return fail(state,"Childhood decisions are closed.");const r=applyChildhoodDecision(p,action.id);if(!r.ok)return fail(state,r.message);log(s,r.message,"milestone");break}
+ case "childhood-month":{if(p.age>=16)return fail(state,"Childhood months are closed.");const r=applyChildhoodMonth(p);if(!r.ok)return fail(state,r.message);log(s,r.message,"milestone");break}
  case "buy":{const item=action.item,price=s.world.market[item];if(!price)return fail(state,"Item unavailable.");if(p.money<price)return fail(state,"Not enough bronze.");p.money-=price;if(item==="food"){p.health=clamp(p.health+8);p.mood=clamp(p.mood+4)}if(item==="books")p.focus=clamp(p.focus+8);if(item==="herbs")p.health=clamp(p.health+12);if(item==="materials")skillUp(p,"craft");log(s,"Purchased "+item+" for "+formatCurrency(price)+".","economy");break}
  case "market-trade":{const good=goodsCatalog.find(item=>item.id===action.item),quantity=action.quantity,side=action.side;if(!good||!Number.isInteger(quantity)||quantity<1||quantity>100||!["buy","sell"].includes(side))return fail(state,"Choose a valid item, quantity, and trade direction.");const market=s.world.livingLedger.kingdoms.vaeldorn;if(side==="sell"&&(p.inventory[good.id]||0)<quantity)return fail(state,"You do not have enough of that good to sell.");const trade=tradeGoods(market,good.id,quantity,side);if(!trade.ok)return fail(state,trade.message);if(side==="buy"){if(p.money<trade.total)return fail(state,"Not enough bronze for this market order.");p.money-=trade.total;p.inventory[good.id]=(p.inventory[good.id]||0)+quantity}else{p.inventory[good.id]-=quantity;p.money+=trade.total} s.world.livingLedger.kingdoms.vaeldorn=trade.market;log(s,trade.message+" Total: "+formatCurrency(trade.total)+".","economy");break}
  case "event":{const ev=events.find(item=>item.id===s.world.pendingEvent),choice=ev?.choices.find(item=>item.label===action.choice);if(!choice)return fail(state,"Event choice not found.");for(const [key,value]of Object.entries(choice.effect)){if(key==="money")p.money=Math.max(0,p.money+value);else if(p.skills[key]!==undefined)skillUp(p,key,value);else if(p[key]!==undefined)p[key]=clamp(p[key]+value);else if(key==="relationship"){const n=s.world.npcs[0];n.relationship=clamp(n.relationship+value);p.relationships[n.id]=n.relationship}}log(s,choice.result,"event");s.world.pendingEvent=null;s.world.stats.events++;break}

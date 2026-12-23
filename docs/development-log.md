@@ -1,4 +1,7 @@
 
+## 2026-12-23 — Foundation correction III
+Integrated NPC weekly legal movement, incapacitation recovery without permanent death, licensed river stretch, spell learning UI, and optional childhood month.
+
 ## 2026-12-23 — Foundation correction II
 Fixed void double self-damage and unknown NPC teleport. Added childhood UI, magic casting UI, functional conditions, livelihood branches, NPC graph steps, and river groundwork.
 # Everrealm Development Log

@@ -112,6 +112,13 @@ export function simulateNpcDay(npcs, day, playerLocation, scheduleBuilder, locat
       npc.memories = [...npc.memories, { day, type: "location-unresolved", text: "Location is unknown and was preserved", location: npc.location }].slice(-MEMORY_LIMIT);
     } else {
       npc.locationInvalid = false;
+      if (npc.simulationTier >= NPC_SIMULATION_TIERS.local && day % 7 === 0) {
+        const step = planNpcStep(npc, day);
+        if (step.moved) {
+          npc = step.npc;
+          outcomes.push({ id: "npc-move-" + npc.id + "-" + day, type: "legal-move", npcId: npc.id, day, location: npc.location });
+        }
+      }
     }
     return npc;
   });

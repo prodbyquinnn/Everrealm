@@ -118,7 +118,8 @@ export function resolveSchoolEffect(spell, attacker, defender = {}) {
   if (result.amplify) parts.push("amplify");
   if (result.selfDamage) parts.push("self " + result.selfDamage);
   result.message = spell.name + " (" + identity.kind + "): " + (parts.join(", ") || "no effect") + ".";
-  result.defender = defender.name || "target";
+  result.purpose = spellPurpose(spell);
+  result.signature = spell.id + ":" + identity.kind + ":" + role;
   return result;
 }
 
