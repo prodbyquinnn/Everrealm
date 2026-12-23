@@ -98,7 +98,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .city-list,.item-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
 .dungeon-card,.city-list article,.item-grid article{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px}
 .screen-profile{grid-template-columns:140px 1fr;align-items:center}
-.portrait-art{width:120px;height:120px}
+.portrait-art{width:160px;height:220px;object-fit:cover;border-radius:18px;border:1px solid var(--gold);box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.equipment-art{width:min(280px,100%);border-radius:18px;border:1px solid var(--line)}
+.map-board{background-size:cover;background-position:center}
 .attr-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0;list-style:none}
 @media(max-width:900px){.screen-profile{grid-template-columns:1fr}.map-board{min-height:640px}}
 @media(prefers-reduced-motion:reduce){

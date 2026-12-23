@@ -41,7 +41,7 @@ export function InventoryScreen({player}) {
   return (
     <section className="screen-inventory">
       <header className="screen-head"><small>BELONGINGS</small><h2>Inventory and equipment</h2><p>Known goods and the current weapon. A full equipment paper-doll is not implemented.</p></header>
-      <article className="panel"><h3>Weapon</h3><p>{player.combat?.weapon?.id || "none"} · condition {player.combat?.weapon?.condition ?? "n/a"}</p></article>
+      <img className="equipment-art" src="/art/equipment-still.jpg" alt="Original still life of a sword, cloak, and crystal"/>
       <div className="item-grid">{items.length ? items.map(([id, qty]) => <article key={id}><strong>{id}</strong><span>{qty}</span></article>) : <p>No goods carried.</p>}</div>
     </section>
   );
