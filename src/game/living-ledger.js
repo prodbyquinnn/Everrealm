@@ -1,3 +1,4 @@
+import { ensureRoutesState, recoverCorridor } from "./trade-routes.js";
 import { validatePopulationMigration } from "./population-migration.js";
 // The Living Ledger: deterministic regional economy foundation.
 // Compatible expansion data only; unconfirmed kingdom names remain deliberately unnamed.
@@ -299,8 +300,12 @@ export function simulateMarketMonth(market){
   row.monthlyTrades=0;
  }
  next.treasury.stress=Math.max(0,next.treasury.stress-0.1);
+ next.routes=ensureRoutesState(next.routes);
  next.routes.risk=Math.max(0,next.routes.risk-2);
  next.routes.active=next.routes.risk<70;
+ for(const id of Object.keys(next.routes.corridors||{})){
+  next.routes.corridors[id]=recoverCorridor(next.routes.corridors[id],next.month);
+ }
  const laborMarket=simulateMageLabor(next);
  next.mageLabor=laborMarket.mageLabor;
  return next;
