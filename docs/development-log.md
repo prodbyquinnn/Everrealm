@@ -1,4 +1,7 @@
 
+## 2026-12-23 — Phase 44 governance
+Each kingdom receives one monthly decision. Spending uses existing treasury funds. No new titles or cities.
+
 ## 2026-12-23 — Phase 43 guilds
 Guild ranks, one membership, contracts, expeditions, and treasury-funded rewards on the existing organizations.
 
