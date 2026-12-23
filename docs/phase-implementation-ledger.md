@@ -335,3 +335,8 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 - [x] Add legacy-save portfolio hydration and strict supplier-contract validation.
 - [x] Exact-head CI: 166/166 tests, Supabase configuration check, production build passed (run 50760040470).
 - [ ] Manual iPhone/desktop playtest remains outstanding.
+
+## Foundation rebuild — 2026-12-23
+- IMPLEMENTED locally: livelihood, 12-school magic, examinations, research, spell creation, combat casting, practical magic, 12 kingdoms / 46 cities, engine travel graph, age-zero new lives, SAVE_VERSION 13.
+- PARTIALLY IMPLEMENTED: childhood decision depth, political system.
+- NOT merged, NOT deployed, NOT CI-verified, NOT manually playtested.

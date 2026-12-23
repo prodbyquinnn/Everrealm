@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {freshGame,act,advanceTime,advanceMonth,validateState,exportSave,importSave,migrateSave,resetGame,loadGame,saveGame,SAVE_KEY,courses,jobs,getEventsForLocation,trainingInstructors,swordStyles,sparringOpponents} from "./engine.js";
 import { ACTION_RULES, resolveActionCost } from "./command-validation.js";
 import {createBusiness,operateBusinessDay,restockBusiness,drawBusiness,repayBusinessDebt,formatCurrency,validateBusiness,BUSINESS_CATALOG} from "./economy.js";
+function adultGame(extra={}){const s=freshGame(extra);s.player.age=16;s.player.stage="adulthood";s.player.money=extra.money??50;s.player.energy=85;s.player.location="Vaeldorn";s.player.locationId="vaeldorn";s.player.occupation="Unemployed";s.player.skills={...s.player.skills,knowledge:1,business:1,social:1,fitness:1};return s;}
 function advanceDaysResolvingEvents(state,days){
  let current=state,remaining=days,guard=0;
  while(remaining>0&&guard++<days+100){
@@ -27,20 +28,20 @@ import {applyKingdomShock,simulateNpcMarketMonth} from "./living-ledger.js";
 
 
 test("engine owns action energy costs and ignores caller overrides",()=>{
- const tired=freshGame();tired.player.energy=7;
+ const tired=adultGame();tired.player.energy=7;
  const freeAttempt=act(tired,{type:"study",energy:0});
  assert.equal(freeAttempt.ok,false);
  assert.equal(freeAttempt.state,tired);
- const training=freshGame();training.player.energy=11;
+ const training=adultGame();training.player.energy=11;
  assert.equal(act(training,{type:"training",track:"magic",focus:"control",energy:0}).ok,false);
- const rest=freshGame();rest.player.energy=10;
+ const rest=adultGame();rest.player.energy=10;
  const recovered=act(rest,{type:"rest",energy:99});
  assert.equal(recovered.ok,true);
  assert.ok(recovered.state.player.energy>10);
 });
 
 test("property prices and names are resolved by the engine, not caller input",()=>{
- const s=freshGame();
+ const s=adultGame();
  const purchased=act(s,{type:"property",id:"room",name:"Free palace",cost:0,energy:99});
  assert.equal(purchased.ok,true);
  assert.equal(purchased.state.player.money,10);
@@ -52,7 +53,7 @@ test("property prices and names are resolved by the engine, not caller input",()
 });
 
 test("chronicle IDs remain unique when the history reaches its size cap",()=>{
- const s=freshGame();
+ const s=adultGame();
  s.world.chronicle=Array.from({length:100},(_,index)=>({id:index===0?"log-0-1-100":"existing-"+index,date:"Day",text:"Old entry",kind:"test"}));
  const r=act(s,{type:"study"});
  assert.equal(r.ok,true);
@@ -62,7 +63,7 @@ test("chronicle IDs remain unique when the history reaches its size cap",()=>{
 });
 
 test("the monthly world-economy tick runs once across all twelve regions at the 30-day boundary",()=>{
- const s=freshGame({seed:2468});
+ const s=adultGame({seed:2468});
  s.player.day=30;
  const before=Object.fromEntries(Object.entries(s.world.livingLedger.kingdoms).map(([id,market])=>[id,market.month]));
  const monthsBefore=s.world.livingLedger.monthsSimulated;
@@ -77,7 +78,7 @@ test("the monthly world-economy tick runs once across all twelve regions at the 
 });
 
 test("monthly world ticks age active regional shocks exactly once",()=>{
- const s=freshGame({seed:97531});
+ const s=adultGame({seed:97531});
  s.player.day=30;
  const market=s.world.livingLedger.kingdoms.vaeldorn;
  s.world.livingLedger.kingdoms.vaeldorn=applyKingdomShock(market,{type:"harvest-failure"});
@@ -88,8 +89,8 @@ test("monthly world ticks age active regional shocks exactly once",()=>{
 });
 
 test("multi-year world-economy simulation is deterministic and advances twelve months",()=>{
- const first=freshGame({seed:13579});
- const second=freshGame({seed:13579});
+ const first=adultGame({seed:13579});
+ const second=adultGame({seed:13579});
  const a={state:advanceDaysResolvingEvents(first,360)},b={state:advanceDaysResolvingEvents(second,360)};
  assert.deepEqual(a.state.world.livingLedger,b.state.world.livingLedger);
  assert.equal(a.state.world.livingLedger.monthsSimulated,12);
@@ -98,7 +99,7 @@ test("multi-year world-economy simulation is deterministic and advances twelve m
 });
 
 test("multi-day advancement pauses immediately when a local event appears",()=>{
- const state=freshGame({name:"Event pause test",seed:1});
+ const state=adultGame({name:"Event pause test",seed:1});
  state.world.npcs=[];
  state.world.rng.seed=1;
  const result=advanceTime(state,10);
@@ -119,14 +120,14 @@ test("multi-day advancement pauses immediately when a local event appears",()=>{
 
 test("loadGame recovers from a corrupt primary save using a valid backup",()=>{
  const original=globalThis.localStorage;
- const valid=freshGame({name:"Backup recovery test",seed:808});
+ const valid=adultGame({name:"Backup recovery test",seed:808});
  globalThis.localStorage={getItem:key=>key===SAVE_KEY?"{corrupt":key===SAVE_KEY+"-backup"?JSON.stringify(valid):null};
  try{const loaded=loadGame();assert.ok(loaded);assert.equal(loaded.player.name,"Backup recovery test");}
  finally{if(original===undefined)delete globalThis.localStorage;else globalThis.localStorage=original;}
 });
 
 test("meaningful activities consume in-game time",()=>{
- const s=freshGame();
+ const s=adultGame();
  assert.equal(s.player.timeOfDay,480);
  const r=act(s,{type:"study"});
  assert.equal(r.ok,true);
@@ -135,7 +136,7 @@ test("meaningful activities consume in-game time",()=>{
 });
 
 test("long activities cannot begin when they would run past the daily cutoff",()=>{
- const s=freshGame();
+ const s=adultGame();
  s.player.timeOfDay=21*60;
  const r=act(s,{type:"study"});
  assert.equal(r.ok,false);
@@ -144,7 +145,7 @@ test("long activities cannot begin when they would run past the daily cutoff",()
 });
 
 test("sleep restores energy at any time without advancing the calendar",()=>{
- const s=freshGame();
+ const s=adultGame();
  s.player.energy=10;
  const rested=act(s,{type:"sleep",energy:0});
  assert.equal(rested.ok,true);
@@ -155,7 +156,7 @@ test("sleep restores energy at any time without advancing the calendar",()=>{
 });
 
 test("sleep is recovery only and leaves monthly world simulation untouched",()=>{
- const s=freshGame();
+ const s=adultGame();
  s.player.timeOfDay=19*60;
  s.player.energy=20;
  const r=act(s,{type:"sleep",energy:0});
@@ -168,7 +169,7 @@ test("sleep is recovery only and leaves monthly world simulation untouched",()=>
 });
 
 test("v6 saves migrate to v11 with a safe morning clock and practice fields",()=>{
- const old=freshGame();
+ const old=adultGame();
  old.version=6;
  delete old.player.timeOfDay;
  delete old.player.training.magic.practiceXP;
@@ -178,7 +179,7 @@ test("v6 saves migrate to v11 with a safe morning clock and practice fields",()=
  delete old.player.training.swordsmanship.dailySessions;
  delete old.player.training.swordsmanship.lastTrainingDay;
  const migrated=migrateSave(old);
- assert.equal(migrated.version,11);
+ assert.equal(migrated.version,13);
  assert.equal(migrated.player.timeOfDay,480);
  assert.equal(migrated.player.training.magic.practiceXP,0);
  assert.equal(migrated.player.training.magic.lastTrainingDay,-1);
@@ -187,7 +188,7 @@ test("v6 saves migrate to v11 with a safe morning clock and practice fields",()=
 
 
 test("daily practice returns diminish and skill levels require accumulated mastery XP",()=>{
- let s=freshGame();
+ let s=adultGame();
  for(const focus of ["control","theory","control","theory"]){
   const r=act(s,{type:"training",track:"magic",focus,energy:12});
   assert.equal(r.ok,true);
@@ -204,7 +205,7 @@ test("daily practice returns diminish and skill levels require accumulated maste
 });
 
 test("a new day restores full training efficiency",()=>{
- let s=freshGame({seed:12345});
+ let s=adultGame({seed:12345});
  s.player.training.magic.practiceXP=40;
  s.player.training.magic.dailySessions=4;
  s.player.training.magic.lastTrainingDay=0;
@@ -218,7 +219,7 @@ test("a new day restores full training efficiency",()=>{
 });
 
 test("instructor quality increases practice XP without granting an instant skill level",()=>{
- const s=freshGame();
+ const s=adultGame();
  const teacher=trainingInstructors.find(item=>item.id==="sera-lume");
  const r=act(s,{type:"training",track:"magic",focus:"control",instructorId:teacher.id,energy:12});
  assert.equal(r.ok,true);
@@ -228,7 +229,7 @@ test("instructor quality increases practice XP without granting an instant skill
 });
 
 test("v7 saves preserve their clock while receiving new mastery fields",()=>{
- const old=freshGame();
+ const old=adultGame();
  old.version=7;
  old.player.timeOfDay=615;
  delete old.player.training.magic.practiceXP;
@@ -238,7 +239,7 @@ test("v7 saves preserve their clock while receiving new mastery fields",()=>{
  delete old.player.training.swordsmanship.dailySessions;
  delete old.player.training.swordsmanship.lastTrainingDay;
  const migrated=migrateSave(old);
- assert.equal(migrated.version,11);
+ assert.equal(migrated.version,13);
  assert.equal(migrated.player.timeOfDay,615);
  assert.equal(migrated.player.training.magic.practiceXP,0);
  assert.equal(validateState(migrated),true);
@@ -283,7 +284,7 @@ test("business debt can be repaid from business cash",()=>{
 });
 
 test("engine business draws transfer cash to wallet without recording revenue",()=>{
- let s=freshGame();
+ let s=adultGame();
  s=act(s,{type:"business",energy:0}).state;
  const r=act(s,{type:"business-draw",amount:5,energy:0});
  assert.equal(r.ok,true);
@@ -294,7 +295,7 @@ test("engine business draws transfer cash to wallet without recording revenue",(
 });
 
 test("engine debt repayment reduces business cash and debt",()=>{
- let s=freshGame();
+ let s=adultGame();
  s=act(s,{type:"business",energy:0}).state;
  s.player.business.cash=10;
  s.player.business.debt=8;
@@ -313,12 +314,12 @@ test("currency formatter follows bronze, silver, and gold denominations",()=>{
 });
 
 test("v8 save migration preserves the full business ledger and mastery progress",()=>{
- const old=freshGame();
+ const old=adultGame();
  old.version=8;
  old.player.business={...createBusiness(),cash:41,price:6,debt:7,ownerDrawTotal:12,inventoryPurchasesTotal:20};
  old.player.training.magic.practiceXP=35;
  const migrated=migrateSave(old);
- assert.equal(migrated.version,11);
+ assert.equal(migrated.version,13);
  assert.equal(migrated.player.business.cash,41);
  assert.equal(migrated.player.business.price,6);
  assert.equal(migrated.player.business.debt,7);
@@ -340,7 +341,7 @@ test("business operating losses create debt without invalidating negative profit
 
 
 test("seeded event rolls are reproducible for identical worlds",()=>{
- const first=freshGame({seed:12345}),second=freshGame({seed:12345});
+ const first=adultGame({seed:12345}),second=adultGame({seed:12345});
  const a=act(first,{type:"event-roll",energy:0}),b=act(second,{type:"event-roll",energy:0});
  assert.equal(a.ok,true);
  assert.equal(b.ok,true);
@@ -350,7 +351,7 @@ test("seeded event rolls are reproducible for identical worlds",()=>{
 });
 
 test("NPCs receive distinct daily schedules and retain schedule memories",()=>{
- const s=freshGame({seed:12345});
+ const s=adultGame({seed:12345});
  assert.ok(s.world.npcs.every(n=>n.schedule&&n.schedule.morning&&n.schedule.afternoon&&n.schedule.evening));
  assert.ok(new Set(s.world.npcs.map(n=>n.schedule.afternoon)).size>=4);
  const before=s.world.npcs[0].schedule;
@@ -361,7 +362,7 @@ test("NPCs receive distinct daily schedules and retain schedule memories",()=>{
 });
 
 test("daily NPC simulation is reproducible from the saved world seed",()=>{
- const first=freshGame({seed:314159}),second=freshGame({seed:314159});
+ const first=adultGame({seed:314159}),second=adultGame({seed:314159});
  const a=advanceTime(first,1),b=advanceTime(second,1);
  assert.deepEqual(a.state.world.npcs,b.state.world.npcs);
  assert.deepEqual(a.state.world.rng,b.state.world.rng);
@@ -369,27 +370,27 @@ test("daily NPC simulation is reproducible from the saved world seed",()=>{
 });
 
 test("v9 saves migrate deterministic RNG and individualized NPC routines",()=>{
- const old=freshGame({seed:98765});
+ const old=adultGame({seed:98765});
  old.version=9;
  delete old.world.rng;
  for(const npc of old.world.npcs){delete npc.routineSeed;delete npc.goalProgress;delete npc.goalStatus;delete npc.schedule}
  const migrated=migrateSave(old);
- assert.equal(migrated.version,11);
+ assert.equal(migrated.version,13);
  assert.ok(Number.isInteger(migrated.world.rng.seed)&&migrated.world.rng.seed>0);
  assert.ok(migrated.world.npcs.every(npc=>Number.isInteger(npc.routineSeed)&&npc.schedule&&npc.goalStatus==="active"));
  assert.equal(validateState(migrated),true);
 });
 
-test("fresh game has valid v2 character, world, and wallet",()=>{const s=freshGame();assert.equal(s.version,11);assert.equal(s.player.age,16);assert.equal(s.player.money,50);assert.equal(s.player.location,"Vaeldorn");assert.equal(s.world.locations[0].id,"vaeldorn");assert.ok(s.world.npcs.length>=4);assert.equal(validateState(s),true)});
-test("actions improve skills and create chronicle entries",()=>{const s=freshGame();const r=act(s,{type:"study"});assert.equal(r.ok,true);assert.equal(r.state.player.skills.knowledge,2);assert.ok(r.state.world.chronicle.length);assert.equal(validateState(r.state),true)});
-test("energy guard blocks actions without mutating original state",()=>{const s=freshGame();s.player.energy=0;const r=act(s,{type:"study"});assert.equal(r.ok,false);assert.equal(r.state,s);assert.equal(s.player.skills.knowledge,1)});
-test("course enrollment charges tuition but credential requires three study sessions",()=>{let s=freshGame();let r=act(s,{type:"course",id:"foundations"});assert.equal(r.ok,true);s=r.state;assert.equal(s.player.money,42);assert.equal(s.player.credentials.length,0);for(let i=0;i<3;i++){r=act(s,{type:"study-course",id:"foundations",energy:0});assert.equal(r.ok,true);s=r.state}assert.ok(s.player.credentials.includes("Foundation Certificate"));assert.equal(s.player.skills.knowledge,6)});
-test("job wage and experience accrue on simulated day",()=>{let s=freshGame();s=act(s,{type:"apply",id:"market-helper",energy:0}).state;const r=advanceTime(s,1);assert.equal(r.ok,true);assert.equal(r.state.player.money,57);assert.equal(r.state.player.experience,1)});
-test("time cannot advance while event awaits choice",()=>{const s=freshGame();s.world.pendingEvent="lost-purse";const r=advanceTime(s,1);assert.equal(r.ok,false);assert.equal(r.state.player.day,1)});
-test("event choice resolves pending event and applies outcome",()=>{const s=freshGame();s.world.pendingEvent="market-festival";const r=act(s,{type:"event",choice:"Help a merchant",energy:0});assert.equal(r.ok,true);assert.equal(r.state.world.pendingEvent,null);assert.equal(r.state.player.money,55);assert.equal(r.state.world.stats.events,1)});
-test("pending event can be resolved after the daily action cutoff without time or energy",()=>{const s=freshGame();s.player.timeOfDay=21*60+45;s.player.energy=0;s.world.pendingEvent="market-festival";const r=act(s,{type:"event",choice:"Help a merchant",energy:0});assert.equal(r.ok,true);assert.equal(r.state.player.timeOfDay,21*60+45);assert.equal(r.state.player.energy,0);assert.equal(r.state.world.pendingEvent,null);assert.equal(r.state.world.stats.events,1)});
+test("fresh game has valid v2 character, world, and wallet",()=>{const s=freshGame({seed:1,kingdomId:"vaeldorn"});assert.equal(s.version,13);assert.equal(s.player.age,0);assert.equal(s.player.money,0);assert.equal(s.player.location,"vaeldorn");assert.equal(s.world.locations[0].id,"vaeldorn");assert.ok(s.world.npcs.length>=4);assert.equal(validateState(s),true)});
+test("actions improve skills and create chronicle entries",()=>{const s=adultGame();const r=act(s,{type:"study"});assert.equal(r.ok,true);assert.equal(r.state.player.skills.knowledge,2);assert.ok(r.state.world.chronicle.length);assert.equal(validateState(r.state),true)});
+test("energy guard blocks actions without mutating original state",()=>{const s=adultGame();s.player.energy=0;const r=act(s,{type:"study"});assert.equal(r.ok,false);assert.equal(r.state,s);assert.equal(s.player.skills.knowledge,1)});
+test("course enrollment charges tuition but credential requires three study sessions",()=>{let s=adultGame();let r=act(s,{type:"course",id:"foundations"});assert.equal(r.ok,true);s=r.state;assert.equal(s.player.money,42);assert.equal(s.player.credentials.length,0);for(let i=0;i<3;i++){r=act(s,{type:"study-course",id:"foundations",energy:0});assert.equal(r.ok,true);s=r.state}assert.ok(s.player.credentials.includes("Foundation Certificate"));assert.equal(s.player.skills.knowledge,6)});
+test("job wage and experience accrue on simulated day",()=>{let s=adultGame();s=act(s,{type:"apply",id:"market-helper",energy:0}).state;const r=advanceTime(s,1);assert.equal(r.ok,true);assert.equal(r.state.player.money,57);assert.equal(r.state.player.experience,1)});
+test("time cannot advance while event awaits choice",()=>{const s=adultGame();s.world.pendingEvent="lost-purse";const r=advanceTime(s,1);assert.equal(r.ok,false);assert.equal(r.state.player.day,1)});
+test("event choice resolves pending event and applies outcome",()=>{const s=adultGame();s.world.pendingEvent="market-festival";const r=act(s,{type:"event",choice:"Help a merchant",energy:0});assert.equal(r.ok,true);assert.equal(r.state.world.pendingEvent,null);assert.equal(r.state.player.money,55);assert.equal(r.state.world.stats.events,1)});
+test("pending event can be resolved after the daily action cutoff without time or energy",()=>{const s=adultGame();s.player.timeOfDay=21*60+45;s.player.energy=0;s.world.pendingEvent="market-festival";const r=act(s,{type:"event",choice:"Help a merchant",energy:0});assert.equal(r.ok,true);assert.equal(r.state.player.timeOfDay,21*60+45);assert.equal(r.state.player.energy,0);assert.equal(r.state.world.pendingEvent,null);assert.equal(r.state.world.stats.events,1)});
 test("late pending event resolution is followed by recovery without advancing the month",()=>{
- const s=freshGame({seed:424242});
+ const s=adultGame({seed:424242});
  s.player.timeOfDay=21*60+45;
  s.player.energy=0;
  s.world.pendingEvent="market-festival";
@@ -406,7 +407,7 @@ test("late pending event resolution is followed by recovery without advancing th
 });
 
 test("integrated 20-year NPC simulation keeps employment outcomes and saves bounded",()=>{
- let state=freshGame({seed:20261221});
+ let state=adultGame({seed:20261221});
  const initialNames=new Map(state.world.npcs.map(npc=>[npc.id,npc.job]));
  let remaining=7200,guard=0;
  while(remaining>0&&guard++<7400){
@@ -444,23 +445,23 @@ test("integrated 20-year NPC simulation keeps employment outcomes and saves boun
  assert.equal(validateState(state),true);
 });
 
-test("invalid negative wallet and calendar are rejected",()=>{const s=freshGame();s.player.money=-1;assert.throws(()=>validateState(s));const t=freshGame();t.player.month=99;assert.throws(()=>validateState(t))});
-test("advance is capped and invalid durations do not change save",()=>{const s=freshGame();const r=advanceTime(s,361);assert.equal(r.ok,false);assert.equal(r.state,s)});
-test("one year of time advances player and NPC age by one year",()=>{const s=freshGame({seed:13579});s.world.pendingEvent=null;const advanced=advanceDaysResolvingEvents(s,360);assert.equal(advanced.player.age,17);assert.equal(advanced.player.year,1043);assert.equal(advanced.world.npcs[0].age,20)});
-test("save export/import round trips state and rejects tampering",()=>{const s=freshGame({name:"Test Adventurer"});const imported=importSave(exportSave(s));assert.equal(imported.player.name,"Test Adventurer");assert.equal(imported.version,11);imported.player.money=-10;assert.throws(()=>importSave(exportSave(imported)))});
-test("legacy v1 save migration upgrades fields and schema",()=>{const old=freshGame();old.version=1;delete old.player.courseProgress;delete old.player.jobPerformance;const migrated=migrateSave(old);assert.equal(migrated.version,11);assert.deepEqual(migrated.player.courseProgress,{});assert.equal(migrated.player.jobPerformance,0);assert.equal(validateState(migrated),true)});
-test("business earns a bounded daily prototype income and records operation",()=>{let s=freshGame();s=act(s,{type:"business",energy:0}).state;const r=advanceTime(s,1);assert.equal(r.ok,true);assert.equal(r.state.player.money,15);assert.equal(r.state.player.business.daysOpen,1);assert.equal(r.state.player.business.lastDay.profit,r.state.player.business.lastDay.revenue-r.state.player.business.lastDay.costs)});
+test("invalid negative wallet and calendar are rejected",()=>{const s=adultGame();s.player.money=-1;assert.throws(()=>validateState(s));const t=adultGame();t.player.month=99;assert.throws(()=>validateState(t))});
+test("advance is capped and invalid durations do not change save",()=>{const s=adultGame();const r=advanceTime(s,361);assert.equal(r.ok,false);assert.equal(r.state,s)});
+test("one year of time advances player and NPC age by one year",()=>{const s=adultGame({seed:13579});s.world.pendingEvent=null;const advanced=advanceDaysResolvingEvents(s,360);assert.equal(advanced.player.age,17);assert.equal(advanced.player.year,1043);assert.equal(advanced.world.npcs[0].age,20)});
+test("save export/import round trips state and rejects tampering",()=>{const s=adultGame({name:"Test Adventurer"});const imported=importSave(exportSave(s));assert.equal(imported.player.name,"Test Adventurer");assert.equal(imported.version,13);imported.player.money=-10;assert.throws(()=>importSave(exportSave(imported)))});
+test("legacy v1 save migration upgrades fields and schema",()=>{const old=adultGame();old.version=1;delete old.player.courseProgress;delete old.player.jobPerformance;const migrated=migrateSave(old);assert.equal(migrated.version,13);assert.deepEqual(migrated.player.courseProgress,{});assert.equal(migrated.player.jobPerformance,0);assert.equal(validateState(migrated),true)});
+test("business earns a bounded daily prototype income and records operation",()=>{let s=adultGame();s=act(s,{type:"business",energy:0}).state;const r=advanceTime(s,1);assert.equal(r.ok,true);assert.equal(r.state.player.money,15);assert.equal(r.state.player.business.daysOpen,1);assert.equal(r.state.player.business.lastDay.profit,r.state.player.business.lastDay.revenue-r.state.player.business.lastDay.costs)});
 
-test("duplicate course enrollment is rejected without a second tuition charge",()=>{let s=freshGame();s=act(s,{type:"course",id:"foundations",energy:0}).state;const money=s.player.money;const r=act(s,{type:"course",id:"foundations",energy:0});assert.equal(r.ok,false);assert.equal(r.state,s);assert.equal(s.player.money,money)});
-test("travel unlock charges once and updates current location",()=>{let s=freshGame();let r=act(s,{type:"travel",id:"copperrow",energy:0});assert.equal(r.ok,true);s=r.state;assert.equal(s.player.money,46);assert.equal(s.player.location,"Copperrow");r=act(s,{type:"travel",id:"copperrow",energy:0});assert.equal(r.ok,true);assert.equal(r.state.player.money,46)});
-test("organization membership is recorded and cannot be duplicated",()=>{let s=freshGame();let r=act(s,{type:"join",id:"highward-house",energy:0});assert.equal(r.ok,true);assert.equal(r.state.world.organizations[0].members,19);assert.equal(r.state.player.influence,2);r=act(r.state,{type:"join",id:"highward-house",energy:0});assert.equal(r.ok,false)});
-test("new event catalog entries are all resolvable",()=>{const s=freshGame();s.world.pendingEvent="garden-volunteer";const r=act(s,{type:"event",choice:"Help protect the seedlings",energy:0});assert.equal(r.ok,true);assert.equal(r.state.world.pendingEvent,null);assert.equal(r.state.player.skills.craft,1)});
-test("course catalog and career catalog expose additional paths",()=>{const s=freshGame();assert.ok(s.world.locations.length>=8);assert.ok(s.world.npcs.length>=8);assert.ok(jobs.length>=8);assert.ok(courses.length>=8)});
+test("duplicate course enrollment is rejected without a second tuition charge",()=>{let s=adultGame();s=act(s,{type:"course",id:"foundations",energy:0}).state;const money=s.player.money;const r=act(s,{type:"course",id:"foundations",energy:0});assert.equal(r.ok,false);assert.equal(r.state,s);assert.equal(s.player.money,money)});
+test("travel uses the approved graph and charges the route cost",()=>{let s=adultGame();let r=act(s,{type:"travel",id:"copperrow",energy:0});assert.equal(r.ok,true);s=r.state;assert.equal(s.player.money,48);assert.equal(s.player.location,"Copperrow");assert.equal(s.player.locationId,"copperrow");r=act(s,{type:"travel",id:"aerie",energy:0});assert.equal(r.ok,false)});
+test("organization membership is recorded and cannot be duplicated",()=>{let s=adultGame();let r=act(s,{type:"join",id:"highward-house",energy:0});assert.equal(r.ok,true);assert.equal(r.state.world.organizations[0].members,19);assert.equal(r.state.player.influence,2);r=act(r.state,{type:"join",id:"highward-house",energy:0});assert.equal(r.ok,false)});
+test("new event catalog entries are all resolvable",()=>{const s=adultGame();s.world.pendingEvent="garden-volunteer";const r=act(s,{type:"event",choice:"Help protect the seedlings",energy:0});assert.equal(r.ok,true);assert.equal(r.state.world.pendingEvent,null);assert.equal(r.state.player.skills.craft,1)});
+test("course catalog and career catalog expose additional paths",()=>{const s=adultGame();assert.ok(s.world.locations.length>=8);assert.ok(s.world.npcs.length>=8);assert.ok(jobs.length>=8);assert.ok(courses.length>=8)});
 
-test("validator rejects malformed NPC and orphaned course progress",()=>{const s=freshGame();s.world.npcs[0].wealth=-4;assert.throws(()=>validateState(s));const t=freshGame();t.player.courseProgress.unknown=1;assert.throws(()=>validateState(t))});
+test("validator rejects malformed NPC and orphaned course progress",()=>{const s=adultGame();s.world.npcs[0].wealth=-4;assert.throws(()=>validateState(s));const t=adultGame();t.player.courseProgress.unknown=1;assert.throws(()=>validateState(t))});
 
 test("Vaeldorn opening world contains compatible original lore",()=>{
- const s=freshGame();
+ const s=adultGame();
  assert.equal(s.player.location,"Vaeldorn");
  assert.ok(s.world.locations.some(x=>x.name==="Copperrow"&&x.loreStatus==="compatible-expansion"));
  assert.ok(s.world.npcs.every(n=>n.loreStatus==="compatible-expansion"));
@@ -469,18 +470,19 @@ test("Vaeldorn opening world contains compatible original lore",()=>{
 });
 
 test("v2 save migration preserves player progress and safely replaces placeholder setting",()=>{
- const old=freshGame({name:"Returning Player"});
+ const old=adultGame({name:"Returning Player"});
  old.version=2;
  old.player.location="Asterfall";
  old.player.money=321;
  old.player.skills.magic=7;
  old.world.chronicle=[{id:"old-entry",date:"Spring 1, Year 1042",text:"A remembered day",kind:"personal"}];
  const migrated=migrateSave(old);
- assert.equal(migrated.version,11);
+ assert.equal(migrated.version,13);
  assert.equal(migrated.player.name,"Returning Player");
  assert.equal(migrated.player.money,321);
  assert.equal(migrated.player.skills.magic,7);
- assert.equal(migrated.player.location,"Vaeldorn");
+ assert.equal(migrated.player.location,"Asterfall");
+ assert.equal(migrated.player.locationUnresolved,true);
  assert.equal(migrated.world.chronicle[0].id,"old-entry");
  assert.equal(migrated.world.locations[0].id,"vaeldorn");
  assert.equal(validateState(migrated),true);
@@ -496,7 +498,7 @@ test("regional event pools only offer events belonging to the current Vaeldorn l
 });
 
 test("NPC monthly travel remains inside the Vaeldorn regional map",()=>{
- const s=freshGame();
+ const s=adultGame();
  const allowed=new Set(s.world.locations.map(place=>place.name));
  const r=advanceTime(s,30);
  assert.equal(r.ok,true);
@@ -508,38 +510,38 @@ test("random event roll selects from the current location event pool",()=>{
  const original=Math.random;
  Math.random=()=>0;
  try {
-  const s=freshGame();
+  const s=adultGame();
   const r=act(s,{type:"event-roll",energy:0});
   assert.equal(r.ok,true);
   assert.ok(getEventsForLocation(s.player.location).some(event=>event.id===r.state.world.pendingEvent));
  } finally { Math.random=original; }
 });
 
-test("magic training improves control and theory independently with practice XP",()=>{let s=freshGame();let r=act(s,{type:"training",track:"magic",focus:"control"});assert.equal(r.ok,true);s=r.state;assert.equal(s.player.skills.magic,0);assert.equal(s.player.training.magic.control,1);assert.equal(s.player.training.magic.theory,0);assert.equal(s.player.training.magic.practiceXP,40);assert.equal(s.player.energy,73);r=act(s,{type:"training",track:"magic",focus:"theory"});assert.equal(r.ok,true);assert.equal(r.state.player.training.magic.sessions,2);assert.equal(r.state.player.training.magic.practiceXP,70);assert.equal(r.state.player.training.magic.dailySessions,2);assert.equal(validateState(r.state),true)});
-test("swordsmanship training tracks technique and footwork separately",()=>{const s=freshGame();const r=act(s,{type:"training",track:"swordsmanship",focus:"footwork"});assert.equal(r.ok,true);assert.equal(r.state.player.skills.swordsmanship,0);assert.equal(r.state.player.training.swordsmanship.footwork,1);assert.equal(r.state.player.training.swordsmanship.technique,0);assert.equal(r.state.player.training.swordsmanship.practiceXP,40);assert.equal(validateState(r.state),true)});
-test("combat training rejects invalid focus and respects fatigue guard",()=>{const s=freshGame();const bad=act(s,{type:"training",track:"swordsmanship",focus:"spellcasting"});assert.equal(bad.ok,false);const tired=freshGame();tired.player.energy=5;const blocked=act(tired,{type:"training",track:"magic",focus:"control"});assert.equal(blocked.ok,false);assert.equal(tired.player.training.magic.sessions,0)});
-test("v3 save migration adds swordsmanship and training without losing progress",()=>{const old=freshGame({name:"Returning Blade"});old.version=3;old.player.money=222;old.player.skills.magic=4;delete old.player.skills.swordsmanship;delete old.player.training;const migrated=migrateSave(old);assert.equal(migrated.version,11);assert.equal(migrated.player.money,222);assert.equal(migrated.player.skills.magic,4);assert.equal(migrated.player.skills.swordsmanship,0);assert.equal(migrated.player.training.magic.sessions,0);assert.equal(validateState(migrated),true)});
+test("magic training improves control and theory independently with practice XP",()=>{let s=adultGame();let r=act(s,{type:"training",track:"magic",focus:"control"});assert.equal(r.ok,true);s=r.state;assert.equal(s.player.skills.magic,0);assert.equal(s.player.training.magic.control,1);assert.equal(s.player.training.magic.theory,0);assert.equal(s.player.training.magic.practiceXP,40);assert.equal(s.player.energy,73);r=act(s,{type:"training",track:"magic",focus:"theory"});assert.equal(r.ok,true);assert.equal(r.state.player.training.magic.sessions,2);assert.equal(r.state.player.training.magic.practiceXP,70);assert.equal(r.state.player.training.magic.dailySessions,2);assert.equal(validateState(r.state),true)});
+test("swordsmanship training tracks technique and footwork separately",()=>{const s=adultGame();const r=act(s,{type:"training",track:"swordsmanship",focus:"footwork"});assert.equal(r.ok,true);assert.equal(r.state.player.skills.swordsmanship,0);assert.equal(r.state.player.training.swordsmanship.footwork,1);assert.equal(r.state.player.training.swordsmanship.technique,0);assert.equal(r.state.player.training.swordsmanship.practiceXP,40);assert.equal(validateState(r.state),true)});
+test("combat training rejects invalid focus and respects fatigue guard",()=>{const s=adultGame();const bad=act(s,{type:"training",track:"swordsmanship",focus:"spellcasting"});assert.equal(bad.ok,false);const tired=adultGame();tired.player.energy=5;const blocked=act(tired,{type:"training",track:"magic",focus:"control"});assert.equal(blocked.ok,false);assert.equal(tired.player.training.magic.sessions,0)});
+test("v3 save migration adds swordsmanship and training without losing progress",()=>{const old=adultGame({name:"Returning Blade"});old.version=3;old.player.money=222;old.player.skills.magic=4;delete old.player.skills.swordsmanship;delete old.player.training;const migrated=migrateSave(old);assert.equal(migrated.version,13);assert.equal(migrated.player.money,222);assert.equal(migrated.player.skills.magic,4);assert.equal(migrated.player.skills.swordsmanship,0);assert.equal(migrated.player.training.magic.sessions,0);assert.equal(validateState(migrated),true)});
 
-test("local instructors charge their fee and improve only their taught focus",()=>{let s=freshGame();const teacher=trainingInstructors.find(item=>item.id==="sera-lume");const r=act(s,{type:"training",track:"magic",focus:"control",instructorId:teacher.id,energy:12});assert.equal(r.ok,true);assert.equal(r.state.player.money,50-teacher.fee);assert.equal(r.state.player.training.magic.control,teacher.quality);assert.equal(r.state.player.training.magic.theory,0);assert.ok(r.state.world.chronicle[0].text.includes(teacher.name));assert.equal(validateState(r.state),true)});
-test("instructors cannot be used outside their location or for another discipline",()=>{const s=freshGame();const teacher=trainingInstructors.find(item=>item.id==="tavian-orrel");const wrongPlace=act(s,{type:"training",track:"magic",focus:"theory",instructorId:teacher.id,energy:12});assert.equal(wrongPlace.ok,false);assert.equal(s.player.money,50);s.player.location="Highward Terrace";const wrongFocus=act(s,{type:"training",track:"magic",focus:"control",instructorId:teacher.id,energy:12});assert.equal(wrongFocus.ok,false)});
-test("instructor lesson fails without sufficient fee and leaves original save unchanged",()=>{const s=freshGame();s.player.money=0;const teacher=trainingInstructors.find(item=>item.id==="sera-lume");const r=act(s,{type:"training",track:"magic",focus:"control",instructorId:teacher.id,energy:12});assert.equal(r.ok,false);assert.equal(r.state,s);assert.equal(s.player.energy,85);assert.equal(s.player.training.magic.sessions,0)});
+test("local instructors charge their fee and improve only their taught focus",()=>{let s=adultGame();const teacher=trainingInstructors.find(item=>item.id==="sera-lume");const r=act(s,{type:"training",track:"magic",focus:"control",instructorId:teacher.id,energy:12});assert.equal(r.ok,true);assert.equal(r.state.player.money,50-teacher.fee);assert.equal(r.state.player.training.magic.control,teacher.quality);assert.equal(r.state.player.training.magic.theory,0);assert.ok(r.state.world.chronicle[0].text.includes(teacher.name));assert.equal(validateState(r.state),true)});
+test("instructors cannot be used outside their location or for another discipline",()=>{const s=adultGame();const teacher=trainingInstructors.find(item=>item.id==="tavian-orrel");const wrongPlace=act(s,{type:"training",track:"magic",focus:"theory",instructorId:teacher.id,energy:12});assert.equal(wrongPlace.ok,false);assert.equal(s.player.money,50);s.player.location="Highward Terrace";const wrongFocus=act(s,{type:"training",track:"magic",focus:"control",instructorId:teacher.id,energy:12});assert.equal(wrongFocus.ok,false)});
+test("instructor lesson fails without sufficient fee and leaves original save unchanged",()=>{const s=adultGame();s.player.money=0;const teacher=trainingInstructors.find(item=>item.id==="sera-lume");const r=act(s,{type:"training",track:"magic",focus:"control",instructorId:teacher.id,energy:12});assert.equal(r.ok,false);assert.equal(r.state,s);assert.equal(s.player.energy,85);assert.equal(s.player.training.magic.sessions,0)});
 
-test("sword styles are recognized, selected, and marked as compatible expansions",()=>{const s=freshGame();assert.ok(swordStyles.some(style=>style.id==="balanced-form"));assert.ok(swordStyles.every(style=>style.loreStatus==="compatible-expansion"));const r=act(s,{type:"training",track:"swordsmanship",focus:"technique",styleId:"duelist-line"});assert.equal(r.ok,true);assert.equal(r.state.player.combat.swordStyle,"duelist-line");assert.equal(r.state.player.combat.weapon.condition,99);assert.equal(validateState(r.state),true)});
-test("sparring uses opponent difficulty, weapon condition, and proficiency",()=>{let s=freshGame();s.player.skills.swordsmanship=4;s.player.training.swordsmanship.technique=3;s.player.training.swordsmanship.footwork=2;s.player.combat.proficiency.practiceSword=2;const r=act(s,{type:"spar",opponentId:"academy-initiate"});assert.equal(r.ok,true);assert.equal(r.state.player.combat.weapon.condition,95);assert.equal(r.state.player.combat.proficiency.practiceSword,4);assert.equal(r.state.player.training.swordsmanship.technique,4);assert.equal(validateState(r.state),true)});
-test("sparring rejects broken equipment and unknown opponents without changing save",()=>{const s=freshGame();s.player.combat.weapon.condition=0;const broken=act(s,{type:"spar",opponentId:"academy-initiate"});assert.equal(broken.ok,false);assert.equal(broken.state,s);const unknown=act(s,{type:"spar",opponentId:"not-real"});assert.equal(unknown.ok,false);assert.equal(unknown.state,s)});
-test("v4 saves migrate with default sword style, practice weapon, and proficiency",()=>{const old=freshGame();old.version=4;delete old.player.combat;const migrated=migrateSave(old);assert.equal(migrated.version,11);assert.equal(migrated.player.combat.swordStyle,"balanced-form");assert.equal(migrated.player.combat.weapon.condition,100);assert.equal(validateState(migrated),true)});
+test("sword styles are recognized, selected, and marked as compatible expansions",()=>{const s=adultGame();assert.ok(swordStyles.some(style=>style.id==="balanced-form"));assert.ok(swordStyles.every(style=>style.loreStatus==="compatible-expansion"));const r=act(s,{type:"training",track:"swordsmanship",focus:"technique",styleId:"duelist-line"});assert.equal(r.ok,true);assert.equal(r.state.player.combat.swordStyle,"duelist-line");assert.equal(r.state.player.combat.weapon.condition,99);assert.equal(validateState(r.state),true)});
+test("sparring uses opponent difficulty, weapon condition, and proficiency",()=>{let s=adultGame();s.player.skills.swordsmanship=4;s.player.training.swordsmanship.technique=3;s.player.training.swordsmanship.footwork=2;s.player.combat.proficiency.practiceSword=2;const r=act(s,{type:"spar",opponentId:"academy-initiate"});assert.equal(r.ok,true);assert.equal(r.state.player.combat.weapon.condition,95);assert.equal(r.state.player.combat.proficiency.practiceSword,4);assert.equal(r.state.player.training.swordsmanship.technique,4);assert.equal(validateState(r.state),true)});
+test("sparring rejects broken equipment and unknown opponents without changing save",()=>{const s=adultGame();s.player.combat.weapon.condition=0;const broken=act(s,{type:"spar",opponentId:"academy-initiate"});assert.equal(broken.ok,false);assert.equal(broken.state,s);const unknown=act(s,{type:"spar",opponentId:"not-real"});assert.equal(unknown.ok,false);assert.equal(unknown.state,s)});
+test("v4 saves migrate with default sword style, practice weapon, and proficiency",()=>{const old=adultGame();old.version=4;delete old.player.combat;const migrated=migrateSave(old);assert.equal(migrated.version,13);assert.equal(migrated.player.combat.swordStyle,"balanced-form");assert.equal(migrated.player.combat.weapon.condition,100);assert.equal(validateState(migrated),true)});
 
-test("practice weapon can be repaired for a condition-based fee",()=>{const s=freshGame();s.player.combat.weapon.condition=70;const r=act(s,{type:"repair-weapon",energy:0});assert.equal(r.ok,true);assert.equal(r.state.player.combat.weapon.condition,100);assert.equal(r.state.player.money,47);assert.ok(r.state.world.chronicle[0].text.includes("3 bronze"));assert.equal(validateState(r.state),true)});
-test("repair rejects full condition and insufficient funds without mutating state",()=>{const s=freshGame();const full=act(s,{type:"repair-weapon",energy:0});assert.equal(full.ok,false);const worn=freshGame();worn.player.combat.weapon.condition=10;worn.player.money=0;const poor=act(worn,{type:"repair-weapon",energy:0});assert.equal(poor.ok,false);assert.equal(poor.state,worn)});
+test("practice weapon can be repaired for a condition-based fee",()=>{const s=adultGame();s.player.combat.weapon.condition=70;const r=act(s,{type:"repair-weapon",energy:0});assert.equal(r.ok,true);assert.equal(r.state.player.combat.weapon.condition,100);assert.equal(r.state.player.money,47);assert.ok(r.state.world.chronicle[0].text.includes("3 bronze"));assert.equal(validateState(r.state),true)});
+test("repair rejects full condition and insufficient funds without mutating state",()=>{const s=adultGame();const full=act(s,{type:"repair-weapon",energy:0});assert.equal(full.ok,false);const worn=adultGame();worn.player.combat.weapon.condition=10;worn.player.money=0;const poor=act(worn,{type:"repair-weapon",energy:0});assert.equal(poor.ok,false);assert.equal(poor.state,worn)});
 
-test("v5 saves migrate into the expanded finance and business schema",()=>{const old=freshGame();old.version=5;delete old.player.finance;const migrated=migrateSave(old);assert.equal(migrated.version,11);assert.deepEqual(migrated.player.finance,{savings:0,debt:0,lifetimeIncome:0,lifetimeExpenses:0});assert.equal(validateState(migrated),true)});
-test("business has separate cash, stock, price, costs, and a daily profit-and-loss record",()=>{let s=freshGame();s=act(s,{type:"business",energy:0}).state;assert.equal(s.player.money,15);assert.equal(s.player.business.cash,20);assert.equal(s.player.business.inventory.goods,7);const r=advanceTime(s,1);assert.equal(r.ok,true);assert.equal(r.state.player.business.daysOpen,1);assert.ok(r.state.player.business.lastDay.unitsSold>0);assert.equal(r.state.player.business.lastDay.revenue,r.state.player.business.lastDay.unitsSold*r.state.player.business.price);assert.equal(r.state.player.business.lastDay.costs,r.state.player.business.lastDay.cogs+r.state.player.business.lastDay.operatingCosts);assert.equal(r.state.player.business.lastDay.profit,r.state.player.business.lastDay.revenue-r.state.player.business.lastDay.costs);assert.equal(r.state.player.money,15)});
-test("business restocking uses business cash and rejects unaffordable orders",()=>{let s=freshGame();s=act(s,{type:"business",energy:0}).state;let r=act(s,{type:"business-restock",quantity:5,energy:0});assert.equal(r.ok,true);assert.ok(r.state.player.business.cash<20);assert.equal(r.state.player.business.inventory.goods,7);assert.equal(r.state.player.business.inventory.inputs.grain,5);const poor={...r.state,player:{...r.state.player,business:{...r.state.player.business,cash:0}}};r=act(poor,{type:"business-restock",quantity:5,energy:0});assert.equal(r.ok,false)});
-test("owner investment moves money into business cash without creating profit",()=>{let s=freshGame();s=act(s,{type:"business",energy:0}).state;const r=act(s,{type:"business-invest",amount:5,energy:0});assert.equal(r.ok,true);assert.equal(r.state.player.money,10);assert.equal(r.state.player.business.cash,25);assert.equal(r.state.player.business.profitTotal,0)});
-test("business pricing changes actual customer demand and validates price bounds",()=>{const base=createBusiness();const normal=operateBusinessDay(base,5);const higher=operateBusinessDay({...base,price:6},5);const extreme=operateBusinessDay({...base,price:1000},5);assert.equal(normal.lastDay.demand,4);assert.equal(higher.lastDay.demand,3);assert.equal(extreme.lastDay.demand,0);let s=freshGame();s=act(s,{type:"business",energy:0}).state;const r=act(s,{type:"business-price",price:6,energy:0});assert.equal(r.ok,true);assert.equal(r.state.player.business.price,6)});
-test("business payroll is a real daily expense and hiring is capped",()=>{let s=freshGame();s=act(s,{type:"business",energy:0}).state;let r=act(s,{type:"business-hire",energy:0});assert.equal(r.ok,true);assert.equal(r.state.player.business.dailyWages,2);r=advanceTime(r.state,1);assert.equal(r.state.player.business.lastDay.operatingCosts,3);assert.equal(r.state.player.business.lastDay.costs,r.state.player.business.lastDay.cogs+3);assert.equal(r.state.player.business.lastDay.profit,r.state.player.business.lastDay.revenue-r.state.player.business.lastDay.costs)});
-test("personal savings deposits and withdrawals preserve total wallet plus savings",()=>{let s=freshGame();let r=act(s,{type:"deposit",amount:20,energy:0});assert.equal(r.ok,true);assert.equal(r.state.player.money+r.state.player.finance.savings,50);r=act(r.state,{type:"withdraw",amount:5,energy:0});assert.equal(r.ok,true);assert.equal(r.state.player.money,35);assert.equal(r.state.player.finance.savings,15)});
-test("daily NPC simulation maintains activity and dated memory records",()=>{const s=freshGame();const r=advanceTime(s,1);assert.equal(r.ok,true);assert.ok(r.state.world.npcs.every(n=>typeof n.activity==="string"));assert.ok(r.state.world.npcs.every(n=>Array.isArray(n.memories)))});
+test("v5 saves migrate into the expanded finance and business schema",()=>{const old=adultGame();old.version=5;delete old.player.finance;const migrated=migrateSave(old);assert.equal(migrated.version,13);assert.deepEqual(migrated.player.finance,{savings:0,debt:0,lifetimeIncome:0,lifetimeExpenses:0});assert.equal(validateState(migrated),true)});
+test("business has separate cash, stock, price, costs, and a daily profit-and-loss record",()=>{let s=adultGame();s=act(s,{type:"business",energy:0}).state;assert.equal(s.player.money,15);assert.equal(s.player.business.cash,20);assert.equal(s.player.business.inventory.goods,7);const r=advanceTime(s,1);assert.equal(r.ok,true);assert.equal(r.state.player.business.daysOpen,1);assert.ok(r.state.player.business.lastDay.unitsSold>0);assert.equal(r.state.player.business.lastDay.revenue,r.state.player.business.lastDay.unitsSold*r.state.player.business.price);assert.equal(r.state.player.business.lastDay.costs,r.state.player.business.lastDay.cogs+r.state.player.business.lastDay.operatingCosts);assert.equal(r.state.player.business.lastDay.profit,r.state.player.business.lastDay.revenue-r.state.player.business.lastDay.costs);assert.equal(r.state.player.money,15)});
+test("business restocking uses business cash and rejects unaffordable orders",()=>{let s=adultGame();s=act(s,{type:"business",energy:0}).state;let r=act(s,{type:"business-restock",quantity:5,energy:0});assert.equal(r.ok,true);assert.ok(r.state.player.business.cash<20);assert.equal(r.state.player.business.inventory.goods,7);assert.equal(r.state.player.business.inventory.inputs.grain,5);const poor={...r.state,player:{...r.state.player,business:{...r.state.player.business,cash:0}}};r=act(poor,{type:"business-restock",quantity:5,energy:0});assert.equal(r.ok,false)});
+test("owner investment moves money into business cash without creating profit",()=>{let s=adultGame();s=act(s,{type:"business",energy:0}).state;const r=act(s,{type:"business-invest",amount:5,energy:0});assert.equal(r.ok,true);assert.equal(r.state.player.money,10);assert.equal(r.state.player.business.cash,25);assert.equal(r.state.player.business.profitTotal,0)});
+test("business pricing changes actual customer demand and validates price bounds",()=>{const base=createBusiness();const normal=operateBusinessDay(base,5);const higher=operateBusinessDay({...base,price:6},5);const extreme=operateBusinessDay({...base,price:1000},5);assert.equal(normal.lastDay.demand,4);assert.equal(higher.lastDay.demand,3);assert.equal(extreme.lastDay.demand,0);let s=adultGame();s=act(s,{type:"business",energy:0}).state;const r=act(s,{type:"business-price",price:6,energy:0});assert.equal(r.ok,true);assert.equal(r.state.player.business.price,6)});
+test("business payroll is a real daily expense and hiring is capped",()=>{let s=adultGame();s=act(s,{type:"business",energy:0}).state;let r=act(s,{type:"business-hire",energy:0});assert.equal(r.ok,true);assert.equal(r.state.player.business.dailyWages,2);r=advanceTime(r.state,1);assert.equal(r.state.player.business.lastDay.operatingCosts,3);assert.equal(r.state.player.business.lastDay.costs,r.state.player.business.lastDay.cogs+3);assert.equal(r.state.player.business.lastDay.profit,r.state.player.business.lastDay.revenue-r.state.player.business.lastDay.costs)});
+test("personal savings deposits and withdrawals preserve total wallet plus savings",()=>{let s=adultGame();let r=act(s,{type:"deposit",amount:20,energy:0});assert.equal(r.ok,true);assert.equal(r.state.player.money+r.state.player.finance.savings,50);r=act(r.state,{type:"withdraw",amount:5,energy:0});assert.equal(r.ok,true);assert.equal(r.state.player.money,35);assert.equal(r.state.player.finance.savings,15)});
+test("daily NPC simulation maintains activity and dated memory records",()=>{const s=adultGame();const r=advanceTime(s,1);assert.equal(r.ok,true);assert.ok(r.state.world.npcs.every(n=>typeof n.activity==="string"));assert.ok(r.state.world.npcs.every(n=>Array.isArray(n.memories)))});
 
 test("new character reset removes every supported legacy save key including v9",()=>{const original=globalThis.localStorage;const removed=[];globalThis.localStorage={removeItem:key=>removed.push(key)};try{resetGame();for(const key of ["everrealm-save-v9","everrealm-save-v9-backup","everrealm-save-v8","everrealm-save-v8-backup","everrealm-save-v7","everrealm-save-v7-backup","everrealm-save-v6","everrealm-save-v6-backup","everrealm-save-v5","everrealm-save-v4","everrealm-save-v3","everrealm-save-v2","everrealm-save-v1"])assert.ok(removed.includes(key),key+" should be cleared")}finally{if(original===undefined)delete globalThis.localStorage;else globalThis.localStorage=original}});
 
@@ -547,7 +549,7 @@ test("new character reset removes every supported legacy save key including v9",
 import { simulatePopulationMigration, validatePopulationMigration } from "./population-migration.js";
 
 test("regional household migration responds to conditions and conserves each cohort",()=>{
- const state=freshGame({seed:91827});
+ const state=adultGame({seed:91827});
  const ledger=state.world.livingLedger;
  const cohortTotals=Object.fromEntries(["modest","working","affluent"].map(id=>[id,Object.values(ledger.kingdoms).reduce((sum,market)=>sum+market.householdDemand.cohorts.find(cohort=>cohort.id===id).households,0)]));
  const markets=Object.values(ledger.kingdoms);
@@ -576,8 +578,8 @@ test("regional household migration responds to conditions and conserves each coh
 });
 
 test("regional migration is deterministic for the same seeded ledger",()=>{
- const first=freshGame({seed:7182}).world.livingLedger;
- const second=freshGame({seed:7182}).world.livingLedger;
+ const first=adultGame({seed:7182}).world.livingLedger;
+ const second=adultGame({seed:7182}).world.livingLedger;
  for(const ledger of [first,second]){
    for(const market of Object.values(ledger.kingdoms)){
      market.treasury.stress=market.kingdomId==="vaeldorn"?90:5;
@@ -595,7 +597,7 @@ test("regional migration is deterministic for the same seeded ledger",()=>{
 import { purchaseBusinessInputs, produceBusinessGoods, settleBusinessSales, businessMarketDemandFactor, businessMarketSettlementCapacity, createBusinessSupplierContract, cancelBusinessSupplierContract, processBusinessSupplierContracts } from "./business-market.js";
 
 test("business input purchases draw from the regional market and debit business cash",()=>{
- let state=freshGame({seed:24024});
+ let state=adultGame({seed:24024});
  state=act(state,{type:"business",energy:0}).state;
  const before=state.world.livingLedger.kingdoms.vaeldorn;
  const grainBefore=before.goods.grain.supply;
@@ -612,7 +614,7 @@ test("business input purchases draw from the regional market and debit business 
 });
 
 test("business production and retail sales change regional supply and demand",()=>{
- let state=freshGame({seed:24025});
+ let state=adultGame({seed:24025});
  state=act(state,{type:"business",energy:0}).state;
  state.player.business.inventory.inputs.grain=5;
  const before=state.world.livingLedger.kingdoms.vaeldorn;
@@ -634,7 +636,7 @@ test("business production and retail sales change regional supply and demand",()
 
 test("hiring staff increases production capacity without minting business inventory",()=>{
  const business={...createBusiness(),inventory:{goods:0,inputs:{grain:10}}};
- const market=freshGame().world.livingLedger.kingdoms.vaeldorn;
+ const market=adultGame().world.livingLedger.kingdoms.vaeldorn;
  const solo=produceBusinessGoods(business,market);
  const staffed=produceBusinessGoods({...business,employees:[{id:"worker-1",role:"Shop assistant",dailyWage:2}]},market);
  assert.equal(solo.produced,2);
@@ -647,7 +649,7 @@ test("legacy v11 business records remain valid and can receive production inputs
  const legacy={...createBusiness(),inventory:{goods:7}};
  delete legacy.inputGoodId;delete legacy.productGoodId;delete legacy.productionTotal;delete legacy.marketPurchasesTotal;
  assert.equal(validateBusiness(legacy),true);
- const market=freshGame().world.livingLedger.kingdoms.vaeldorn;
+ const market=adultGame().world.livingLedger.kingdoms.vaeldorn;
  const result=purchaseBusinessInputs(legacy,market,1);
  assert.equal(result.ok,true);
  assert.equal(result.business.inventory.inputs.grain,1);
@@ -655,7 +657,7 @@ test("legacy v11 business records remain valid and can receive production inputs
 
 
 test("NPC-owned businesses pay workers, transform inputs, and preserve market cash",()=>{
- const state=freshGame({seed:24026});
+ const state=adultGame({seed:24026});
  const market=state.world.livingLedger.kingdoms.vaeldorn;
  market.month=1;
  const moneyBefore=market.npcMarket.exchangePool+market.npcMarket.actors.reduce((sum,actor)=>sum+actor.cash,0);
@@ -676,7 +678,7 @@ test("NPC-owned businesses pay workers, transform inputs, and preserve market ca
 });
 
 test("legacy NPC market actors gain business blueprints without resetting their balances",()=>{
- const state=freshGame({seed:24027});
+ const state=adultGame({seed:24027});
  const market=state.world.livingLedger.kingdoms.vaeldorn;
  const cashBefore=market.npcMarket.actors.map(actor=>actor.cash);
  delete market.npcMarket.businessRecords;
@@ -691,7 +693,7 @@ test("legacy NPC market actors gain business blueprints without resetting their 
 
 
 test("player can own and operate multiple distinct business types",()=>{
- let state=freshGame({seed:25025});
+ let state=adultGame({seed:25025});
  state.player.money=1000;
  let result=act(state,{type:"business",businessType:"merchant-stall",energy:0});
  assert.equal(result.ok,true);
@@ -725,7 +727,7 @@ test("business catalog exposes distinct recipes, startup costs, and staffing rol
 });
 
 test("business staffing uses each business type's role, wage, and worker cap",()=>{
- let state=freshGame();state.player.money=500;
+ let state=adultGame();state.player.money=500;
  state=act(state,{type:"business",businessType:"smithy",energy:0}).state;
  const hired=act(state,{type:"business-hire",energy:0});
  assert.equal(hired.ok,true);
@@ -736,7 +738,7 @@ test("business staffing uses each business type's role, wage, and worker cap",()
 
 
 test("business supplier contracts deliver inputs at bounded regional prices",()=>{
- let state=freshGame({seed:25026});state.player.money=1000;
+ let state=adultGame({seed:25026});state.player.money=1000;
  state=act(state,{type:"business",businessType:"smithy",energy:0}).state;
  const market=state.world.livingLedger.kingdoms.vaeldorn;
  const signed=createBusinessSupplierContract({...state.player.business,cash:1000},market,2);
@@ -753,7 +755,7 @@ test("business supplier contracts deliver inputs at bounded regional prices",()=
 
 test("cancelled supplier contracts never deliver again",()=>{
  const business=createBusiness("Smithy","smithy","smithy-test");
- const market=freshGame().world.livingLedger.kingdoms.vaeldorn;
+ const market=adultGame().world.livingLedger.kingdoms.vaeldorn;
  const signed=createBusinessSupplierContract(business,market,2);
  const cancelled=cancelBusinessSupplierContract(signed.business,signed.contract.id);
  assert.equal(cancelled.ok,true);
@@ -763,7 +765,7 @@ test("cancelled supplier contracts never deliver again",()=>{
 });
 
 test("monthly engine tick automatically settles active supplier contracts",()=>{
- let state=freshGame({seed:25027});state.player.money=500;
+ let state=adultGame({seed:25027});state.player.money=500;
  state=act(state,{type:"business",businessType:"merchant-stall",energy:0}).state;
  state=act(state,{type:"business-invest",amount:100,energy:0}).state;
  state=act(state,{type:"business-contract",quantity:5,energy:0}).state;
@@ -777,7 +779,7 @@ test("monthly engine tick automatically settles active supplier contracts",()=>{
 
 test("loading a pre-portfolio v11 save preserves its existing business",()=>{
  const original=globalThis.localStorage;
- const legacy=freshGame({seed:25028});
+ const legacy=adultGame({seed:25028});
  legacy.player.business=createBusiness();
  delete legacy.player.businesses;
  delete legacy.player.activeBusinessId;
@@ -792,7 +794,7 @@ test("loading a pre-portfolio v11 save preserves its existing business",()=>{
 });
 
 test("business portfolio enforces its three-venture ownership limit",()=>{
- let state=freshGame();state.player.money=1000;
+ let state=adultGame();state.player.money=1000;
  for(const businessType of ["merchant-stall","smithy","carpenter"]){
   const result=act(state,{type:"business",businessType,energy:0});
   assert.equal(result.ok,true);
@@ -807,7 +809,7 @@ test("business portfolio enforces its three-venture ownership limit",()=>{
 
 test("business validation rejects malformed or duplicate supplier contract schedules",()=>{
  const business=createBusiness("Smithy","smithy","smithy-validation");
- const market=freshGame().world.livingLedger.kingdoms.vaeldorn;
+ const market=adultGame().world.livingLedger.kingdoms.vaeldorn;
  const signed=createBusinessSupplierContract({...business,cash:1000},market,2);
  assert.equal(signed.ok,true);
  const invalidFrequency=structuredClone(signed.business);
@@ -823,7 +825,7 @@ test("business validation rejects malformed or duplicate supplier contract sched
 
 
 test("businesses do not flood the chronicle with repeated zero-sales days",()=>{
- let state=freshGame({seed:25029});
+ let state=adultGame({seed:25029});
  state=act(state,{type:"business",businessType:"merchant-stall",energy:0}).state;
  const advanced=advanceDaysResolvingEvents(state,30);
  const businessDayEntries=advanced.world.chronicle.filter(entry=>entry.text.includes("Traveling Goods Stall day: sold "));
@@ -833,7 +835,7 @@ test("businesses do not flood the chronicle with repeated zero-sales days",()=>{
 
 
 test("player business sales and paid operating costs settle against finite regional funds",()=>{
- let state=freshGame({seed:25030});
+ let state=adultGame({seed:25030});
  state=act(state,{type:"business",businessType:"merchant-stall",energy:0}).state;
  state.player.business.cash=20;
  state.player.business.inventory.goods=7;
@@ -857,7 +859,7 @@ test("player business sales and paid operating costs settle against finite regio
 
 test("business sales cannot exceed the regional exchange pool",()=>{
  const business=createBusiness();
- const market=freshGame().world.livingLedger.kingdoms.vaeldorn;
+ const market=adultGame().world.livingLedger.kingdoms.vaeldorn;
  market.npcMarket.exchangePool=5;
  assert.equal(businessMarketSettlementCapacity(market,business),1);
  const operated=operateBusinessDay({...business,cash:0,inventory:{goods:7,inputs:{grain:0}}},0,1,businessMarketSettlementCapacity(market,business));
@@ -871,7 +873,7 @@ test("business sales cannot exceed the regional exchange pool",()=>{
 
 test("daily business market settlement is idempotent",()=>{
  const business=operateBusinessDay({...createBusiness(),cash:20},0,1,10);
- const market=freshGame().world.livingLedger.kingdoms.vaeldorn;
+ const market=adultGame().world.livingLedger.kingdoms.vaeldorn;
  const first=settleBusinessSales(market,business,business.lastDay.unitsSold);
  const second=settleBusinessSales(first,business,business.lastDay.unitsSold);
  assert.equal(second.npcMarket.exchangePool,first.npcMarket.exchangePool);
@@ -882,7 +884,7 @@ test("daily business market settlement is idempotent",()=>{
 
 
 test("regional migration cannot bypass blocked or closed trade routes",()=>{
- const ledger=freshGame({seed:88021}).world.livingLedger;
+ const ledger=adultGame({seed:88021}).world.livingLedger;
  for(const market of Object.values(ledger.kingdoms)){
   market.treasury.stress=market.kingdomId==="vaeldorn"?95:0;
   market.routes.risk=market.kingdomId==="vaeldorn"?10:0;
@@ -902,7 +904,7 @@ test("regional migration cannot bypass blocked or closed trade routes",()=>{
 import { PROPERTY_CATALOG, settleHousingDay, ensureHousingState, validateHousingState } from "./housing.js";
 
 test("renting a room transfers daily rent to the regional landlord pool exactly once",()=>{
- let state=freshGame({seed:26026});
+ let state=adultGame({seed:26026});
  const rented=act(state,{type:"property-rent",energy:0});
  assert.equal(rented.ok,true);
  const advanced=advanceTime(rented.state,1);
@@ -916,7 +918,7 @@ test("renting a room transfers daily rent to the regional landlord pool exactly 
 });
 
 test("owned homes accrue upkeep and local services change regional demand",()=>{
- let state=freshGame({seed:26027});state.player.money=200;
+ let state=adultGame({seed:26027});state.player.money=200;
  state=act(state,{type:"property",id:"room",energy:0}).state;
  state=act(state,{type:"property",id:"cottage",energy:0}).state;
  state=act(state,{type:"property-home",id:"cottage",energy:0}).state;
@@ -931,7 +933,7 @@ test("owned homes accrue upkeep and local services change regional demand",()=>{
 });
 
 test("NPC tenant rent becomes player property income without creating money",()=>{
- let state=freshGame({seed:26028});state.player.money=200;
+ let state=adultGame({seed:26028});state.player.money=200;
  state=act(state,{type:"property",id:"room",energy:0}).state;
  state=act(state,{type:"property",id:"cottage",energy:0}).state;
  const tenant=state.world.npcs.find(npc=>!npc.canonProtected&&npc.loreStatus!=="canon-approved"&&npc.wealth>=14);
@@ -948,7 +950,7 @@ test("NPC tenant rent becomes player property income without creating money",()=
 });
 
 test("legacy property ownership hydrates into a validated housing ledger",()=>{
- const state=freshGame({seed:26029});
+ const state=adultGame({seed:26029});
  state.player.properties=["room"];
  delete state.player.housing;
  const loadedHousing=ensureHousingState(state.player);
@@ -968,7 +970,7 @@ test("shared command catalog covers every supported engine action and owns all c
 });
 
 test("NPC social actions reject characters who are not physically present",()=>{
- const state=freshGame({seed:77221});
+ const state=adultGame({seed:77221});
  const npc=state.world.npcs[0];
  npc.location=state.world.locations.find(place=>place.name!==state.player.location).name;
  const result=act(state,{type:"social",npc:npc.id});
@@ -986,7 +988,7 @@ test("local save uses a checksummed envelope and keeps the previous valid save a
   removeItem:key=>store.delete(key)
  };
  try{
-  const first=freshGame({name:"First saved life",seed:771});
+  const first=adultGame({name:"First saved life",seed:771});
   const second=act(first,{type:"study"}).state;
   second.player.name="Second saved life";
   assert.equal(saveGame(first),true);
@@ -1005,7 +1007,7 @@ test("local save uses a checksummed envelope and keeps the previous valid save a
 });
 
 test("save import accepts a valid integrity envelope and rejects a modified envelope",()=>{
- const state=freshGame({name:"Envelope import",seed:772});
+ const state=adultGame({name:"Envelope import",seed:772});
  const original=globalThis.localStorage;
  const store=new Map();
  globalThis.localStorage={getItem:key=>store.get(key)||null,setItem:(key,value)=>store.set(key,String(value)),removeItem:key=>store.delete(key)};
@@ -1024,7 +1026,7 @@ test("save import accepts a valid integrity envelope and rejects a modified enve
 
 
 test("monthly progression advances exactly one calendar month and simulates the world",()=>{
- const state=freshGame({name:"Monthly Test",seed:99127});
+ const state=adultGame({name:"Monthly Test",seed:99127});
  const startDays=state.world.stats.days;
  const startMonth=state.player.month,startSeason=state.player.season,startYear=state.player.year;
  const result=advanceMonth(state);
@@ -1038,7 +1040,7 @@ test("monthly progression advances exactly one calendar month and simulates the 
 });
 
 test("monthly progression cannot skip an unresolved world event",()=>{
- const state=freshGame({name:"Event Gate",seed:99128});
+ const state=adultGame({name:"Event Gate",seed:99128});
  state.world.pendingEvent=getEventsForLocation(state.player.location)[0].id;
  const result=advanceMonth(state);
  assert.equal(result.ok,false);
@@ -1047,7 +1049,7 @@ test("monthly progression cannot skip an unresolved world event",()=>{
 });
 
 test("sleep restores energy without advancing the calendar",()=>{
- const state=freshGame({name:"Rest Test",seed:99129});
+ const state=adultGame({name:"Rest Test",seed:99129});
  state.player.energy=10;
  const result=act(state,{type:"sleep",energy:0});
  assert.equal(result.ok,true);
