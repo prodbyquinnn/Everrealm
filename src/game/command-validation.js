@@ -4,7 +4,7 @@ const MINUTES = {
   "repair-weapon":30,spar:60,magic:60,rest:60,course:30,apply:30,spell:30,
   travel:60,buy:15,event:0,"event-roll":15,join:30,business:120,
   pursue:10,"set-aside":5,"learn-spell":30,cast:20,examine:60,research:45,
-  "research-invest":15,"create-spell":90,"practical-magic":20,"buy-research-material":15,"npc-spar":40,"childhood-decision":10,"childhood-month":15,"dungeon-clear":60,"dungeon-resolve":30,
+  "research-invest":15,"create-spell":90,"practical-magic":20,"buy-research-material":15,"npc-spar":40,"childhood-decision":10,"childhood-month":15,"dungeon-clear":60,"dungeon-resolve":30,"contract-offer":15,"contract-accept":15,"party-set":10,"expedition-resolve":90,
   "business-invest":15,"business-restock":30,"business-price":15,"business-hire":30,
   "business-fire":30,"business-draw":10,"business-repay":10,"business-select":0,
   "business-contract":15,"business-contract-cancel":0,"market-trade":15,

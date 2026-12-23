@@ -1,4 +1,7 @@
 
+## 2026-12-23 — Phase 43 guilds
+Guild ranks, one membership, contracts, expeditions, and treasury-funded rewards on the existing organizations.
+
 ## 2026-12-23 — Phase 42 dungeon pressure
 Neglected dungeons gain bounded pressure. Clearing reduces it. Outbreaks are recorded once, affect routes and markets, and can be resolved.
 
