@@ -1,4 +1,7 @@
 
+## 2026-12-23 — Phase 42 dungeon pressure
+Neglected dungeons gain bounded pressure. Clearing reduces it. Outbreaks are recorded once, affect routes and markets, and can be resolved.
+
 ## 2026-12-23 — Foundation correction III
 Integrated NPC weekly legal movement, incapacitation recovery without permanent death, licensed river stretch, spell learning UI, and optional childhood month.
 
