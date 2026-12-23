@@ -1,4 +1,10 @@
+
+## 2026-12-23 — Foundation correction II
+Fixed void double self-damage and unknown NPC teleport. Added childhood UI, magic casting UI, functional conditions, livelihood branches, NPC graph steps, and river groundwork.
 # Everrealm — 100-Phase Development Roadmap
+
+## Foundation correction note (2026-12-23)
+Phases 27–38 and 41 remain the foundation scope. The correction milestone closed the audit gaps in magic regeneration, efficiency, school effects, childhood decisions, combat consequences, Vael River course, NPC location safety, and livelihood monthly outcomes. Phase 42 has not started.
 
 **Strategy:** Claude Independent Full-Game Audit & Expansion Masterplan, approved by Quinn on 2026-12-20.  
 **Explicit exclusion:** No 3D map. Keep map presentation compatible with the existing 2D/text-first, phone-first game.  
@@ -224,3 +230,8 @@ Added `src/game/npc-simulation.js` and tests, then integrated its daily tick int
 - The Phase 25 exact-head suite also includes the integrated G0 regressions for late-event recovery and a 7,200-day NPC simulation/save-growth bound.
 - These are development-branch verification results only. Main remains unchanged; no merge, deployment, publication, or manual phone/desktop playtest is claimed.
 - **Still not release-ready:** phases 11–16 have documented integration work remaining; phases 17–22 retain the employer/household/relationship limitations in their checkpoint; phases 26–100 remain future roadmap work. Secure server-authoritative cloud saves and manual device testing remain hard release gates.
+
+## Foundation rebuild — 2026-12-23
+- Consolidated replacement for phases 27–38 and 41, plus age-zero reincarnation.
+- Local branch development/foundation-rebuild. Main not modified. Recovery branch not overwritten.
+- Status: IMPLEMENTED locally, awaiting Creative Director review. Not merged, not deployed, not CI-verified.

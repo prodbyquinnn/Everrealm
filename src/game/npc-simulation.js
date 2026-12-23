@@ -1,4 +1,6 @@
 // Phases 17-22: bounded NPC tiers, persistent household ledgers, goals, lifecycle and employment.
+import { canTravel } from "./world/travel-graph.js";
+import { resolveLocationId } from "./world/locations.js";
 export const NPC_SIMULATION_TIERS = Object.freeze({ cohort: 0, local: 1, relevant: 2, protectedCanon: 3 });
 const MEMORY_LIMIT = 24;
 const OUTCOME_LIMIT = 100;
@@ -18,6 +20,17 @@ export function ensureNpcSimulationFields(npc) {
     memories: Array.isArray(npc.memories) ? npc.memories.slice(-MEMORY_LIMIT) : [],
     routineSeed: Number.isInteger(npc.routineSeed) && npc.routineSeed > 0 ? npc.routineSeed : stableHash(npc.id),
   };
+}
+export function planNpcStep(npc, day) {
+  const from = resolveLocationId(npc.location);
+  if (!from || npc.locationInvalid) return { npc, moved: false, reason: "unresolved" };
+  const options = ["vaeldorn", "copperrow", "riverfen", "guildhaven"].filter(id => id !== from);
+  const target = options[Math.abs((npc.routineSeed || 1) + day) % options.length];
+  const gate = canTravel(from, target, npc.licenses || []);
+  if (!gate.ok) return { npc, moved: false, reason: gate.message };
+  const next = { ...npc, location: target, locationId: target };
+  next.memories = [...(next.memories || []), { day, type: "journey", text: "Traveled to " + target, location: target }].slice(-MEMORY_LIMIT);
+  return { npc: next, moved: true, reason: "legal-route" };
 }
 export function classifyNpcTier(npc, playerLocation, day) {
   if(npc.canonProtected===true || npc.loreStatus==="canon-approved") return NPC_SIMULATION_TIERS.protectedCanon;
@@ -93,7 +106,20 @@ export function simulateNpcDay(npcs, day, playerLocation, scheduleBuilder, locat
     npc=applyNpcLifecycle(npc,day);
     if(day%7===0){const goal=applyNpcGoalProgress(npc,day);npc=goal.npc;if(goal.outcome)outcomes.push(goal.outcome);}
     const job=resolveEmployment(npc,day);npc=job.npc;if(job.outcome)outcomes.push(job.outcome);
-    if(!locationCatalog.some(place=>place.name===npc.location||place.id===npc.location)){npc.location=playerLocation;npc.memories=[...npc.memories,{day,type:"relocation-fallback",text:"Moved to a recognized local area",location:playerLocation}].slice(-MEMORY_LIMIT);}
+    const currentId = resolveLocationId(npc.location);
+    if (!locationCatalog.some(place => place.name === npc.location || place.id === npc.location)) {
+      npc.locationInvalid = true;
+      npc.memories = [...npc.memories, { day, type: "location-unresolved", text: "Location is unknown and was preserved", location: npc.location }].slice(-MEMORY_LIMIT);
+    } else {
+      npc.locationInvalid = false;
+      if (npc.simulationTier >= NPC_SIMULATION_TIERS.local && day % 7 === 0) {
+        const step = planNpcStep(npc, day);
+        if (step.moved) {
+          npc = step.npc;
+          outcomes.push({ id: "npc-move-" + npc.id + "-" + day, type: "legal-move", npcId: npc.id, day, location: npc.location });
+        }
+      }
+    }
     return npc;
   });
   return {npcs:nextNpcs,outcomes:outcomes.slice(-OUTCOME_LIMIT),householdRecords:householdRecords.slice(-OUTCOME_LIMIT)};

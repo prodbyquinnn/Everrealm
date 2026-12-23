@@ -25,16 +25,16 @@ function advanceDaysResolvingEvents(state,days){
 
 test("new Everrealm saves include a valid twelve-kingdom Living Ledger",()=>{
  const state=freshGame({name:"Ledger Tester",seed:123});
- assert.equal(state.version,11);assert.equal(SAVE_VERSION,11);
+ assert.equal(state.version,13);assert.equal(SAVE_VERSION,13);
  assert.equal(Object.keys(state.world.livingLedger.kingdoms).length,12);
- assert.equal(Object.keys(state.world.livingLedger.kingdoms.vaeldorn.goods).length,25);
+ assert.equal(Object.keys(state.world.livingLedger.kingdoms.vaeldorn.goods).length,27);
  assert.equal(validateState(state),true);
 });
 test("v10 save migration preserves player and world progress while adding ledger state",()=>{
  const old=freshGame({name:"Returning Player",seed:123});
  old.version=10;delete old.world.livingLedger;old.player.money=321;old.world.stats.days=44;
  const migrated=migrateSave(old);
- assert.equal(migrated.version,11);assert.equal(migrated.player.name,"Returning Player");
+ assert.equal(migrated.version,13);assert.equal(migrated.player.name,"Returning Player");
  assert.equal(migrated.player.money,321);assert.equal(migrated.world.stats.days,44);
  assert.equal(migrated.world.livingLedger.monthsSimulated,0);assert.equal(validateState(migrated),true);
 });
@@ -58,6 +58,7 @@ test("ledger validation rejects missing kingdom or malformed market supply",()=>
 
 test("player can buy and sell regional goods with inventory and wallet updates",()=>{
  const state=freshGame({name:"Market Trader",seed:222});
+ state.player.money=100;
  const bought=act(state,{type:"market-trade",item:"bread",quantity:2,side:"buy",energy:0});
  assert.equal(bought.ok,true);assert.equal(bought.state.player.inventory.bread,2);
  assert.ok(bought.state.player.money<state.player.money);

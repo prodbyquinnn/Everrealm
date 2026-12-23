@@ -1,4 +1,27 @@
+
+## 2026-12-23 — Foundation correction III
+Integrated NPC weekly legal movement, incapacitation recovery without permanent death, licensed river stretch, spell learning UI, and optional childhood month.
+
+## 2026-12-23 — Foundation correction II
+Fixed void double self-damage and unknown NPC teleport. Added childhood UI, magic casting UI, functional conditions, livelihood branches, NPC graph steps, and river groundwork.
 # Everrealm Development Log
+
+## 2026-12-23 — Foundation correction milestone
+**Branch:** development/foundation-rebuild
+**Base:** f5e813e4cc79df65151d6ec0da95a3952b5b1b4e
+
+Corrected the incomplete systems from the independent audit without changing world canon or approved economy formula.
+- Mana regeneration now runs once per day on the daily tick and cannot be repeated for free.
+- Efficiency reduces actual casting cost.
+- All 12 schools have distinct mechanical effect kinds across the 84 spells.
+- Childhood decisions have lasting skill and trait consequences. Existing ages are preserved.
+- Combat sparring and dangerous encounters now produce different lasting consequences. No free rewards.
+- Vael River course is recorded and validated. Noxhaven is not on the main channel.
+- Unknown NPC locations fall back safely. Known restricted routes stay on the graph.
+- Livelihood monthly outcomes require actual activity.
+- Added correction tests, including versions 10 and 12.
+
+**Verification:** 208/208 tests passed. Production build succeeded. Not merged. Not deployed.
 
 ## 2026-12-19 — Full 15-phase integration pass
 **Objective:** Move the fresh GitHub Everrealm from connected feature demo to a sturdier playable pre-alpha, without touching the old Base44 project.
@@ -70,3 +93,25 @@
 - Phase 25 exact-head CI passed: 166 tests, Supabase configuration check, and production build (run 50760040470).
 - The Phase 25 integrated suite includes G0 late-event recovery and 7,200-day NPC/save-growth regression coverage.
 - Changes remain on draft development PRs. Main was not merged, production was not deployed, and manual iPhone/desktop playtesting remains outstanding.
+
+## Foundation rebuild — 2026-12-23
+
+IMPLEMENTED locally on development/foundation-rebuild (not merged, not deployed, not CI-verified):
+- Flexible livelihood paths.
+- 12 magic schools, 84 spells, F–SS ranks, mana, examinations, research, spell creation, practical magic, combat casting.
+- NPC combat decisions that do not grant progression.
+- Living Ledger preserved; focus-ink and school-essence added (27 goods). Price formula unchanged.
+- 12 kingdoms, 46 cities, Fort Kizuana estate, Stonewake vs Stonewake Crossing.
+- Travel graph used by the engine. Licensed Highreach passes. No Ashenmere-Vaeldorn edge. Noxhaven-Marrowfen is sea only.
+- Age-zero reincarnation for new lives: generated names, family, childhood stages. Existing saves keep their age and location.
+- SAVE_VERSION 13. Unknown legacy locations are preserved and flagged.
+
+PARTIALLY IMPLEMENTED:
+- Childhood is staged and advances yearly; it is not yet a full childhood decision UI.
+- Political advancement is a livelihood path, not a full political system.
+- Server-authoritative cloud enforcement is unchanged from main.
+
+PLANNED / not claimed:
+- UI overhaul.
+- Manual playtest.
+- Merge and deployment.

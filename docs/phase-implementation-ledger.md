@@ -1,4 +1,13 @@
+
+## 2026-12-23 — Foundation correction II
+Fixed void double self-damage and unknown NPC teleport. Added childhood UI, magic casting UI, functional conditions, livelihood branches, NPC graph steps, and river groundwork.
 # Everrealm — Phase 1–15 Implementation Ledger
+
+## Foundation correction (2026-12-23)
+- Branch: development/foundation-rebuild
+- Corrected mana regeneration, efficiency, distinct school effects, childhood decisions, combat consequences, Vael River course, NPC unknown-location handling, and livelihood monthly outcomes.
+- Tests: 208/208. Build: succeeded.
+- Not merged. Not deployed.
 
 **Build target:** browser-playable fantasy life-simulation RPG  
 **Source of truth:** this repository  
@@ -335,3 +344,8 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 - [x] Add legacy-save portfolio hydration and strict supplier-contract validation.
 - [x] Exact-head CI: 166/166 tests, Supabase configuration check, production build passed (run 50760040470).
 - [ ] Manual iPhone/desktop playtest remains outstanding.
+
+## Foundation rebuild — 2026-12-23
+- IMPLEMENTED locally: livelihood, 12-school magic, examinations, research, spell creation, combat casting, practical magic, 12 kingdoms / 46 cities, engine travel graph, age-zero new lives, SAVE_VERSION 13.
+- PARTIALLY IMPLEMENTED: childhood decision depth, political system.
+- NOT merged, NOT deployed, NOT CI-verified, NOT manually playtested.

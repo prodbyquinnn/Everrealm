@@ -129,7 +129,7 @@ test("36-month twelve-kingdom calibration preserves actor money and all market b
  const b=runEconomyCalibration({seed:20261220,months:36});
  assert.deepEqual(a,b);
  assert.equal(a.kingdoms,12);
- assert.equal(a.goodsPerKingdom,25);
+ assert.equal(a.goodsPerKingdom,27);
  assert.equal(a.moneyConserved,true);
  assert.equal(a.allPricesValid,true);
  assert.equal(a.allPricesWithinCatalogBounds,true);
@@ -143,9 +143,9 @@ test("36-month twelve-kingdom calibration preserves actor money and all market b
 
 test("Living Ledger creates twelve kingdom markets and twenty-five regional goods",()=>{
  const ledger=createLivingLedger(42);
- assert.equal(kingdomCatalog.length,12);assert.equal(goodsCatalog.length,25);
+ assert.equal(kingdomCatalog.length,12);assert.equal(goodsCatalog.length,27);
  assert.equal(Object.keys(ledger.kingdoms).length,12);
- assert.ok(kingdomCatalog.every(k=>Object.keys(ledger.kingdoms[k.id].goods).length===25));
+ assert.ok(kingdomCatalog.every(k=>Object.keys(ledger.kingdoms[k.id].goods).length===27));
  assert.equal(validateLivingLedger(ledger),true);
 });
 test("market pricing follows demand/supply power and clamps extreme prices",()=>{

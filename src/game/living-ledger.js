@@ -61,7 +61,9 @@ export const goodsCatalog = [
   {id:"mana-ink",name:"Mana Ink",category:"mana-goods",basePrice:22},
   {id:"ward-stone",name:"Ward Stone",category:"mana-goods",basePrice:50},
   {id:"enchanted-thread",name:"Enchanted Thread",category:"mana-goods",basePrice:40},
-  {id:"spell-focus",name:"Spell Focus",category:"mana-goods",basePrice:75}
+  {id:"spell-focus",name:"Spell Focus",category:"mana-goods",basePrice:75},
+  {id:"focus-ink",name:"Focus Ink",category:"mana-goods",basePrice:18},
+  {id:"school-essence",name:"School Essence",category:"mana-goods",basePrice:45}
 ];
 
 function clamp(value,min,max){return Math.max(min,Math.min(max,value))}
