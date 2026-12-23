@@ -12,7 +12,7 @@ export function WorldMap({game, onTravel}) {
   return (
     <section className="screen-map">
       <header className="screen-head"><small>WORLD</small><h2>The twelve kingdoms</h2><p>Travel only where the approved graph allows. Borders and rivers are unchanged.</p></header>
-      <div className="map-board" role="img" aria-label="Everrealm world map">
+      <div className="map-board" role="img" aria-label="Everrealm world map" style={{backgroundImage:"url(/art/kingdom-night.jpg)"}}>
         <svg className="map-rivers" viewBox="0 0 100 100" aria-hidden="true"><path d="M10 70 C 30 60, 50 75, 90 55" fill="none" stroke="#7ea0c4" strokeWidth="1.2"/></svg>
         {KINGDOMS.map(kingdom => {
           const [x,y] = positions[kingdom.id] || [50,50];
