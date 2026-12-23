@@ -1,4 +1,7 @@
 
+## Family completion (2026-12-23)
+Children now have personality, ambition, skills, sibling bonds, and yearly events. Capacity follows housing up to 6. Minors cannot inherit. Player is not switched into an heir. Phase 46 not started.
+
 ## Family core (2026-12-23)
 Marriage, children, wills, and one-time estate transfer on existing assets. Age-zero reincarnation preserved. Monthly loop unchanged. Diplomacy deferred. Phase 46 not started.
 

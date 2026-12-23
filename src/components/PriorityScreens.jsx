@@ -85,7 +85,7 @@ export function SocialScreen({ game, run }) {
           <h3>Household</h3>
           <p>{p.household?.spouse ? "Spouse " + p.household.spouse.name : "Unmarried"} · children {(p.household?.children || []).length}</p>
           <p>Will: {p.household?.will?.heirName || "none"}</p>
-          {(p.household?.children || []).map(child => <p key={child.id}>{child.name} · age {child.age} · knowledge {child.skills?.knowledge || 0}</p>)}
+          {(p.household?.children || []).map(child => <p key={child.id}>{child.name} · age {child.age} · {child.personality || "steady"} · {child.ambition || "study"} · knowledge {child.skills?.knowledge || 0}</p>)}
           <button onClick={() => run({ type: "marry", npc: game.world.npcs[0]?.id })}>Marry the first nearby bond</button>
           <button onClick={() => run({ type: "have-child" })}>Have a child</button>
           <button onClick={() => run({ type: "set-will", id: p.household?.children?.[0]?.id || p.household?.spouse?.id })}>Name first heir</button>
