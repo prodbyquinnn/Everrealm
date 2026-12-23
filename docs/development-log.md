@@ -1,4 +1,7 @@
 
+## 2026-12-23 — Phase 45 currency
+Confidence, bounded exchange, and credit on existing treasuries. No new currency. Diplomacy gameplay remains deferred.
+
 ## 2026-12-23 — Phase 44 governance
 Each kingdom receives one monthly decision. Spending uses existing treasury funds. No new titles or cities.
 
