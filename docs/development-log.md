@@ -1,4 +1,7 @@
 
+## 2026-12-23 — UI overhaul
+Premium dark fantasy shell: charcoal, violet, gold, serif headings, portrait banner, reduced-motion support. Gameplay systems unchanged. Not merged.
+
 ## 2026-12-23 — Phase 45 currency
 Confidence, bounded exchange, and credit on existing treasuries. No new currency. Diplomacy gameplay remains deferred.
 
