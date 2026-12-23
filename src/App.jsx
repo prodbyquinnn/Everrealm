@@ -13,6 +13,7 @@ import {goodsCatalog} from "./game/living-ledger.js";
 import AccountFeedback from "./components/AccountFeedback.jsx";
 import { WorldMap } from "./components/WorldMap.jsx";
 import { ProfileScreen, DungeonScreen, InventoryScreen, JournalScreen } from "./components/Screens.jsx";
+import { MonthlyScreen, MagicScreen, CombatScreen, SocialScreen, EconomyScreen, BusinessScreen, AccountScreen, EducationScreen, CareerScreen, BirthPreview } from "./components/PriorityScreens.jsx";
 import { LifeScreen, WorldScreen } from "./components/LifeWorld.jsx";
 const nav=[["overview","Overview",House],["profile","Profile",UserRound],["life","Life & Skills",Activity],["education","Education",BookOpen],["career","Career",BriefcaseBusiness],["magic","Combat & Magic",WandSparkles],["world","World & Travel",Compass],["map","World Map",Map],["dungeons","Dungeons",Shield],["social","People & Groups",Users],["economy","Economy",Coins],["business","Business & Property",Building2],["inventory","Inventory",ShoppingBag],["history","Chronicle",ScrollText],["account","Account & Feedback",UserRound]];
 const label=id=>nav.find(x=>x[0]===id)?.[1]||"Overview";
