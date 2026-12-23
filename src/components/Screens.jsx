@@ -1,4 +1,5 @@
 import { Portrait } from "./Portrait.jsx";
+import { publicAsset } from "../public-asset.js";
 
 export function ProfileScreen({player}) {
   return (
@@ -41,7 +42,7 @@ export function InventoryScreen({player}) {
   return (
     <section className="screen-inventory">
       <header className="screen-head"><small>BELONGINGS</small><h2>Inventory and equipment</h2><p>Known goods and the current weapon. A full equipment paper-doll is not implemented.</p></header>
-      <img className="equipment-art" src="/art/equipment-still.jpg" alt="Original still life of a sword, cloak, and crystal"/>
+      <img className="equipment-art" src={publicAsset("art/equipment-still.jpg")} alt="Original still life of a sword, cloak, and crystal"/>
       <div className="item-grid">{items.length ? items.map(([id, qty]) => <article key={id}><strong>{id}</strong><span>{qty}</span></article>) : <p>No goods carried.</p>}</div>
     </section>
   );
