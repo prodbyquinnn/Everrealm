@@ -1,4 +1,7 @@
 
+## Phase 45 note (2026-12-23)
+Currency confidence, exchange, and credit implemented locally. Phases 42–44 remain unpublished. Phase 46 has not started. Diplomacy gameplay remains deferred.
+
 ## Phase 43 note (2026-12-23)
 Guilds, contracts, and expeditions implemented locally on development/phase-43. Phase 44 has not started.
 

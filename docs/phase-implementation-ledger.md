@@ -1,4 +1,7 @@
 
+## Phase 45 — Currency confidence, exchange, credit (2026-12-23)
+Implemented locally on development/phase-45 from Phase 44. Not merged.
+
 ## Phase 44 — Kingdom governance (2026-12-23)
 Implemented locally on development/phase-44 from Phase 43. Not merged.
 
