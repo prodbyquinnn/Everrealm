@@ -1,4 +1,7 @@
 
+## UI overhaul second pass (2026-12-23)
+Dedicated monthly, magic, combat, social, economy, business, and account screens. Not merged.
+
 ## Phase 45 — Currency confidence, exchange, credit (2026-12-23)
 Implemented locally on development/phase-45 from Phase 44. Not merged.
 
