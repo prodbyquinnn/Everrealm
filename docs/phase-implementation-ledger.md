@@ -1,3 +1,12 @@
+## Phase 46 — Regional trade routes and logistics (2026-12-24)
+- Branch: development/phase-46-logistics
+- Added src/game/trade-routes.js: canonical corridors for 12 ledger kingdom ids, capacity/risk/disruption, shipGoods with conservation and bounded risk loss, simulateTradeLogistics monthly pass.
+- Expanded market routes state from {risk, active} to include corridors and logistics history via ensureRoutesState (backward compatible).
+- Engine monthly tick calls simulateTradeLogistics after market months so goods movement persists.
+- Tests: 256/256 full regression. Production build succeeded.
+- Preserved: age-zero reincarnation, monthly progression, 12 kingdoms / 46 cities, no unapproved names on pending kingdoms, no AI rewards/money mint.
+- Not merged. Not deployed. Phase 47 (taxes/treasury services) not started.
+
 
 ## Family completion (2026-12-23)
 Children now have personality, ambition, skills, sibling bonds, and yearly events. Capacity follows housing up to 6. Minors cannot inherit. Player is not switched into an heir. Phase 46 not started.
