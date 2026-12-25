@@ -1,3 +1,12 @@
+## Phase 47 — Taxes, public spending and treasury services (2026-12-25)
+- Branch: development/phase-47-treasury-services
+- Added src/game/treasury-services.js: bounded tax collection from existing NPC actor cash and business market operating receipts transferred into kingdom treasuries; public service spending that reduces treasury stress and route risk using existing funds only.
+- Engine monthly tick calls applyMonthlyTreasuryServices after governance so tax and service outcomes persist.
+- Tests: treasury-services.test.js covers conservation, transfer integrity, stress relief bounds, and low-balance refusal. Full regression and production build to be verified.
+- Preserved: age-zero reincarnation, monthly progression, 12 kingdoms / 46 cities, no unapproved political canon, no AI rewards or money mint.
+- Not merged. Not deployed. Phase 48 (reputation by audience) not started.
+
+
 ## Phase 46 — Regional trade routes and logistics (2026-12-24)
 - Branch: development/phase-46-logistics
 - Added src/game/trade-routes.js: canonical corridors for 12 ledger kingdom ids, capacity/risk/disruption, shipGoods with conservation and bounded risk loss, simulateTradeLogistics monthly pass.

@@ -1,3 +1,6 @@
+## Phase 47 note (2026-12-25)
+Taxes, public spending and treasury services implemented on development/phase-47-treasury-services from Phase 46 logistics. Bounded 1.5% tax from existing NPC actor cash and business operating receipts is transferred into kingdom treasuries (no money creation). Public services spend existing treasury funds to reduce stress and route risk. Monthly engine tick runs after governance. Money conservation asserted in tests. Phase 48 not started. Diplomacy gameplay remains deferred.
+
 ## Phase 46 note (2026-12-24)
 Regional trade routes and logistics expansion implemented on development/phase-46-logistics from current main. Canonical corridors for 12 ledger kingdoms (Vaeldorn, Dravak, Noxhaven + 9 pending placeholders). Capacity, risk, disruption, and merchant shipments move goods between markets with conservation (bounded risk loss only). Monthly engine tick runs logistics after market months. Tests 256/256, production build passed. Phase 47 not started. Diplomacy gameplay remains deferred.
 
