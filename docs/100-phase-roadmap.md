@@ -247,3 +247,7 @@ Added `src/game/npc-simulation.js` and tests, then integrated its daily tick int
 - Consolidated replacement for phases 27–38 and 41, plus age-zero reincarnation.
 - Local branch development/foundation-rebuild. Main not modified. Recovery branch not overwritten.
 - Status: IMPLEMENTED locally, awaiting Creative Director review. Not merged, not deployed, not CI-verified.
+
+## Phase 48 note (2026-12-26)
+Reputation by audience and faction implemented locally. Evidence-based changes, thresholds, monthly decay toward neutral. No achievements or guild rank promotion. Phase 49 not started.
+

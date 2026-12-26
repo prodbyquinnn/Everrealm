@@ -394,3 +394,7 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 - IMPLEMENTED locally: livelihood, 12-school magic, examinations, research, spell creation, combat casting, practical magic, 12 kingdoms / 46 cities, engine travel graph, age-zero new lives, SAVE_VERSION 13.
 - PARTIALLY IMPLEMENTED: childhood decision depth, political system.
 - NOT merged, NOT deployed, NOT CI-verified, NOT manually playtested.
+
+## Phase 48 — Reputation by audience and faction (2026-12-26)
+Implemented on development/phase-48-reputation-audiences from Phase 47. Separate audiences: local-residents, merchants, city-watch, scholars. Evidence-based deltas, monthly decay toward 50, standing thresholds. Tests added. Not merged.
+
