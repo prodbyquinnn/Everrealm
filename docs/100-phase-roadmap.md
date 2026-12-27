@@ -15,6 +15,12 @@ Guilds, contracts, and expeditions implemented locally on development/phase-43. 
 Fixed void double self-damage and unknown NPC teleport. Added childhood UI, magic casting UI, functional conditions, livelihood branches, NPC graph steps, and river groundwork.
 # Everrealm — 100-Phase Development Roadmap
 
+## Current status snapshot — 2026-12-27
+- Phase 46 (regional trade routes/logistics), Phase 47 (treasury services), and Phase 48 (audience/faction reputation) are consolidated on `development/phase-48-reputation-audiences`; the baseline exact-head validation passed (268/268 tests and production build).
+- The UI audit branch `fix/ui-overhaul-dec27` is based on that Phase 48 head and includes the first responsive UI repair pass. Its latest validation is running; it is not merged or deployed.
+- Main / GitHub Pages remains on `a56751da63c2780b03f4446a12fa02eb454ab64c` from December 23. Phase 49 has not started. Diplomacy gameplay remains deferred.
+
+
 ## Foundation correction note (2026-12-23)
 Phases 27–38 and 41 remain the foundation scope. The correction milestone closed the audit gaps in magic regeneration, efficiency, school effects, childhood decisions, combat consequences, Vael River course, NPC location safety, and livelihood monthly outcomes. Phase 42 has not started.
 

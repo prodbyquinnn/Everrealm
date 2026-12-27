@@ -406,3 +406,11 @@ Implemented on development/phase-48-reputation-audiences from Phase 47. Separate
 - Added a consistent screen-header and control hierarchy, minimum 44px touch targets, mobile two-column status cards, safer narrow-screen topbar wrapping, bounded page width, overflow protection, and mobile bottom-sheet refinements.
 - Added source-level regression coverage for the overview grid and responsive UI contracts.
 - Pending automated validation, review, merge, deployment, and live verification. This branch is not yet published.
+
+
+## Current release and review status — 2026-12-27
+- Published `main`: `a56751da63c2780b03f4446a12fa02eb454ab64c` (December 23, 2026); GitHub Pages deploys from `main`.
+- Phase 46, Phase 47, and Phase 48 are consolidated on `development/phase-48-reputation-audiences`; exact-head CI passed 268/268 tests and production build.
+- Current UI repair branch: `fix/ui-overhaul-dec27`, based on the Phase 48 head. It fixes the overview status-grid class mismatch, improves responsive layout and touch targets, styles previously unstyled account/secondary-screen elements, and adds UI regression tests.
+- Current UI branch changes are not merged or deployed. The latest UI validation is running. Manual mobile/desktop browser playtesting remains outstanding.
+- Verified code boundary: Supabase auth and FastAPI cloud-save CRUD exist, but gameplay mutations remain client-side. Do not describe the game as server-authoritative or cheat-resistant.

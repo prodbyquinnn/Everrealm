@@ -1,6 +1,6 @@
 # Test Everrealm locally
 
-Everrealm is currently a pre-alpha browser game. The repository is private, so a public Pages URL is not available yet. You can run the game locally without publishing the repository.
+Everrealm is a public pre-alpha browser game. The live GitHub Pages build is at https://prodbyquinnn.github.io/Everrealm/ and reflects `main`; in-progress feature branches are not visible there until merged and deployed. You can also run the game locally.
 
 ## Requirements
 - Node.js 22 or newer
@@ -21,7 +21,7 @@ Everrealm is currently a pre-alpha browser game. The repository is private, so a
 
 ## What to test manually
 - Create a character and confirm the opening location is Vaeldorn.
-- Advance one day and confirm the date changes.
+- Use the available time controls, including month advancement, and confirm the calendar and monthly systems update.
 - Try studying, magic practice, rest, and exploring.
 - Open Education and enroll in a course; complete three study sessions.
 - Open Career and apply for a job; advance a day to check wages.
@@ -31,9 +31,9 @@ Everrealm is currently a pre-alpha browser game. The repository is private, so a
 - Import the exported save and verify the character returns.
 
 ## Current limitations
-- Saves are stored in the current browser/device; cloud sync is not implemented.
+- Guest saves are stored in the current browser/device. Supabase account and cloud-save flows exist in code, but require deployment credentials and successful live API/Supabase verification.
 - This is a pre-alpha prototype, not a complete simulation.
 - Compatible original Vaeldorn lore is marked separately from established manhwa canon.
-- A successful local build does not mean the public site has been deployed.
+- A successful local build does not mean the public site has been deployed. The public Pages site tracks `main`, not an unmerged development branch.
 
 Report bugs with the page, action taken, expected result, and actual result.
