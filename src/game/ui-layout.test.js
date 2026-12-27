@@ -22,3 +22,11 @@ test("screen content prevents narrow viewport overflow", () => {
   assert.match(css, /body\{overflow-x:hidden/);
   assert.match(css, /width:min\(100%,1480px\)/);
 });
+
+test("account forms and secondary screens have explicit visual treatments", () => {
+  assert.match(css, /\.account-intro\{/);
+  assert.match(css, /\.panel input,\.panel select,\.panel textarea\{/);
+  assert.match(css, /\.skill-row\{/);
+  assert.match(css, /\.chronicle-list\{/);
+  assert.match(css, /\.map-rivers\{/);
+});
