@@ -1,5 +1,5 @@
 ## Phase 46 note (2026-12-24)
-Regional trade routes and logistics expansion implemented on development/phase-46-logistics from current main. Canonical corridors for 12 ledger kingdoms (Vaeldorn, Dravak, Noxhaven + 9 pending placeholders). Capacity, risk, disruption, and merchant shipments move goods between markets with conservation (bounded risk loss only). Monthly engine tick runs logistics after market months. Tests 256/256, production build passed. Phase 47 not started. Diplomacy gameplay remains deferred.
+Regional trade routes and logistics expansion implemented on development/phase-46-logistics-session from current main. Canonical corridors for 12 ledger kingdoms (Vaeldorn, Dravak, Noxhaven + 9 pending placeholders). Capacity, risk, disruption, and merchant shipments move goods between markets with conservation (bounded risk loss only). Monthly engine tick runs logistics after market months. Tests 256/256, production build passed. Phase 47 not started. Diplomacy gameplay remains deferred.
 
 
 ## Phase 45 note (2026-12-23)

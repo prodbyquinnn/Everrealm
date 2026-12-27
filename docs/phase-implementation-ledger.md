@@ -1,5 +1,5 @@
 ## Phase 46 — Regional trade routes and logistics (2026-12-24)
-- Branch: development/phase-46-logistics
+- Branch: development/phase-46-logistics-session
 - Added src/game/trade-routes.js: canonical corridors for 12 ledger kingdom ids, capacity/risk/disruption, shipGoods with conservation and bounded risk loss, simulateTradeLogistics monthly pass.
 - Expanded market routes state from {risk, active} to include corridors and logistics history via ensureRoutesState (backward compatible).
 - Engine monthly tick calls simulateTradeLogistics after market months so goods movement persists.
