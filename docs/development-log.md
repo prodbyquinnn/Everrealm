@@ -133,3 +133,9 @@ PLANNED / not claimed:
 - UI overhaul.
 - Manual playtest.
 - Merge and deployment.
+
+
+## 2026-12-27 — UI audit pass started
+- Confirmed main was still at the December 23 deployment while the latest approved game-system work was on feature branches.
+- Started `fix/ui-overhaul-dec27` from the Phase 48 verified head to preserve the newer simulation work.
+- Corrected the overview stat-grid class mismatch and added responsive/touch-target styling. Automated validation and live verification remain pending.
