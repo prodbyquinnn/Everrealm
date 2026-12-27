@@ -398,3 +398,11 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 ## Phase 48 — Reputation by audience and faction (2026-12-26)
 Implemented on development/phase-48-reputation-audiences from Phase 47. Separate audiences: local-residents, merchants, city-watch, scholars. Evidence-based deltas, monthly decay toward 50, standing thresholds. Tests added. Not merged.
 
+
+
+## 2026-12-27 — UI audit and responsive polish
+- Branch: `fix/ui-overhaul-dec27`, based on the latest verified Phase 48 feature head.
+- Fixed a concrete layout regression: the overview rendered `stats-grid` while the stylesheet only defined `stat-grid`, preventing the four status cards from receiving their intended grid layout.
+- Added a consistent screen-header and control hierarchy, minimum 44px touch targets, mobile two-column status cards, safer narrow-screen topbar wrapping, bounded page width, overflow protection, and mobile bottom-sheet refinements.
+- Added source-level regression coverage for the overview grid and responsive UI contracts.
+- Pending automated validation, review, merge, deployment, and live verification. This branch is not yet published.
