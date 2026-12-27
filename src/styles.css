@@ -187,3 +187,40 @@ button:disabled{filter:saturate(.55)}
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
 }
+
+
+/* Screen-specific finishing pass discovered by the JSX/CSS class audit. */
+.screen-month,.screen-life,.screen-world,.screen-magic,.screen-combat,.screen-social,.screen-economy,.screen-business,.screen-account,.screen-dungeons,.screen-inventory,.screen-journal,.screen-map{display:grid;gap:14px;min-width:0}
+.account-intro{display:grid;grid-template-columns:52px minmax(0,1fr);gap:15px;align-items:start;padding:20px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(120deg,rgba(141,124,255,.14),rgba(224,197,141,.07));}
+.account-intro-icon{width:48px;height:48px;display:grid;place-items:center;border:1px solid var(--line);border-radius:15px;background:rgba(224,197,141,.09);color:var(--gold)}
+.account-intro h2{font-size:clamp(23px,2.5vw,30px);margin:5px 0 7px}
+.account-intro p{margin:0;color:var(--muted);line-height:1.6;font-size:13px}
+.panel label.panel-copy{display:grid;gap:7px;margin:12px 0;font-size:12px}
+.panel input,.panel select,.panel textarea{width:100%;min-height:44px;background:#0d1018;border:1px solid var(--line);border-radius:12px;padding:11px 12px;color:var(--ink)}
+.panel textarea{min-height:116px;resize:vertical}
+.panel input:focus,.panel select:focus,.panel textarea:focus{border-color:var(--gold)}
+.button-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.action-icon{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;background:rgba(141,124,255,.12);color:var(--gold);margin-bottom:10px}
+.card-meta{display:block;color:var(--gold);font-size:10px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px}
+.chronicle-list{display:grid;gap:0}
+.chronicle-list article{padding:12px 2px;border-bottom:1px solid rgba(224,197,141,.1)}
+.chronicle-list article:last-child{border-bottom:0}
+.chronicle-list small{color:var(--gold);font-size:10px;letter-spacing:.06em}
+.chronicle-list p{margin:5px 0 0;color:var(--muted);line-height:1.55}
+.map-rivers{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.skill-row{display:grid;grid-template-columns:minmax(78px,.7fr) minmax(70px,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(224,197,141,.08)}
+.skill-row span{color:var(--muted);font-size:12px}
+.skill-row b{font-size:11px;color:var(--gold)}
+.bar{height:7px;overflow:hidden;background:#090b12;border:1px solid rgba(224,197,141,.12);border-radius:99px}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--violet),var(--gold))}
+.sheet-close{justify-self:end;min-height:40px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:#25213a;color:var(--gold)}
+.item-grid article,.city-list article,.place-grid article,.dungeon-card{display:grid;align-content:start;gap:8px}
+.item-grid article span,.city-list article p,.place-grid article span{color:var(--muted);font-size:12px;line-height:1.5}
+.item-grid article p,.dungeon-card p{margin:0;color:var(--muted);line-height:1.5}
+@media(max-width:900px){
+  .account-intro{grid-template-columns:42px minmax(0,1fr);padding:15px;gap:11px}
+  .account-intro-icon{width:40px;height:40px}
+  .account-intro p{font-size:12px}
+  .button-list>*{flex:1 1 145px}
+  .skill-row{grid-template-columns:minmax(72px,.65fr) minmax(55px,1fr) auto;gap:8px}
+}
