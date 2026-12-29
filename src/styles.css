@@ -224,3 +224,12 @@ button:disabled{filter:saturate(.55)}
   .button-list>*{flex:1 1 145px}
   .skill-row{grid-template-columns:minmax(72px,.65fr) minmax(55px,1fr) auto;gap:8px}
 }
+
+
+/* Global contrast guard: prevent browser-default light controls from hiding their labels. */
+:root{color-scheme:dark}
+button{appearance:none;-webkit-appearance:none;background-color:#211e35;color:var(--ink);border:1px solid var(--line)}
+input,select,textarea{color:var(--ink);background-color:#0d1018;color-scheme:dark}
+input[type="file"]{max-width:100%;background:#171b28;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:7px}
+input[type="file"]::file-selector-button{appearance:none;-webkit-appearance:none;background:#2a2450;color:var(--ink);border:1px solid var(--gold);border-radius:9px;padding:7px 11px;margin-right:10px;cursor:pointer}
+button:disabled{background-color:#211e35;color:#b7ad9d;border-color:rgba(214,186,122,.18);opacity:.62}
