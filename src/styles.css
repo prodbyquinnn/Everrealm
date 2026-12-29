@@ -115,3 +115,112 @@ button:disabled{opacity:.5;cursor:not-allowed}
 @media(prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
 }
+
+
+/* UI audit pass: consistent hierarchy, responsive grids, and touch-safe controls. */
+html{min-width:320px;scroll-behavior:smooth}
+body{overflow-x:hidden;color:var(--ink)}
+.page-content{width:min(100%,1480px);margin:0 auto;padding:clamp(14px,2vw,28px);gap:18px}
+.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat-card{min-width:0;min-height:94px;display:grid;align-content:space-between;gap:10px;background:linear-gradient(145deg,rgba(31,35,51,.96),rgba(19,22,32,.96));}
+.stat-label{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px;letter-spacing:.12em}
+.stat-card strong{font-size:clamp(20px,2vw,27px);line-height:1.15;overflow-wrap:anywhere}
+.panel,.action-card,.stat-card,.profile-banner,.child-board,.two-col article,.dungeon-card,.city-list article,.item-grid article,.place-grid article{min-width:0}
+.panel{background:linear-gradient(145deg,rgba(25,29,42,.97),rgba(18,21,31,.97));}
+.screen-head{padding:16px 18px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(120deg,rgba(141,124,255,.10),rgba(224,197,141,.06));}
+.screen-head h2{font-size:clamp(25px,3vw,34px);margin:4px 0}
+.screen-head p{margin:6px 0 0;color:var(--muted);line-height:1.55}
+:where(.choice-grid button,.two-col article button,.item-grid article button,.place-grid article button,.dungeon-card button,.button-list button,.event-choices button,.save-tools button,.settings-row button,.secondary-button,.listing button){min-height:44px;max-width:100%;border-radius:13px;padding:10px 13px;line-height:1.35;transition:background .16s ease,border-color .16s ease,transform .16s ease}
+:where(.choice-grid button,.two-col article button,.item-grid article button,.place-grid article button,.dungeon-card button,.button-list button,.event-choices button,.save-tools button,.settings-row button,.secondary-button,.listing button):hover:not(:disabled){border-color:var(--gold);background:#383052}
+:where(button,a,input,select,textarea){touch-action:manipulation}
+button:disabled{filter:saturate(.55)}
+.profile-banner p{margin:5px 0 0;overflow-wrap:anywhere}
+.welcome-row{gap:20px}
+.welcome-row .muted{margin:6px 0 0}
+.result-banner{min-width:0}
+.result-banner span{overflow-wrap:anywhere;line-height:1.45}
+.settings-row{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 2px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+.save-tools button,.import-button{min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.import-button{border:1px solid var(--line);border-radius:13px;padding:8px 12px;background:#211e35;color:var(--ink);cursor:pointer}
+.import-button input{max-width:190px}
+.topbar{gap:12px}
+.top-actions{min-width:0;flex-wrap:wrap;justify-content:flex-end}
+.account-cta{min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.avatar{flex:0 0 auto}
+.mobile-sheet{overscroll-behavior:contain;border-radius:18px 18px 0 0;box-shadow:0 -18px 50px rgba(0,0,0,.45)}
+.mobile-sheet button{min-height:46px}
+.mobile-nav button{min-width:0;min-height:46px;white-space:nowrap}
+:where(.choice-grid,.two-col,.item-grid,.city-list,.place-grid,.action-grid)>*{min-width:0}
+@media(max-width:900px){
+  .page-content{padding:14px 14px calc(100px + env(safe-area-inset-bottom));gap:14px}
+  .welcome-row{grid-template-columns:1fr;align-items:start}
+  .time-actions{display:flex;justify-content:flex-start}
+  .profile-banner{grid-template-columns:64px minmax(0,1fr);gap:12px;padding:13px}
+  .profile-banner .avatar{grid-column:2;justify-self:start;width:auto;max-width:100%;height:auto;min-height:36px;padding:7px 12px;border-radius:999px}
+  .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .stat-card{min-height:86px;padding:12px}
+  .topbar{height:auto;min-height:62px;padding:10px 14px;flex-wrap:wrap}
+  .breadcrumb{font-size:10px}
+  .top-actions{gap:6px}
+  .account-cta{padding:8px 11px;font-size:12px}
+  .world-status{display:none}
+  .result-banner{grid-template-columns:1fr;gap:5px}
+  .settings-row{display:grid;grid-template-columns:1fr}
+  .save-tools{gap:7px}
+  .save-tools>*{flex:1 1 auto}
+  .two-col{grid-template-columns:1fr}
+  .screen-head{padding:14px}
+  .screen-profile{grid-template-columns:1fr}
+  .map-board{overflow:hidden}
+}
+@media(max-width:420px){
+  .page-content{padding-left:11px;padding-right:11px}
+  .topbar{padding-left:11px;padding-right:11px}
+  .top-actions{width:100%;justify-content:space-between}
+  .account-cta{flex:1;min-width:0}
+  .account-cta span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .stat-card strong{font-size:20px}
+  .mobile-nav{padding-left:4px;padding-right:4px}
+  .mobile-nav button{font-size:10px}
+  .mobile-sheet{padding:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+}
+
+
+/* Screen-specific finishing pass discovered by the JSX/CSS class audit. */
+.screen-month,.screen-life,.screen-world,.screen-magic,.screen-combat,.screen-social,.screen-economy,.screen-business,.screen-account,.screen-dungeons,.screen-inventory,.screen-journal,.screen-map{display:grid;gap:14px;min-width:0}
+.account-intro{display:grid;grid-template-columns:52px minmax(0,1fr);gap:15px;align-items:start;padding:20px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(120deg,rgba(141,124,255,.14),rgba(224,197,141,.07));}
+.account-intro-icon{width:48px;height:48px;display:grid;place-items:center;border:1px solid var(--line);border-radius:15px;background:rgba(224,197,141,.09);color:var(--gold)}
+.account-intro h2{font-size:clamp(23px,2.5vw,30px);margin:5px 0 7px}
+.account-intro p{margin:0;color:var(--muted);line-height:1.6;font-size:13px}
+.panel label.panel-copy{display:grid;gap:7px;margin:12px 0;font-size:12px}
+.panel input,.panel select,.panel textarea{width:100%;min-height:44px;background:#0d1018;border:1px solid var(--line);border-radius:12px;padding:11px 12px;color:var(--ink)}
+.panel textarea{min-height:116px;resize:vertical}
+.panel input:focus,.panel select:focus,.panel textarea:focus{border-color:var(--gold)}
+.button-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.action-icon{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;background:rgba(141,124,255,.12);color:var(--gold);margin-bottom:10px}
+.card-meta{display:block;color:var(--gold);font-size:10px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px}
+.chronicle-list{display:grid;gap:0}
+.chronicle-list article{padding:12px 2px;border-bottom:1px solid rgba(224,197,141,.1)}
+.chronicle-list article:last-child{border-bottom:0}
+.chronicle-list small{color:var(--gold);font-size:10px;letter-spacing:.06em}
+.chronicle-list p{margin:5px 0 0;color:var(--muted);line-height:1.55}
+.map-rivers{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.skill-row{display:grid;grid-template-columns:minmax(78px,.7fr) minmax(70px,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(224,197,141,.08)}
+.skill-row span{color:var(--muted);font-size:12px}
+.skill-row b{font-size:11px;color:var(--gold)}
+.bar{height:7px;overflow:hidden;background:#090b12;border:1px solid rgba(224,197,141,.12);border-radius:99px}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--violet),var(--gold))}
+.sheet-close{justify-self:end;min-height:40px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:#25213a;color:var(--gold)}
+.item-grid article,.city-list article,.place-grid article,.dungeon-card{display:grid;align-content:start;gap:8px}
+.item-grid article span,.city-list article p,.place-grid article span{color:var(--muted);font-size:12px;line-height:1.5}
+.item-grid article p,.dungeon-card p{margin:0;color:var(--muted);line-height:1.5}
+@media(max-width:900px){
+  .account-intro{grid-template-columns:42px minmax(0,1fr);padding:15px;gap:11px}
+  .account-intro-icon{width:40px;height:40px}
+  .account-intro p{font-size:12px}
+  .button-list>*{flex:1 1 145px}
+  .skill-row{grid-template-columns:minmax(72px,.65fr) minmax(55px,1fr) auto;gap:8px}
+}

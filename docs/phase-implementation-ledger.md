@@ -1,3 +1,21 @@
+## Phase 47 — Taxes, public spending and treasury services (2026-12-25)
+- Branch: development/phase-47-treasury-services
+- Added src/game/treasury-services.js: bounded tax collection from existing NPC actor cash and business market operating receipts transferred into kingdom treasuries; public service spending that reduces treasury stress and route risk using existing funds only.
+- Engine monthly tick calls applyMonthlyTreasuryServices after governance so tax and service outcomes persist.
+- Tests: treasury-services.test.js covers conservation, transfer integrity, stress relief bounds, and low-balance refusal. Full regression and production build to be verified.
+- Preserved: age-zero reincarnation, monthly progression, 12 kingdoms / 46 cities, no unapproved political canon, no AI rewards or money mint.
+- Not merged. Not deployed. Phase 48 (reputation by audience) not started.
+
+
+## Phase 46 — Regional trade routes and logistics (2026-12-24)
+- Branch: development/phase-46-logistics
+- Added src/game/trade-routes.js: canonical corridors for 12 ledger kingdom ids, capacity/risk/disruption, shipGoods with conservation and bounded risk loss, simulateTradeLogistics monthly pass.
+- Expanded market routes state from {risk, active} to include corridors and logistics history via ensureRoutesState (backward compatible).
+- Engine monthly tick calls simulateTradeLogistics after market months so goods movement persists.
+- Tests: 256/256 full regression. Production build succeeded.
+- Preserved: age-zero reincarnation, monthly progression, 12 kingdoms / 46 cities, no unapproved names on pending kingdoms, no AI rewards/money mint.
+- Not merged. Not deployed. Phase 47 (taxes/treasury services) not started.
+
 
 ## Family completion (2026-12-23)
 Children now have personality, ambition, skills, sibling bonds, and yearly events. Capacity follows housing up to 6. Minors cannot inherit. Player is not switched into an heir. Phase 46 not started.
@@ -376,3 +394,23 @@ Use CI results and playtest feedback to fix defects first, then deepen simulatio
 - IMPLEMENTED locally: livelihood, 12-school magic, examinations, research, spell creation, combat casting, practical magic, 12 kingdoms / 46 cities, engine travel graph, age-zero new lives, SAVE_VERSION 13.
 - PARTIALLY IMPLEMENTED: childhood decision depth, political system.
 - NOT merged, NOT deployed, NOT CI-verified, NOT manually playtested.
+
+## Phase 48 — Reputation by audience and faction (2026-12-26)
+Implemented on development/phase-48-reputation-audiences from Phase 47. Separate audiences: local-residents, merchants, city-watch, scholars. Evidence-based deltas, monthly decay toward 50, standing thresholds. Tests added. Not merged.
+
+
+
+## 2026-12-27 — UI audit and responsive polish
+- Branch: `fix/ui-overhaul-dec27`, based on the latest verified Phase 48 feature head.
+- Fixed a concrete layout regression: the overview rendered `stats-grid` while the stylesheet only defined `stat-grid`, preventing the four status cards from receiving their intended grid layout.
+- Added a consistent screen-header and control hierarchy, minimum 44px touch targets, mobile two-column status cards, safer narrow-screen topbar wrapping, bounded page width, overflow protection, and mobile bottom-sheet refinements.
+- Added source-level regression coverage for the overview grid and responsive UI contracts.
+- Pending automated validation, review, merge, deployment, and live verification. This branch is not yet published.
+
+
+## Current release and review status — 2026-12-27
+- Published `main`: `a56751da63c2780b03f4446a12fa02eb454ab64c` (December 23, 2026); GitHub Pages deploys from `main`.
+- Phase 46, Phase 47, and Phase 48 are consolidated on `development/phase-48-reputation-audiences`; exact-head CI passed 268/268 tests and production build.
+- Current UI repair branch: `fix/ui-overhaul-dec27`, based on the Phase 48 head. It fixes the overview status-grid class mismatch, improves responsive layout and touch targets, styles previously unstyled account/secondary-screen elements, and adds UI regression tests.
+- Current UI branch changes are not merged or deployed. The latest UI validation is running. Manual mobile/desktop browser playtesting remains outstanding.
+- Verified code boundary: Supabase auth and FastAPI cloud-save CRUD exist, but gameplay mutations remain client-side. Do not describe the game as server-authoritative or cheat-resistant.

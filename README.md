@@ -10,7 +10,7 @@
 - Local play: `npm run dev` then open the Vite URL
 - Engine tests: `npm test`
 - Full validation: `npm run check` (tests + production build)
-- Save system: browser localStorage with backup, JSON export/import, and schema v1→v11 migration; no cloud sync yet
+- Save system: localStorage with backup and JSON export/import, schema v1→v13 migration, plus optional Supabase accounts and FastAPI cloud-save slots when deployment configuration is available
 - PWA: installable web manifest and lightweight offline shell / asset caching
 
 ## World foundation
@@ -35,7 +35,7 @@
 - Market purchases, starter business, organizations, and property
 - Living Ledger foundation: 12 regional markets, 25 goods, supply/demand pricing, seeded monthly NPC trade activity, player buy/sell inventory, market depth/spreads, economic shocks, and Treasury Stress
 
-GitHub Actions has validated earlier pre-alpha milestones; the latest Living Ledger and save-schema v11 changes are awaiting a fresh CI run. The full simulation and mobile/desktop playtests remain incomplete. This is a functional prototype across the 15 planned phases, not a fully balanced or release-certified simulation. Deep NPC schedules/memory, business operations, property upkeep, cloud saves, multiplayer, and full browser playtesting remain future work.
+The public GitHub Pages deployment is built from `main`; at this review, `main` is still at commit `a56751da63c2780b03f4446a12fa02eb454ab64c` from December 23, 2026. The newer Phase 46–48 systems and the current UI audit are being consolidated on `fix/ui-overhaul-dec27` and are not yet published. The Phase 48 baseline passed 268/268 tests and a production build; the current UI branch's latest validation is still running. Everrealm remains a pre-alpha, not a release-certified simulation. Full desktop/mobile browser playtests, deeper NPC schedules and memory, complete business operations, property upkeep, server-authoritative gameplay, and end-to-end cloud-save verification remain release gates.
 
 ## Documentation
 - [15-phase roadmap](docs/15-phase-rebuild.md)

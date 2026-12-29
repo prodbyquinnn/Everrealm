@@ -7,7 +7,7 @@
 - `App.jsx`: responsive player UI and action dispatch. UI renders state and requests transitions; the engine owns core rules.
 
 ## State and progression
-- Save schema v10. Legacy v1-v9 saves are migrated into the current player/world structure, including a default morning clock value, practice-progression fields, preserved business ledgers, seeded world randomness, and individualized NPC routines.
+- Save schema v13. Legacy v1-v12 saves are migrated into the current player/world structure, including a default morning clock value, practice-progression fields, preserved business ledgers, seeded world randomness, and individualized NPC routines.
 - Calendar: 30 days/month, 3 months/season, 4 seasons/year, 360 days/year.
 - Player and NPC ages advance at year rollover. NPC wealth/skills and locations update on weekly/monthly intervals.
 - Courses charge tuition on enrollment and require three dedicated study sessions before credentials and course skill awards.
@@ -23,7 +23,7 @@
 ## Persistence and recovery
 - Current saves use browser localStorage, with a second last-known-good backup key.
 - Save files can be exported/imported as JSON. Imports are schema-validated and v1 imports migrate.
-- Browser storage is local to one device/browser and may be cleared. No cloud sync, account system, or encrypted remote storage is implemented.
+- Browser storage is local to one device/browser and may be cleared. Supabase authentication and FastAPI cloud-save CRUD are implemented in the app/API code, but require configured deployment credentials and live create/load/update/delete/conflict testing. The game engine remains client-authoritative; cloud persistence does not make gameplay actions cheat-resistant.
 - Reset is explicit in the UI and asks for confirmation. Import replaces current local state only after validation.
 
 ## Test / build
@@ -33,4 +33,4 @@
 - GitHub Actions runs install, test, and build on push and pull request.
 
 ## Known limits
-Single-player pre-alpha; no server-authoritative state, multiplayer, cloud accounts, advanced NPC AI, full business operations, property maintenance, education timetable, job promotion ladder, broad event chains, or finished economy balancing. Keep these limitations visible in the implementation ledger.
+Single-player pre-alpha; no server-authoritative gameplay state or multiplayer. Advanced NPC autonomy, complete business operations, property maintenance, education timetable, job promotion ladder, broad event chains, full economy balancing, and verified end-to-end cloud-save operations remain incomplete. Keep these limitations visible in the implementation ledger.
