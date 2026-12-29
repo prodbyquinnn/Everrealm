@@ -1,3 +1,12 @@
+## Phase 49 — Guilds, noble houses and social standing expansion (2026-12-29)
+- Branch: development/phase-49-social-standing
+- Added src/game/social-standing.js: bounded guild dues obligations (paid from existing money only), favor records, call-favor for temporary non-monetary privileges, and monthly overdue/expiry processing.
+- Integrated into engine monthly tick after reputation decay. Fresh player state includes socialStanding.
+- Tests: social-standing.test.js covers conservation, membership requirement, standing gate, deterministic overdue, and no money creation.
+- Full regression: 276/276 tests passed. Production build succeeded.
+- Preserved: age-zero reincarnation, monthly progression, 12 kingdoms / 46 cities, no rank promotion, no achievements, no unapproved noble titles or canon conflicts, no AI rewards or money mint.
+- Not merged. Not deployed. Phase 50 (rumor propagation) not started.
+
 ## Phase 47 — Taxes, public spending and treasury services (2026-12-25)
 - Branch: development/phase-47-treasury-services
 - Added src/game/treasury-services.js: bounded tax collection from existing NPC actor cash and business market operating receipts transferred into kingdom treasuries; public service spending that reduces treasury stress and route risk using existing funds only.
