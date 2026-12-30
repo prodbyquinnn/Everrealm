@@ -423,3 +423,15 @@ Implemented on development/phase-48-reputation-audiences from Phase 47. Separate
 - Current UI repair branch: `fix/ui-overhaul-dec27`, based on the Phase 48 head. It fixes the overview status-grid class mismatch, improves responsive layout and touch targets, styles previously unstyled account/secondary-screen elements, and adds UI regression tests.
 - Current UI branch changes are not merged or deployed. The latest UI validation is running. Manual mobile/desktop browser playtesting remains outstanding.
 - Verified code boundary: Supabase auth and FastAPI cloud-save CRUD exist, but gameplay mutations remain client-side. Do not describe the game as server-authoritative or cheat-resistant.
+
+
+## Phase 50 — Rumor and information propagation (2026-12-30)
+- [x] Add stable source-event rumor IDs and reject duplicate seeding.
+- [x] Restrict topics and reputation audiences to approved catalogs.
+- [x] Bound active rumor count, strength, route reach, and history; preserve existing records when capacity is full.
+- [x] Spread only across explicit canonical road corridors; reduce reliability/strength as rumors travel and age.
+- [x] Seed rumors from actual dungeon outbreak events and connect resulting evidence to existing reputation audiences.
+- [x] Add deterministic tests for deduplication, validation, capacity, route spread, reputation effects, idempotent monthly retry, and expiry.
+- [ ] Exact-head GitHub Actions and production build verified.
+- [ ] Manual mobile/desktop browser playtest.
+- Status: implemented on development branch, pending CI/review; not merged or deployed.
