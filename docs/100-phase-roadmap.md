@@ -249,6 +249,9 @@ Added `src/game/npc-simulation.js` and tests, then integrated its daily tick int
 - Status: IMPLEMENTED locally, awaiting Creative Director review. Not merged, not deployed, not CI-verified.
 
 
+## Phase 50 note (2026-12-30)
+Rumor propagation implemented on development/phase-50-rumor-propagation from Phase 49. Deterministic bounded rumors from approved topics, monthly decay/expiry, temporary reputation evidence only. No money creation or unapproved features. Phase 51 not started. Diplomacy gameplay remains deferred.
+
 ## Phase 49 note (2026-12-29)
 Social standing expansion (obligations, favors, privileges) implemented locally on development/phase-49-social-standing from Phase 48. No rank promotion or unapproved noble features. Phase 50 has not started.
 

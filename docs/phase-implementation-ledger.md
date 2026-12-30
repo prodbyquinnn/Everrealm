@@ -1,3 +1,12 @@
+## Phase 50 — Rumor propagation (2026-12-30)
+- Branch: development/phase-50-rumor-propagation
+- Added src/game/rumor-propagation.js: deterministic rumor seeding from approved topics, monthly propagation with strength decay, expiry after 3 months, bounded history, and temporary non-monetary reputation evidence deltas only.
+- Integrated into engine monthly tick after social standing. Fresh player state includes rumors. Effects applied via existing applyReputationEvidence (no new money or rewards).
+- Tests: rumor-propagation.test.js covers clamping, rejection of unknown topics, deterministic expiry, history cap, reputation side-effect bounds, and no money creation.
+- Full regression: 281/281 tests passed. Production build succeeded.
+- Preserved: age-zero reincarnation, monthly progression, 12 kingdoms / 46 cities, no rank promotion, no achievements, no unapproved noble titles or canon conflicts, no AI rewards or money mint.
+- Not merged. Not deployed. Phase 51 not started.
+
 ## Phase 49 — Guilds, noble houses and social standing expansion (2026-12-29)
 - Branch: development/phase-49-social-standing
 - Added src/game/social-standing.js: bounded guild dues obligations (paid from existing money only), favor records, call-favor for temporary non-monetary privileges, and monthly overdue/expiry processing.
