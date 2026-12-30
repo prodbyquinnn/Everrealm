@@ -261,3 +261,12 @@ Social standing expansion (obligations, favors, privileges) implemented locally 
 ## Phase 48 note (2026-12-26)
 Reputation by audience and faction implemented locally. Evidence-based changes, thresholds, monthly decay toward neutral. No achievements or guild rank promotion. Phase 49 not started.
 
+
+
+## Phase 50 — Rumor and information propagation (2026-12-30)
+- Mainline development branch: `development/phase-50-rumor-mainline-dec30`, based on current main `37c6270bc812819be7c800f9476d32627fa325ec`.
+- Added source-event keyed rumor records, approved topic/audience validation, duplicate-source prevention, active/history caps, route-link spread, reliability decay, monthly expiry, and bounded reputation evidence.
+- Engine integration seeds rumors from actual dungeon outbreak events, propagates through approved canonical road corridors, and applies reputation evidence to the existing audience model. No money, rewards, rank promotion, achievements, or new canon is created.
+- Regression tests cover source deduplication, invalid topics/audience filtering, capacity, route-based spread, reputation application, monthly retry idempotence, and expiry.
+- Status: implemented on development branch; exact-head CI and code review pending. Not merged, not deployed. Manual mobile/desktop playtest remains outstanding.
+- Next sequential milestone: Phase 51 kingdom bulletin and chronicle expansion, after Phase 50 exact-head validation/review.
