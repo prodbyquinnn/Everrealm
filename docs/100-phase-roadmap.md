@@ -1,3 +1,6 @@
+## Phase 50 note (2026-12-31)
+Rumor and information propagation implemented on development/phase-50-rumor-propagation from current main (post-Phase 49). Rumors originate from actual chronicle and livingLedger events, travel through plausible channels (direct-witness for same-region, social-circle for guild/favors, trade-route for reputation, distant-report otherwise), accuracy varies deterministically by knowledge and proximity (bounded 30-100). Monthly engine tick runs after social standing. Inquiry requires knowledge and yields no rewards. Phase 51 not started. Diplomacy gameplay remains deferred.
+
 ## Phase 47 note (2026-12-25)
 Taxes, public spending and treasury services implemented on development/phase-47-treasury-services from Phase 46 logistics. Bounded 1.5% tax from existing NPC actor cash and business operating receipts is transferred into kingdom treasuries (no money creation). Public services spend existing treasury funds to reduce stress and route risk. Monthly engine tick runs after governance. Money conservation asserted in tests. Phase 48 not started. Diplomacy gameplay remains deferred.
 

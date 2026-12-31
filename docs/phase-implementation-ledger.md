@@ -1,11 +1,11 @@
-## Phase 50 — Rumor propagation (2026-12-30)
+## Phase 50 — Rumor and information propagation (2026-12-31)
 - Branch: development/phase-50-rumor-propagation
-- Added src/game/rumor-propagation.js: deterministic rumor seeding from approved topics, monthly propagation with strength decay, expiry after 3 months, bounded history, and temporary non-monetary reputation evidence deltas only.
-- Integrated into engine monthly tick after social standing. Fresh player state includes rumors. Effects applied via existing applyReputationEvidence (no new money or rewards).
-- Tests: rumor-propagation.test.js covers clamping, rejection of unknown topics, deterministic expiry, history cap, reputation side-effect bounds, and no money creation.
-- Full regression: 281/281 tests passed. Production build succeeded.
-- Preserved: age-zero reincarnation, monthly progression, 12 kingdoms / 46 cities, no rank promotion, no achievements, no unapproved noble titles or canon conflicts, no AI rewards or money mint.
-- Not merged. Not deployed. Phase 51 not started.
+- Added src/game/rumor-propagation.js: rumors originate only from actual chronicle/livingLedger events, propagate via plausible channels (direct-witness, social-circle, trade-route, distant-report), accuracy varies deterministically by knowledge, location proximity, and channel (bounded 30-100, no arbitrary distortion).
+- Monthly engine tick calls propagateRumors after social standing. Fresh world state includes rumors. Inquiry requires knowledge gate and provides minor accuracy improvement without rewards.
+- Tests: rumor-propagation.test.js covers origin from real events, determinism, channel/accuracy variation, knowledge gate, expiry, no money creation.
+- Full regression: 286/286 tests passed. Production build succeeded.
+- Preserved: age-zero reincarnation, monthly progression, 12 kingdoms / 46 cities, no rank promotion, no achievements, no unapproved features or canon conflicts, no AI rewards or money mint.
+- Not merged. Not deployed. Phase 51 (kingdom bulletin and chronicle expansion) not started.
 
 ## Phase 49 — Guilds, noble houses and social standing expansion (2026-12-29)
 - Branch: development/phase-49-social-standing
