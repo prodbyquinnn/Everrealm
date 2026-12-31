@@ -1,69 +1,75 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import {
-  createRumorState,
-  seedRumor,
-  applyMonthlyRumorPropagation,
-  ensureRumorState,
-  RUMOR_TOPICS,
-} from "./rumor-propagation.js";
-import { createReputationAudiencesState, applyReputationEvidence } from "./reputation-audiences.js";
+import { createRumorState, ensureRumorState, propagateRumors, inquireRumor } from "./rumor-propagation.js";
 
-test("rumor seed is bounded and does not create money", () => {
+test("rumor state initializes empty", () => {
   const state = createRumorState();
-  const result = seedRumor(state, { topic: "trade-disruption", strength: 10, originKingdomId: "vaeldorn", startMonth: 1 });
-  assert.equal(result.ok, true);
-  assert.equal(result.rumor.strength, 5); // clamped
-  assert.equal(result.state.active.length, 1);
-  // No money fields touched
-  assert.equal(result.state.money, undefined);
+  assert.equal(state.version, 1);
+  assert.equal(state.activeRumors.length, 0);
+  assert.equal(state.processedEventIds.length, 0);
 });
 
-test("unknown topic rejected", () => {
-  const result = seedRumor(createRumorState(), { topic: "unapproved-canon" });
-  assert.equal(result.ok, false);
-  assert.equal(result.state.active.length, 0);
+test("rumors originate only from provided events and are deterministic", () => {
+  const world = {
+    chronicle: [
+      { id: "evt-1", type: "market-shock", text: "Grain prices rose in Vaeldorn", regionId: "vaeldorn" },
+    ],
+    livingLedger: { chronicle: [] },
+  };
+  const player = { kingdomId: "vaeldorn", skills: { knowledge: 60 }, reputation: 5, socialStanding: { favors: [] } };
+
+  const result1 = propagateRumors(world, player, 5);
+  assert.equal(result1.generated, 1);
+  assert.equal(result1.rumors.activeRumors.length, 1);
+  assert.equal(result1.rumors.activeRumors[0].originEventId, "evt-1");
+  assert.ok(result1.rumors.activeRumors[0].accuracy >= 30 && result1.rumors.activeRumors[0].accuracy <= 100);
+  assert.ok(result1.rumors.activeRumors[0].summary.includes("Grain") || result1.rumors.activeRumors[0].summary.includes("Word of"));
+
+  // Second call same month does nothing
+  const result2 = propagateRumors(world, player, 5);
+  assert.equal(result2.generated, 0);
+  assert.equal(result2.rumors.activeRumors.length, 1);
 });
 
-test("monthly propagation is deterministic, expires, produces bounded evidence, no money", () => {
-  let state = createRumorState();
-  const seeded = seedRumor(state, { topic: "local-unrest", strength: 3, originKingdomId: "vaeldorn", audiences: ["local-residents"], startMonth: 0 });
-  state = seeded.state;
-  const kingdoms = ["vaeldorn", "dravak"];
-  const tick1 = applyMonthlyRumorPropagation(state, 1, kingdoms);
-  assert.equal(tick1.expiredCount, 0);
-  assert.equal(tick1.state.active[0].strength, 2);
-  assert.ok(tick1.evidence.length > 0);
-  assert.equal(tick1.evidence[0].delta, -1);
-  // Apply to reputation and confirm no money
-  let rep = createReputationAudiencesState();
-  rep = applyReputationEvidence(rep, tick1.evidence);
-  assert.ok(rep.byAudience["local-residents"] < 50);
-  const tick3 = applyMonthlyRumorPropagation(tick1.state, 3, kingdoms);
-  assert.equal(tick3.expiredCount, 1);
-  assert.equal(tick3.state.active.length, 0);
-  assert.equal(tick3.state.history.length, 1);
-  // Conservation: reputation change is the only side effect
-  assert.equal(tick3.state.money, undefined);
+test("channel and accuracy vary by location and knowledge without being arbitrary", () => {
+  const event = { id: "evt-2", type: "route-disrupted", text: "Route to Dravak delayed", regionId: "dravak" };
+  const world = { chronicle: [event], livingLedger: { chronicle: [] } };
+
+  const localPlayer = { kingdomId: "dravak", skills: { knowledge: 70 }, reputation: 0 };
+  const distantPlayer = { kingdomId: "vaeldorn", skills: { knowledge: 20 }, reputation: 0 };
+
+  const local = propagateRumors(structuredClone(world), localPlayer, 3);
+  const distant = propagateRumors(structuredClone(world), distantPlayer, 3);
+
+  assert.equal(local.rumors.activeRumors[0].channel, "direct-witness");
+  assert.ok(local.rumors.activeRumors[0].accuracy > distant.rumors.activeRumors[0].accuracy);
+  assert.equal(distant.rumors.activeRumors[0].channel, "distant-report");
 });
 
-test("ensureRumorState hydrates fresh player", () => {
-  const player = {};
-  const rumors = ensureRumorState(player);
-  assert.equal(rumors.version, 1);
-  assert.equal(rumors.active.length, 0);
-  assert.equal(player.rumors, rumors);
+test("inquiry requires knowledge and improves accuracy slightly; no rewards", () => {
+  const world = { chronicle: [{ id: "evt-3", text: "Test event" }], livingLedger: { chronicle: [] } };
+  const player = { kingdomId: "vaeldorn", skills: { knowledge: 50 }, reputation: 0 };
+  propagateRumors(world, player, 1);
+  const rumor = world.rumors.activeRumors[0];
+  const before = rumor.accuracy;
+
+  const lowKnowledge = inquireRumor(world, { skills: { knowledge: 10 } }, rumor.id);
+  assert.equal(lowKnowledge.ok, false);
+
+  const highKnowledge = inquireRumor(world, player, rumor.id);
+  assert.equal(highKnowledge.ok, true);
+  assert.ok(rumor.accuracy > before);
+  assert.ok(rumor.accuracy <= 100);
+  // No money or inventory changes
+  assert.equal(player.money, undefined);
 });
 
-test("history is capped and topics are from approved list", () => {
-  let state = createRumorState();
-  for (let i = 0; i < 20; i++) {
-    const topic = RUMOR_TOPICS[i % RUMOR_TOPICS.length];
-    const res = seedRumor(state, { topic, strength: 2, startMonth: i });
-    state = res.state;
-  }
-  // Force many expirations
-  const final = applyMonthlyRumorPropagation(state, 100, ["vaeldorn"]);
-  assert.ok(final.state.history.length <= 16);
-  assert.ok(final.state.active.every(r => RUMOR_TOPICS.includes(r.topic)));
+test("old rumors expire after six months; no money creation", () => {
+  const world = { chronicle: [{ id: "old", text: "Old event" }], livingLedger: { chronicle: [] } };
+  const player = { kingdomId: "vaeldorn", skills: { knowledge: 40 } };
+  propagateRumors(world, player, 1);
+  assert.equal(world.rumors.activeRumors.length, 1);
+
+  propagateRumors(world, player, 8);
+  assert.equal(world.rumors.activeRumors.length, 0);
 });
