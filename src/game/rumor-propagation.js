@@ -1,103 +1,142 @@
-// Phase 50: Rumor propagation.
-// Deterministic, bounded rumor records that spread from existing world events
-// and social/reputation evidence. Effects are temporary, non-monetary reputation
-// deltas or information flags only. No money creation, no rewards, no unapproved
-// canon, no rank promotion, no achievements.
-// Preserves age-zero reincarnation, monthly progression, 12 kingdoms / 46 cities.
-
-export const RUMOR_TOPICS = [
-  "trade-disruption",
-  "guild-activity",
-  "local-unrest",
-  "scholarly-discovery",
-  "merchant-opportunity",
-];
-
-export const RUMOR_MAX_STRENGTH = 5;
-export const RUMOR_HISTORY_CAP = 16;
-export const RUMOR_EXPIRY_MONTHS = 3;
+// Phase 50: Rumor and information propagation.
+// Rumors originate from actual world events (chronicle or livingLedger events).
+// They travel through plausible channels (location proximity, social standing, reputation audiences, trade routes).
+// Accuracy varies deterministically by knowledge, distance, and channel quality.
+// Distortion is bounded and non-arbitrary: based on event payload summaries and fixed reduction rules.
+// No money creation, no rewards, no unapproved features, no AI intervention.
+// Does not invent achievements, ranks, or canon.
 
 export function createRumorState() {
   return {
     version: 1,
-    active: [], // {id, topic, strength, originKingdomId, audiences, startMonth, lastPropagated}
-    history: [],
+    activeRumors: [], // {id, originEventId, summary, accuracy, channel, regionId, originMonth, knowledgeGate, status}
+    processedEventIds: [],
+    lastProcessedMonth: 0,
   };
 }
 
-export function ensureRumorState(playerOrWorld) {
-  const target = playerOrWorld.rumors ? playerOrWorld : (playerOrWorld.player || playerOrWorld);
-  if (!target.rumors || target.rumors.version !== 1) {
-    target.rumors = createRumorState();
+export function ensureRumorState(world) {
+  if (!world.rumors || world.rumors.version !== 1) {
+    world.rumors = createRumorState();
   }
-  return target.rumors;
-}
-
-function clampStrength(n) {
-  return Math.max(1, Math.min(RUMOR_MAX_STRENGTH, Math.round(n || 1)));
+  return world.rumors;
 }
 
 /**
- * Seed a rumor from an existing event or evidence. Deterministic ID.
- * Does not create money or rewards.
+ * Deterministic accuracy reduction based on channel and knowledge.
+ * Higher knowledge or better channel preserves more accuracy.
+ * Minimum accuracy is 30 to avoid arbitrary nonsense.
  */
-export function seedRumor(state, { topic, strength = 2, originKingdomId = "vaeldorn", audiences = ["local-residents"], startMonth = 0, source = "event" }) {
-  const next = structuredClone(state || createRumorState());
-  if (!RUMOR_TOPICS.includes(topic)) return { state: next, ok: false, message: "Unknown rumor topic." };
-  const rumor = {
-    id: "rumor-" + topic + "-" + (next.active.length + next.history.length + 1),
-    topic,
-    strength: clampStrength(strength),
-    originKingdomId: String(originKingdomId || "vaeldorn").slice(0, 32),
-    audiences: Array.isArray(audiences) ? audiences.slice(0, 4) : ["local-residents"],
-    startMonth: Number.isFinite(startMonth) ? startMonth : 0,
-    lastPropagated: startMonth,
-    source: String(source).slice(0, 32),
-  };
-  next.active.push(rumor);
-  if (next.active.length > 8) next.active = next.active.slice(-8);
-  return { state: next, ok: true, rumor, message: "Rumor seeded." };
+function computeAccuracy(baseAccuracy, channel, knowledge, distanceFactor) {
+  let accuracy = baseAccuracy;
+  if (channel === "direct-witness") accuracy = Math.min(100, accuracy + 10);
+  else if (channel === "trade-route") accuracy = Math.max(40, accuracy - 15);
+  else if (channel === "social-circle") accuracy = Math.max(35, accuracy - 10);
+  else accuracy = Math.max(30, accuracy - 20); // distant or unknown channel
+
+  accuracy -= Math.round(distanceFactor * 5);
+  if (knowledge >= 50) accuracy += 5;
+  if (knowledge >= 80) accuracy += 5;
+  return Math.max(30, Math.min(100, accuracy));
 }
 
 /**
- * Monthly propagation: reduce strength, spread to same-kingdom audiences,
- * expire old rumors, record history. Deterministic, no random, no money.
- * Returns reputation evidence deltas for optional application.
+ * Create a bounded summary from an event. Uses existing text or constructs from type/payload without inventing details.
  */
-export function applyMonthlyRumorPropagation(state, currentMonth, kingdoms = []) {
-  const next = structuredClone(state || createRumorState());
-  const evidence = [];
-  const expired = [];
-
-  for (const rumor of [...next.active]) {
-    const age = currentMonth - rumor.startMonth;
-    if (age >= RUMOR_EXPIRY_MONTHS) {
-      expired.push(rumor.id);
-      next.history.push({ ...rumor, expiredMonth: currentMonth });
-      continue;
-    }
-    // Deterministic decay
-    rumor.strength = Math.max(1, rumor.strength - 1);
-    rumor.lastPropagated = currentMonth;
-    // Bounded effect: small negative or positive delta based on topic, same kingdom only
-    if (rumor.strength >= 2 && kingdoms.includes(rumor.originKingdomId)) {
-      for (const aud of rumor.audiences) {
-        const delta = rumor.topic === "trade-disruption" || rumor.topic === "local-unrest" ? -1 : 1;
-        evidence.push({
-          audience: aud,
-          delta,
-          source: "rumor-" + rumor.topic,
-          day: currentMonth * 30,
-          note: "Rumor propagation: " + rumor.topic,
-        });
-      }
-    }
-  }
-  next.active = next.active.filter(r => !expired.includes(r.id));
-  if (next.history.length > RUMOR_HISTORY_CAP) next.history = next.history.slice(-RUMOR_HISTORY_CAP);
-  return { state: next, evidence, expiredCount: expired.length };
+function createRumorSummary(event, accuracy) {
+  const base = event.text || event.type || "An event occurred";
+  if (accuracy >= 85) return base;
+  if (accuracy >= 60) return base + " (details may vary)";
+  if (accuracy >= 40) return "Word of " + (event.type || "an occurrence") + " has spread";
+  return "Unconfirmed reports of activity in the region";
 }
 
-export function getActiveRumors(state) {
-  return (state?.active || []).map(r => ({ topic: r.topic, strength: r.strength, origin: r.originKingdomId }));
+/**
+ * Generate or update rumors from recent chronicle/events.
+ * Only processes events not already used. Bounded to recent items.
+ * Channels selected deterministically from player location and social standing.
+ */
+export function propagateRumors(world, player, currentMonth) {
+  const rumors = ensureRumorState(world);
+  if (rumors.lastProcessedMonth === currentMonth) return { generated: 0, rumors };
+
+  const chronicle = Array.isArray(world.chronicle) ? world.chronicle : [];
+  const ledgerChronicle = world.livingLedger?.chronicle || [];
+  const recentEvents = [...chronicle.slice(0, 20), ...ledgerChronicle.slice(0, 10)];
+
+  let generated = 0;
+  const knowledge = player.skills?.knowledge || 0;
+  const social = ensureSocialStandingSafe(player);
+  const hasGuild = !!(player.guild?.organizationId);
+  const reputation = player.reputation || 0;
+
+  for (const event of recentEvents) {
+    if (!event || !event.id || rumors.processedEventIds.includes(event.id)) continue;
+
+    // Origin only from real events
+    const originId = event.id;
+    const baseAccuracy = 90;
+    // Plausible channels: direct if same region, trade if logistics active, social if standing/guild
+    let channel = "distant-report";
+    let distanceFactor = 2;
+    if (event.regionId && player.kingdomId && event.regionId === player.kingdomId) {
+      channel = "direct-witness";
+      distanceFactor = 0;
+    } else if (hasGuild || social.favors?.length > 0) {
+      channel = "social-circle";
+      distanceFactor = 1;
+    } else if (reputation > 10) {
+      channel = "trade-route";
+      distanceFactor = 1;
+    }
+
+    const accuracy = computeAccuracy(baseAccuracy, channel, knowledge, distanceFactor);
+    const summary = createRumorSummary(event, accuracy);
+
+    const rumor = {
+      id: "rumor-" + originId + "-" + currentMonth,
+      originEventId: originId,
+      summary: summary.slice(0, 120),
+      accuracy,
+      channel,
+      regionId: event.regionId || player.kingdomId || "unknown",
+      originMonth: currentMonth,
+      knowledgeGate: Math.max(0, 40 - Math.floor(accuracy / 5)),
+      status: "active",
+    };
+
+    rumors.activeRumors.push(rumor);
+    rumors.processedEventIds.push(originId);
+    generated++;
+
+    if (rumors.activeRumors.length > 24) rumors.activeRumors = rumors.activeRumors.slice(-24);
+    if (rumors.processedEventIds.length > 100) rumors.processedEventIds = rumors.processedEventIds.slice(-100);
+  }
+
+  // Age and expire old rumors (after 6 months)
+  rumors.activeRumors = rumors.activeRumors.filter(r => (currentMonth - r.originMonth) <= 6);
+  rumors.lastProcessedMonth = currentMonth;
+
+  return { generated, rumors };
+}
+
+function ensureSocialStandingSafe(player) {
+  return player.socialStanding || { favors: [], obligations: [] };
+}
+
+/**
+ * Player can inquire about a rumor if knowledge meets gate.
+ * Returns the rumor or a more accurate version; does not grant rewards.
+ */
+export function inquireRumor(world, player, rumorId) {
+  const rumors = ensureRumorState(world);
+  const rumor = rumors.activeRumors.find(r => r.id === rumorId && r.status === "active");
+  if (!rumor) return { ok: false, message: "No such active rumor." };
+  const knowledge = player.skills?.knowledge || 0;
+  if (knowledge < rumor.knowledgeGate) {
+    return { ok: false, message: "Insufficient knowledge to clarify this rumor." };
+  }
+  // Slight accuracy boost on inquiry (deterministic, no free info)
+  rumor.accuracy = Math.min(100, rumor.accuracy + 5);
+  return { ok: true, rumor, message: "You clarified some details of the rumor." };
 }
