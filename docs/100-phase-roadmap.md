@@ -15,10 +15,10 @@ Guilds, contracts, and expeditions implemented locally on development/phase-43. 
 Fixed void double self-damage and unknown NPC teleport. Added childhood UI, magic casting UI, functional conditions, livelihood branches, NPC graph steps, and river groundwork.
 # Everrealm — 100-Phase Development Roadmap
 
-## Current status snapshot — 2026-12-27
-- Phase 46 (regional trade routes/logistics), Phase 47 (treasury services), and Phase 48 (audience/faction reputation) are consolidated on `development/phase-48-reputation-audiences`; the baseline exact-head validation passed (268/268 tests and production build).
-- The UI audit branch `fix/ui-overhaul-dec27` is based on that Phase 48 head and includes the first responsive UI repair pass. Its latest validation is running; it is not merged or deployed.
-- Main / GitHub Pages remains on `a56751da63c2780b03f4446a12fa02eb454ab64c` from December 23. Phase 49 has not started. Diplomacy gameplay remains deferred.
+## Current status snapshot — 2027-01-01
+- Main: `37c6270bc812819be7c800f9476d32627fa325ec` (December 29 UI contrast fix); main validation run 1095 and Pages deployment run 118 succeeded. No production change was made by the January 1 development session.
+- Phases 46–49 are merged into main through PRs #56–#58 and the Phase 49 merge. Phase 50 is implemented on `development/phase-50-rumor-mainline-dec30`, PR #59; exact-head Actions run 1102 succeeded (tests, Supabase public-key check, and production build).
+- PR #59 remains open as draft and is not merged or deployed. Manual mobile/desktop playtesting remains outstanding. Phase 51 is the next sequential milestone after Phase 50 review; diplomacy gameplay remains deferred.
 
 
 ## Foundation correction note (2026-12-23)
@@ -261,3 +261,12 @@ Social standing expansion (obligations, favors, privileges) implemented locally 
 ## Phase 48 note (2026-12-26)
 Reputation by audience and faction implemented locally. Evidence-based changes, thresholds, monthly decay toward neutral. No achievements or guild rank promotion. Phase 49 not started.
 
+
+
+## Phase 50 — Rumor and information propagation (2026-12-30)
+- Mainline development branch: `development/phase-50-rumor-mainline-dec30`, based on current main `37c6270bc812819be7c800f9476d32627fa325ec`.
+- Added source-event keyed rumor records, approved topic/audience validation, duplicate-source prevention, active/history caps, route-link spread, reliability decay, monthly expiry, and bounded reputation evidence.
+- Engine integration seeds rumors from actual dungeon outbreak events, propagates through approved canonical road corridors, and applies reputation evidence to the existing audience model. No money, rewards, rank promotion, achievements, or new canon is created.
+- Regression tests cover source deduplication, invalid topics/audience filtering, capacity, route-based spread, reputation application, monthly retry idempotence, and expiry.
+- Status: implemented on development branch; exact-head GitHub Actions run 1102 succeeded on `583a2fd17e606a2d121936dacbc330b392ccb9d5` (npm install, tests, Supabase public-key check, production build). PR #59 remains draft/open, not merged or deployed. Code review and manual mobile/desktop playtest remain outstanding.
+- Next sequential milestone: Phase 51 kingdom bulletin and chronicle expansion, after Phase 50 exact-head validation/review.

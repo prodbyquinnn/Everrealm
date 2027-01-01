@@ -139,3 +139,22 @@ PLANNED / not claimed:
 - Confirmed main was still at the December 23 deployment while the latest approved game-system work was on feature branches.
 - Started `fix/ui-overhaul-dec27` from the Phase 48 verified head to preserve the newer simulation work.
 - Corrected the overview stat-grid class mismatch and added responsive/touch-target styling. Automated validation and live verification remain pending.
+
+
+## 2026-12-30 — Phase 50 rumor propagation mainline integration
+- Branch: `development/phase-50-rumor-mainline-dec30`; base main `37c6270bc812819be7c800f9476d32627fa325ec`.
+- Added `src/game/rumor-propagation.js` and `src/game/rumor-propagation.test.js`.
+- Rumors require stable source event IDs; duplicate seeds are rejected, topic/audience data is validated, active rumors are capped without evicting evidence, and history is bounded.
+- Monthly spread uses explicit canonical road corridors, bounded known-kingdom reach, reliability/strength decay, and expiry. Reputation evidence only reaches approved audience IDs.
+- Engine seeds local-unrest rumors from actual dungeon outbreak events, stores rumor state on the player save, propagates at the monthly tick, and applies evidence to the existing audience reputation model. No money/rewards or canon facts are generated.
+- Tests added for source deduplication, invalid topics/audience filtering, capacity, route spread, reputation effect, same-month retry idempotence, and expiry.
+- Status: implementation committed to development branch; exact-head CI pending at handoff. No merge/deployment. Manual browser testing and live cloud-save verification remain outstanding.
+- Next sequential milestone: Phase 51 kingdom bulletin/chronicle expansion, after Phase 50 verification and review.
+
+
+## 2027-01-01 — Phase 50 exact-head verification follow-up
+- PR: https://github.com/prodbyquinnn/Everrealm/pull/59
+- Head: `583a2fd17e606a2d121936dacbc330b392ccb9d5`.
+- GitHub Actions run 1102 completed successfully: npm install, full regression tests, Supabase public-key configuration check, and production build.
+- Phase 50 status: implemented and automated-CI verified on the development branch. PR remains draft/open; no merge or deployment. Code review and manual phone/desktop playtesting remain outstanding.
+- Next sequential milestone: Phase 51 kingdom bulletin and chronicle expansion, after Phase 50 review. Preserve traceable source-event IDs and do not fabricate event outcomes.

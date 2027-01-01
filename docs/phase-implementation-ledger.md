@@ -5,7 +5,7 @@
 - Tests: social-standing.test.js covers conservation, membership requirement, standing gate, deterministic overdue, and no money creation.
 - Full regression: 276/276 tests passed. Production build succeeded.
 - Preserved: age-zero reincarnation, monthly progression, 12 kingdoms / 46 cities, no rank promotion, no achievements, no unapproved noble titles or canon conflicts, no AI rewards or money mint.
-- Not merged. Not deployed. Phase 50 (rumor propagation) not started.
+- Merged to main through PR #57 on 2026-12-29. Phase 50 was subsequently implemented on PR #59; see the Phase 50 verification entry below.
 
 ## Phase 47 — Taxes, public spending and treasury services (2026-12-25)
 - Branch: development/phase-47-treasury-services
@@ -423,3 +423,17 @@ Implemented on development/phase-48-reputation-audiences from Phase 47. Separate
 - Current UI repair branch: `fix/ui-overhaul-dec27`, based on the Phase 48 head. It fixes the overview status-grid class mismatch, improves responsive layout and touch targets, styles previously unstyled account/secondary-screen elements, and adds UI regression tests.
 - Current UI branch changes are not merged or deployed. The latest UI validation is running. Manual mobile/desktop browser playtesting remains outstanding.
 - Verified code boundary: Supabase auth and FastAPI cloud-save CRUD exist, but gameplay mutations remain client-side. Do not describe the game as server-authoritative or cheat-resistant.
+
+
+## Phase 50 — Rumor and information propagation (2026-12-30)
+- [x] Add stable source-event rumor IDs and reject duplicate seeding.
+- [x] Restrict topics and reputation audiences to approved catalogs.
+- [x] Bound active rumor count, strength, route reach, and history; preserve existing records when capacity is full.
+- [x] Spread only across explicit canonical road corridors; reduce reliability/strength as rumors travel and age.
+- [x] Seed rumors from actual dungeon outbreak events and connect resulting evidence to existing reputation audiences.
+- [x] Add deterministic tests for deduplication, validation, capacity, route spread, reputation effects, idempotent monthly retry, and expiry.
+- [x] Exact-head GitHub Actions run 1102 succeeded on commit `583a2fd17e606a2d121936dacbc330b392ccb9d5`: npm install, full test suite, Supabase public-key check, and production build passed.
+- [ ] Code review and manual mobile/desktop browser playtest.
+- Status: implemented and automated-CI verified on draft PR #59; not merged or deployed.
+- [ ] Manual mobile/desktop browser playtest.
+- Status: implemented on development branch, pending CI/review; not merged or deployed.
